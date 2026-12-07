@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具返回值预算</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 3 章 · 工具返回值怎样吃掉上下文窗口：不限条数 vs 分页</h1>
+<p class="sub">配套讲义：<a href="../lessons/03-tool-design.html">第 3 章 · 工具设计：给模型用的接口，要像给人用的接口一样下功夫</a> 第三步。窗口 200000 token、已用 30000、每条命中 60 token，都是编的整数；翻页提示按 30 token 算。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 330"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已搜索次数</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">工具结果占用（token）</div><div class="v" id="s1">0</div></div>
+<div class="stat"><div class="l">窗口还剩（token）</div><div class="v" id="s2">170000</div></div>
+</div>
+<div class="row ctl"><label>每次命中条数</label><input type="range" id="M" min="20" max="800" step="20" value="400"><span id="Mv">400</span></div>
+<div class="row ctl"><label>limit</label><input type="range" id="L" min="5" max="100" step="5" value="20"><span id="Lv">20</span></div>
+<div class="row"><label><input type="checkbox" id="page" checked> 分页（只回 limit 条 + 翻页提示）</label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 上方横条是整个上下文窗口，灰色是系统提示词和历史（30000）。② 每播一拍做一次搜索，结果作为一个色块进窗口；不限条数时一次 400 × 60 = 24000，三次就吃掉 72000。③ 勾上分页：每次只进 20 × 60 + 30 = 1230，旁边写着"还有更多，请翻页或缩小 pattern"。④ 下方折线是剩余窗口；记住第 2 章：进了窗口的每个 token，之后每一轮都要重发。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const WIN=200000,USED=30000,TPM=60,X0=40,W=620,MAXS=8;
+let p,n;
+function readCtl(){['M','L'].forEach(id=>$(id+'v').textContent=$(id).value);return{M:+$('M').value,L:+$('L').value,page:$('page').checked}}
+['M','L','page'].forEach(id=>$(id).oninput=()=>{ANIM.stop();ANIM.reset(0)});
+function per(){const{M,L,page}=p;return(!page||M<=L)?M*TPM:L*TPM+30}
+function reset(){p=readCtl();n=0;draw()}
+function next(){if(n>=MAXS)return false;n++;draw();return true}
+const X=t=>X0+t/WIN*W;
+function draw(){clear(sv);const t=per();const cols=['var(--accent)','var(--teal)','var(--purple)','var(--amber)'];
+  txt('上下文窗口 200000 token',{x:X0,y:16,class:'m'},sv);
+  el('rect',{x:X0,y:24,width:W,height:40,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  el('rect',{x:X0,y:24,width:X(USED)-X0,height:40,fill:'var(--line)'},sv);
+  txt('已用 30000',{x:X0+4,y:49,class:'m'},sv);
+  let used=USED;const left=[WIN-USED];
+  for(let i=0;i<n;i++){const w=Math.min(t,WIN-used);if(w<=0)break;el('rect',{x:X(used),y:24,width:Math.max(1,X(used+w)-X(used)),height:40,fill:cols[i%4]},sv);used+=w;left.push(WIN-used)}
+  if(used>=WIN)txt('窗口满了',{x:X0+W-4,y:49,'text-anchor':'end',fill:'var(--bad)'},sv);
+  txt(p.page&&p.M>p.L?`每次返回 ${p.L} 条 = ${t} token，附提示：还有 ${p.M-p.L} 条，请用 page 翻页或缩小 pattern`:`每次返回全部 ${p.M} 条 = ${t} token`,{x:X0,y:88},sv);
+  const GT=124,GH=166,xs=i=>X0+i*(W/MAXS);
+  el('rect',{x:X0,y:GT,width:W,height:GH,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('剩余窗口（token）',{x:X0,y:GT-4,class:'m'},sv);
+  [0,85000,170000].forEach(v=>txt(v,{x:X0+4,y:GT+GH-v/170000*GH+(v?12:-4),class:'m'},sv));
+  el('polyline',{fill:'none',stroke:'var(--accent)','stroke-width':2.2,points:left.map((v,i)=>`${xs(i)},${GT+GH-v/170000*GH}`).join(' ')},sv);
+  left.forEach((v,i)=>{el('circle',{cx:xs(i),cy:GT+GH-v/170000*GH,r:3.5,fill:'var(--accent)'},sv);txt(i,{x:xs(i),y:GT+GH+16,'text-anchor':'middle',class:'m'},sv)});
+  txt('搜索次数 →',{x:X0+W,y:GT+GH+30,'text-anchor':'end',class:'m'},sv);
+  $('s0').textContent=n;$('s1').textContent=(used-USED).toLocaleString();$('s2').textContent=(WIN-used).toLocaleString()}
+setupPlayer({captureSeed:1,reset,next},700);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

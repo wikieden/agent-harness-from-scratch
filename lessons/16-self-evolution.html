@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html" class="cur"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="16-harness-agent-harness">第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</h1><div class="run"><a class="btn" href="../animations/16-harness-search.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch16_self_evolution.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch16_self_evolution.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch16_self_evolution.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：Agent 跑完一次任务，学到的东西该写进知识库、提示词、代码还是模型参数？Reflexion 和 Voyager 怎么让 Agent 不改权重也越用越好？能不能让 Agent 自己改 harness，提议者该看到多少信息？改 harness 改出来的本事，能不能"蒸馏"进模型？怎么防止自我进化把一次错误变成长期风险？<br />
+讲解日期：2026-11-21 · 上一章：<a href="../lessons/15-harness-hidden-variable.html">第 15 章 Harness 是隐藏变量</a> · 下一章：<a href="../lessons/17-post-training.html">第 17 章 后训练与 harness 的边界</a><br />
+对应原文：参考书第 9 章（<code>materials/ai-agent-book/book/chapter9.md</code> L19–L74「学习信号、四种方法」、L256–L285「更新更新方法」、L329–L365「可验证闭环的边界、安全、睡眠学习」）；Reflexion（arXiv 2303.11366，<code>materials/text/papers/reflexion-2303.11366.txt</code> L28–L35、L450–L458）；Voyager（arXiv 2305.16291，<code>voyager-2305.16291.txt</code> L20–L34）；Meta-Harness（arXiv 2603.28052，<code>meta-harness-2603.28052.txt</code> L55–L160、L400–L420）；Harness-Zero（arXiv 2609.24974，<code>harness-zero-2609.24974.txt</code> L20–L40）。<br />
+本章缩写：RSI = Recursive Self-Improvement（递归 / 自我 / 改进）；MCE = Meta Context Engineering（元 / 上下文 / 工程）；MTok = Million Tokens（百万 token，第 2 章）；SOTA = State Of The Art（当前最好水平）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-21">第一步：经验写到哪里：知识、指令、程序、参数（2026-11-21）</h3>
+<p><strong>类比：一家餐厅怎么积累经验。</strong> 某供应商周三不送货，记在备忘本上（知识）；"客人说忌口要先确认过敏还是口味"，写进服务手册（指令）；"打烊前必须关燃气阀"，装一个自动阀门（程序）；厨师刀工越练越快，长在手上（参数）。</p>
+<p><strong>先要有学习信号</strong>（参考书 L19–L55）：评估（第 14 章）是进化的起点，没有它，模型的"反思"只是猜测。参考书把轨迹验证分三层：</p>
+<ol>
+<li>结果验证：事情办成了没有（测试、数据库状态）；</li>
+<li>过程验证：是不是用允许的方式办成的（删掉失败的测试也能让测试通过，但不允许）；</li>
+<li>LLM rubric：用户舒不舒服。</li>
+</ol>
+<p><strong>四种载体</strong>（表 9-2，L56–L74）：</p>
+<table>
+<thead>
+<tr>
+<th>载体</th>
+<th>适合放什么</th>
+<th>优点</th>
+<th>毛病</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经验知识库</td>
+<td>事实、经验规律、例外与来源</td>
+<td>更新快、可追溯、按需检索（第 6 章）</td>
+<td>依赖检索和模型用对</td>
+</tr>
+<tr>
+<td>Prompt 与 Skill</td>
+<td>能用自然语言说清的判断原则</td>
+<td>可解释、作用范围可控（第 7 章）</td>
+<td>容易膨胀、冲突、被忽略（第 12 章）</td>
+</tr>
+<tr>
+<td>程序与 harness</td>
+<td>可确定执行、可验证的硬约束</td>
+<td>可测试、稳定、便宜（第 10、12 章）</td>
+<td>开发维护成本高</td>
+</tr>
+<tr>
+<td>模型参数</td>
+<td>高维感知、生成风格、隐式策略</td>
+<td>泛化强、推理开销低</td>
+<td>更新和回归成本高（第 17 章）</td>
+</tr>
+</tbody>
+</table>
+<p>同一个能力可以拆到几处：事实进知识库，解释例外的原则进 Skill，不可绕过的权限由程序把关。"写到哪里"只是<strong>更新提案</strong>，还要过验证才能上线（第四步）。</p>
+<p><strong>一句话</strong>：事实进库、原则进 Skill、硬约束写成代码、感知和风格才动参数。</p>
+<h3 id="reflexion-voyager-2026-11-21">第二步：不改权重也能进步：Reflexion 的反思、Voyager 的技能库（2026-11-21）</h3>
+<p><strong>类比：错题本和工具箱。</strong> 考完试把错题和"下次注意什么"抄进错题本，下次考试前翻一翻；做木工活时把顺手做出来、试过好用的夹具留着，下次直接拿来用。</p>
+<p><strong>Reflexion</strong>（L28–L35）：不更新权重，而是让 Agent 对任务反馈做<strong>语言反思</strong>，把反思文字存进情景记忆，下一次尝试时带上。反馈可以是分数，也可以是自由文本；可以来自外部（测试），也可以来自自己。在 HumanEval（Python）上 pass@1 达到 91.0%，同期 GPT-4 是 80.1%（L455）。</p>
+<p><strong>例子</strong>（代码对照）：写一个取绝对值的函数，三条测试（正数、负数、零）。第 1 次直接 <code>return x</code>，负数没过；反思"第 1 次没过 负数：下次先处理这个情况"进记忆；第 2 次全过。关键在于反思是<strong>有测试结果撑着</strong>的，没有可靠信号的反思只是猜。</p>
+<p><strong>Voyager</strong>（L20–L34）：在 Minecraft 里终身学习的 Agent，三件套：</p>
+<ol>
+<li>自动课程：按当前能力自己出下一个探索目标；</li>
+<li><strong>技能库</strong>：验证过的可执行代码存起来，按描述检索复用，复杂技能由简单技能拼出来；</li>
+<li>迭代提示：把环境反馈、执行错误、自我验证结果喂回去改代码。</li>
+</ol>
+<p>和之前最好的方法比，它拿到 3.3 倍的不同物品、走远 2.3 倍、解锁关键科技树里程碑最多快 15.3 倍，学到的技能库还能带到新世界里用。</p>
+<p><strong>例子</strong>（代码对照）：空库时"挖铁 + 造镐"要从头写两段代码，成本 20；把<strong>验证通过的</strong>"挖铁"存进库后成本变 11（复用 1 + 新写 10）。没验证过的"造镐"不收，否则错的技能会被反复复用。</p>
+<p><strong>一句话</strong>：失败写成有证据的反思，成功存成验证过的技能，下次直接用。</p>
+<h3 id="agent-harness2026-11-21">第三步：让 Agent 改 harness：提议者要看完整轨迹（2026-11-21）</h3>
+<p><strong>类比：请顾问改进流程。</strong> 只告诉顾问"上个月客户满意度 62 分"，他只能瞎猜；把每一单的完整记录给他看，他能直接指出"退款单都卡在第三步的审批上"。</p>
+<p>参考书 L256–L285 把进化分成两条轴：一条是<strong>写到哪里</strong>（第一步的四种载体），另一条是<strong>改的是产物本身，还是产生产物的方法</strong>。最内层只改内容（给提示词加一条规则），作用面小、好回滚，应该是默认选择；往外一层改"上下文怎么构造"（Meta Context Engineering）；再往外改整个工作流或 harness（AFlow、Meta-Harness）。</p>
+<p><strong>Meta-Harness</strong>（L55–L160）：一个外层循环搜索 <strong>harness 代码</strong>：</p>
+<ol>
+<li>提议者是一个 coding agent，通过<strong>文件系统</strong>读取之前所有候选的源代码、执行轨迹和分数；</li>
+<li>写出一个新的 harness，拿去跑评估；</li>
+<li>代码、推理轨迹、分数存进新目录，循环。</li>
+</ol>
+<p>和以前的文本优化方法比（表 1，L110–L118），关键差别是<strong>给提议者多少历史</strong>：OPRO 只看最近的（解、分数）对，GEPA、Feedback Descent 看摘要，每次迭代约 0.002–0.026 MTok；Meta-Harness 给全部日志，约 <strong>10 MTok</strong>。提议者每次迭代读的文件中位数是 82 个（L151）。</p>
+<p><strong>消融</strong>（表 3，L400–L420，在线文本分类）：</p>
+<table>
+<thead>
+<tr>
+<th>提议者能看到</th>
+<th>中位数准确率</th>
+<th>最好准确率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只有分数（+ 代码）</td>
+<td>34.6</td>
+<td>41.3</td>
+</tr>
+<tr>
+<td>分数 + 摘要</td>
+<td>34.9</td>
+<td>38.7</td>
+</tr>
+<tr>
+<td>完整执行轨迹</td>
+<td><strong>50.0</strong></td>
+<td><strong>56.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>完整轨迹那一组的<strong>中位数</strong>候选，都比另外两组的<strong>最好</strong>候选强；摘要甚至没帮上忙。作者的解读是：摘要会丢掉找出问题所需的细节（第 5 章"压缩是有损的"）。结果上，它比最好的上下文管理系统高 7.7 分、少用 4 倍上下文 token；在 TerminalBench-2 上找到的 harness 超过了手写的最佳基线（L66–L72）。</p>
+<p><strong>例子</strong>（代码对照，玩具版）：一个 harness 有 5 个部件（压缩、重试、编辑、验证、工具结果），分数 = 设对的比例。只看分数的提议者随机改一个部件、变好才留；能读轨迹的提议者直接改轨迹里出事的那个。评估 20 次：读轨迹的第 6 次评估就到满分，只看分数的停在 0.8：它常常把本来对的部件改坏，白白浪费一次评估。</p>
+<p><strong>Harness-Zero：把 harness 的本事蒸馏进模型</strong>（L20–L40）：最好的 harness 随领域、任务、模型而变，部署时要么凑合用一个通用的，要么维护一大堆专用的。Harness-Zero 让一个"驾驭 Agent"在专用 harness 的指导下，在<strong>目标 harness 的动作空间里</strong>修正学生模型的回复，变成训练示范，再微调学生。部署时拿掉专用 harness：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>宏平均任务成功率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础模型</td>
+<td>23.3%</td>
+</tr>
+<tr>
+<td>基础模型 + 专用 harness</td>
+<td>41.7%</td>
+</tr>
+<tr>
+<td>Harness-Zero 微调后、不带专用 harness</td>
+<td><strong>44.3%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>推理 token 还少了 27%–86%，三个领域 28 种 harness 诱导的行为平均恢复了 82.3%。这已经跨进第 17 章的话题：什么时候把 harness 的本事写进参数。</p>
+<p><strong>一句话</strong>：自动改 harness 时，给提议者完整轨迹而不是分数或摘要；改出来的本事还可以蒸馏进模型。</p>
+<p><img alt="让 Agent 改 harness：提议者只看分数 vs 读完整轨迹" src="../figures/16-self-evolution-proposer.png" />
+<em>图 16-1 · 自动改 harness 20 轮：只看分数停在 0.8，读完整轨迹到 1.0</em></p>
+<h3 id="2026-11-21_1">第四步：进化的边界：可验证才闭环，安全机制不许自己改（2026-11-21）</h3>
+<p><strong>类比：公司的变更管理。</strong> 员工可以提改进建议，但要先在测试环境试、过评审才上线；而且任何人都不能修改审批自己提案的那套规则。</p>
+<p><strong>可验证闭环的边界</strong>（L329–L341）：coding、工具调用这类有测试和环境状态的任务，闭环最容易成立；开放式科研、战略规划的评价信号来得慢、正确答案不唯一，"完成"不等于"进步"。参考书引用的自动科研案例里，四次从想法到论文的尝试有三次在实现或评估阶段失败。对策：结论和证据分开记录、保留负面结果、维护搜索多样性（不只留最高分那一支）、人在更高层介入（定义问题、审评价标准）。</p>
+<p><strong>三道安全边界</strong>（L342–L351）：</p>
+<ol>
+<li><strong>证据与指令隔离</strong>：网页、工具输出和它们的 LLM 摘要都是不可信证据，不能直接写进 Skill。否则提示注入会被"总结成经验"、跨会话反复生效（第 10 章）；</li>
+<li><strong>待验证与正式隔离</strong>：新知识、Prompt、Skill、程序、参数都先进不服务真实流量的待验证区，代码还要过沙箱、权限检查、供应链扫描；</li>
+<li><strong>安全机制不可自我修改</strong>：Agent 可以改 Prompt、Skill、知识库、工具，但<strong>不能改</strong>批准自己更新的验证器、测试用例、发布门槛、审计日志、稳定版本备份。</li>
+</ol>
+<p><strong>例子</strong>（代码对照）：改了 <code>skills/refund.md</code>、留出集从 0.62 升到 0.66 → 进入灰度；改了 <code>tests/test_refund.py</code>，分数涨到 0.90 也拒绝；留出集没变好也拒绝。</p>
+<p><strong>睡眠学习</strong>（L352–L365）：在线 Agent 只负责做事、追加证据；后台进程空闲时整合：触发 → 读已有能力和边界 → 从近期已评价轨迹找新信号、合并重复、标记冲突 → 在留出集和安全集上验证、高风险的等人批准 → 修剪过期能力、保留回滚版本。Claude Code 的自动记忆（每个项目一个 <code>MEMORY.md</code> 索引 + 按主题的文件）就是这一思路的轻量版。</p>
+<p>想看"自我改进"在机器人上怎么做，见本仓库讲义 <a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html">自我进化 · 第 1 章</a>。</p>
+<p><strong>一句话</strong>：能自动验证的地方才放手让它进化；改动先进待验证区，验证器和测试永远不归它改。</p>
+<h3 id="vs-harness">动画演示：只看分数 vs 读完整轨迹，搜 harness</h3>
+<p><img alt="搜 harness" src="../animations/16-harness-search.gif" /></p>
+<p>可交互版：<a href="../animations/16-harness-search.html">animations/16-harness-search.html</a>（可换随机种子；上下两行同时跑）</p>
+<p><strong>怎么看</strong>：
+1. 每行 5 个格子是 harness 的 5 个部件，绿 = 设对、红 = 设错；右边是"到目前为止最好的分数"曲线。
+2. 上面一行只看分数：每次随机挑一个部件改，变好才留（橙框是这次改的、被拒的显示 ✗）；常常把绿的改成红，白白浪费一次评估。
+3. 下面一行能读轨迹：每次直接改轨迹里出事的那个红格，第 6 次评估全绿。换随机种子 1–9，只看分数的要 9–15 次才满分；代码对照里种子 0 的那一次 20 次都没到。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：客服 Agent 最近一个月有三类问题：（a）新出的退款政策它不知道；（b）用户情绪激动时回复太生硬；（c）偶尔给没付款的订单发了退款。各该写进哪种载体？说理由。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：Reflexion 在 HumanEval 上效果好，但在"写一篇有说服力的营销文案"上可能效果有限。用本章第一步的"学习信号"解释为什么。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第三、四步）：你搭了一个 Meta-Harness 式的循环，让 Agent 自动改你的客服 harness。列出至少三条你会写死、不允许它改的东西。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>事实进库，原则进 Skill，硬约束写代码，感知风格才动参数；<br />
+失败写成有据的反思，成功存成验证过的技能；<br />
+改 harness 让提议者读完整轨迹，分数摘要都不够；<br />
+能验证才闭环，先进待验证区，验证器和测试它不能改。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H31、H32（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 9 章</td>
+<td><code>book/chapter9.md</code> L19–L74（学习信号、四种方法）、L256–L285（更新"更新方法"、Dream-RSI）、L329–L404（边界、安全、睡眠学习）</td>
+<td>本章主线</td>
+</tr>
+<tr>
+<td>★ Meta-Harness（arXiv 2603.28052）</td>
+<td><code>text/papers/meta-harness-2603.28052.txt</code> L55–L160（方法、表 1）、L400–L420（表 3 消融）</td>
+<td>自动改 harness</td>
+</tr>
+<tr>
+<td>★ Reflexion（arXiv 2303.11366）</td>
+<td><code>text/papers/reflexion-2303.11366.txt</code></td>
+<td>语言反思 + 情景记忆</td>
+</tr>
+<tr>
+<td>Voyager（arXiv 2305.16291）</td>
+<td><code>text/papers/voyager-2305.16291.txt</code> L20–L34</td>
+<td>自动课程、技能库、迭代提示</td>
+</tr>
+<tr>
+<td>Harness-Zero（arXiv 2609.24974）</td>
+<td><code>text/papers/harness-zero-2609.24974.txt</code> L20–L40</td>
+<td>把 harness 蒸馏进模型；接第 17 章</td>
+</tr>
+<tr>
+<td>本仓库讲义《RSI 与 WAM/VLA》</td>
+<td><a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html">第 1 章</a></td>
+<td>机器人里的自我改进闭环</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>贪心爬山</strong>：只看分数的提议者是随机局部搜索，接受"不变差"的改动；部件越多，随机挑中错的那个的概率越低（错 1 个时只有 1/5），所以越接近满分越慢。读轨迹相当于知道梯度方向。</li>
+<li><strong>复用的收益</strong>：技能库命中率为 <span class="arithmatex">\(h\)</span> 时，新任务成本约 <span class="arithmatex">\(h\cdot c_{\text{reuse}}+(1-h)\,c_{\text{write}}\)</span>；只收验证过的技能，是为了让"复用"不变成"复制错误"。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四种载体：知识 / 指令 / 程序 / 参数</td>
+<td>经验写到哪里（表 9-2）</td>
+</tr>
+<tr>
+<td>34.6 / 34.9 / 50.0（中位数）</td>
+<td>只看分数 / 加摘要 / 完整轨迹（Meta-Harness 表 3）</td>
+</tr>
+<tr>
+<td>23.3% → 41.7%（带 harness）→ 44.3%（蒸馏后不带）</td>
+<td>Harness-Zero</td>
+</tr>
+<tr>
+<td>任务成本 <span class="arithmatex">\(\approx h\,c_{\text{reuse}}+(1-h)\,c_{\text{write}}\)</span></td>
+<td>技能库复用</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch16_self_evolution.py</code>，配套测试 <code>tests/test_ch16_18.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch16_self_evolution.py  
+uv run pytest tests/test_ch16_18.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>四种载体</td>
+<td><code>route_update(kind)</code></td>
+<td>fact → 知识库……perception_or_style → 模型参数</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>Reflexion</td>
+<td><code>reflexion(ATTEMPTS, abs_tests)</code></td>
+<td>第 2 次通过，记忆里一条反思</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>技能库</td>
+<td><code>SkillLibrary.add()</code>、<code>cost()</code></td>
+<td>20 → 11；没验证的不收</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>只看分数 vs 读轨迹</td>
+<td><code>search("scores" / "traces")</code></td>
+<td>读轨迹第 6 次评估满分；只看分数停在 0.8</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>更新门槛</td>
+<td><code>accept_update(files, before, after)</code></td>
+<td>改测试 → 拒绝；留出集没涨 → 拒绝</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">cand = dict(h)
+if proposer == &quot;traces&quot; and wrong:
+    k = wrong[0]                     # 轨迹告诉它哪个部件出了事
+else:
+    k = rng.choice(list(KNOBS))      # 只有分数：随便挑一个改
+s, w = evaluate(cand)
+if s &gt;= score:                       # 不变差才留下
+    h, score, wrong = cand, s, w
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>search("scores")</code> 换几个种子结果差别很大（有的 7 次满分，有的 20 次都不到）：只看分数的搜索方差大，比较两种提议者时要多跑几个种子（第 14、15 章的重跑）。</li>
+<li><code>accept_update</code> 先查"改没改到受保护的文件"，再看分数：顺序反过来的话，一个改了测试让分数暴涨的提案会先被当成好提案。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>KNOBS</code> 再加 5 个部件，比较两种提议者到满分要几次评估。</li>
+<li>让 <code>evaluate</code> 的轨迹有 30% 的概率指错部件（模拟摘要丢了细节），看读轨迹的优势还剩多少。</li>
+</ul><nav class="pager"><a href="15-harness-hidden-variable.html">← 第 15 章 · Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="17-post-training.html">第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

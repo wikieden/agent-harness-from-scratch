@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html" class="cur"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="11">第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里</h1><div class="run"><a class="btn" href="../animations/11-session-handoff.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch11_long_running.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch11_long_running.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch11_long_running.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：一个任务要跑几小时、跨很多个上下文窗口时，Agent 会怎样失败？initializer + 进度文件 + 特性清单这套交接为什么管用？为什么要"一次只做一个特性"？planner / generator / evaluator 三角色解决的又是什么，什么时候可以拆掉？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/10-constrain-verify-correct.html">第 10 章 约束、验证、纠正</a> · 下一章：<a href="../lessons/12-harness-engineering.html">第 12 章 Harness 工程</a><br />
+对应原文：Anthropic《Effective harnesses for long-running agents》（<code>materials/text/articles/anthropic-harnesses-long-running.txt</code> L11–L128）；Anthropic《Harness design for long-running application development》（<code>materials/text/articles/anthropic-harness-design-long-running-apps.txt</code> L17–L214）。<br />
+本章缩写：SDK = Software Development Kit（软件 / 开发 / 工具包）；QA = Quality Assurance（质量 / 保证：测试验收）；GAN = Generative Adversarial Network（生成 / 对抗 / 网络）；MCP = Model Context Protocol（模型 / 上下文 / 协议）；JSON = JavaScript Object Notation（JavaScript 对象写法）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-20">第一步：两种失败：想一口气做完，和过早宣布完成（2026-11-20）</h3>
+<p><strong>类比：轮班的工程师。</strong> 一个项目由每天换人的工程师接力完成，每个新来的人都完全不记得前一天发生了什么。没有交接本的话，有人会把半成品留在一团乱的状态下班；第二天的人看见"已经做了不少"，就以为项目做完了。</p>
+<p>这正是长程 Agent 的处境（文章 A L11–L13）：工作被切成一个个<strong>会话</strong>，每个新会话从<strong>空的上下文窗口</strong>开始。第 5 章的压缩能让一个会话撑久一点，但不够（L16–L17）：只给一句"做一个 claude.ai 的克隆"，即使 Opus 4.5 在 Claude Agent SDK 里跨多个窗口循环，也做不出生产质量的应用。失败有两种（L18–L19）：</p>
+<table>
+<thead>
+<tr>
+<th>失败</th>
+<th>表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>想一口气做完（one-shot）</td>
+<td>一次开太多头，做到一半上下文用完，留下半截特性和没记录的进度；下一个会话得先猜之前做了什么、把应用修到能跑</td>
+</tr>
+<tr>
+<td>过早宣布完成</td>
+<td>后来的某个会话四处一看"已经做了很多"，就宣布项目完成</td>
+</tr>
+</tbody>
+</table>
+<p><strong>例子</strong>（代码对照，数字是编的）：12 个特性各要 20–45 千 token，每个会话窗口 100 千。没有交接物时，每个会话先花 25 千猜进度，然后能做多少做多少：</p>
+<table>
+<thead>
+<tr>
+<th>会话</th>
+<th>做完到第几个</th>
+<th>交接状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>坏的：第 3 个做了一半</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>坏的</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>坏的</td>
+</tr>
+<tr>
+<td>4 开始时</td>
+<td>看到 6 / 12 已完成</td>
+<td><strong>宣布项目完成</strong></td>
+</tr>
+</tbody>
+</table>
+<p>3 次交接全是坏的，实际只做了一半。</p>
+<p><strong>一句话</strong>：失忆的会话会一口气贪多、留下烂摊子，然后又被"看起来做了很多"骗过去。</p>
+<h3 id="initializer-initsh2026-11-20">第二步：initializer 搭好环境：特性清单、进度文件、init.sh（2026-11-20）</h3>
+<p><strong>类比：交接班制度。</strong> 第一天来的人不干活，专门把交接本、待办清单、开机步骤写好；以后每个人上班先翻交接本，下班前写清楚今天做了什么。</p>
+<p>文章 A 的解法（L20–L26）是两种角色（只是第一条用户提示不同，系统提示词、工具、harness 都一样，脚注 L131）：</p>
+<ul>
+<li><strong>initializer agent</strong>（只在第一个会话）：写 <code>init.sh</code>（怎么启动开发服务器）、<code>claude-progress.txt</code>（进度日志）、做第一次 git commit；</li>
+<li><strong>coding agent</strong>（之后每个会话）：做一点增量进展，留下结构化的更新。</li>
+</ul>
+<p><strong>特性清单</strong>（L31–L49）：initializer 把用户的一句话展开成完整的特性需求文件。claude.ai 克隆的例子里有 <strong>200 多个</strong>特性，每条带类别、描述、验证步骤和 <code>"passes": false</code>。三个细节：</p>
+<ol>
+<li>一开始全部标为"未通过"，后来的会话一看就知道还有多少没做，不会被"看起来做了很多"骗；</li>
+<li>coding agent <strong>只许改 <code>passes</code> 字段</strong>，提示词里用很重的语气写"删除或修改测试是不可接受的"；</li>
+<li>用 JSON 而不是 Markdown：试下来模型更不容易乱改 JSON 文件。</li>
+</ol>
+<p>代码对照的 <code>mark_passing</code> 把第 2 条写成了代码：只接受把 <code>passes</code> 改成 <code>true</code>，想改描述就抛错（第 9 章：约束优先于指导）。</p>
+<p><strong>一句话</strong>：第一个会话只搭环境：清单全标未完成、进度文件、启动脚本、第一次提交。</p>
+<h3 id="2026-11-20_1">第三步：每个会话：读进度 → 冒烟测试 → 只做一个特性 → 真测 → 提交（2026-11-20）</h3>
+<p><strong>类比：每天上班的固定流程。</strong> 先看交接本，再把机器开起来确认昨天的东西没坏，然后只干一件事，干完验收、签字、写交接本。</p>
+<p>文章 A L64–L89 给的开工流程：</p>
+<ol>
+<li><code>pwd</code> 看工作目录；</li>
+<li>读 git log 和进度文件，知道最近做了什么；</li>
+<li>读特性清单，挑优先级最高的<strong>一个</strong>没完成的；</li>
+<li>跑 <code>init.sh</code> 启动服务，先做一遍基本的端到端测试，确认没有前一个会话留下的没记录的 bug；</li>
+<li>做这一个特性；</li>
+<li>真的测（L56–L62）：模型常常改完代码、跑个单元测试或 curl 就当完成了；明确要求它用浏览器自动化（Puppeteer MCP）像用户一样点一遍后，能发现很多光看代码看不出的 bug；</li>
+<li>测过才把 <code>passes</code> 改成 true，用描述清楚的 commit message 提交、写进度（L53）。</li>
+</ol>
+<p><strong>一次只做一个特性</strong>（L51–L52）是解决"贪多"的关键；结束时保持<strong>干净状态</strong>（L20：可以直接合进主干的代码，没有大 bug、整洁有文档，下一个人不用先收拾烂摊子）解决"烂摊子"；git 提交还让模型能回退坏改动（L53）。</p>
+<p><strong>例子</strong>（代码对照）：同一个项目，每个会话花 5（读进度）+ 5（冒烟测试）+ 一个特性。12 个会话做完 12 个特性，最大的一个会话花 55 千，没有一次超窗口，0 次坏交接。</p>
+<p>文章 A 表格（L91–L123）把四种失败和对策对齐：</p>
+<table>
+<thead>
+<tr>
+<th>失败</th>
+<th>initializer 做什么</th>
+<th>coding agent 做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>过早宣布完成</td>
+<td>写特性清单</td>
+<td>开工读清单，只挑一个</td>
+</tr>
+<tr>
+<td>留下 bug 或没记录的进度</td>
+<td>建 git 仓库和进度文件</td>
+<td>开工读进度和 git log、跑冒烟测试；收工提交并写进度</td>
+</tr>
+<tr>
+<td>过早标记特性完成</td>
+<td>写特性清单</td>
+<td>仔细测过才标 passing</td>
+</tr>
+<tr>
+<td>每次都要摸索怎么启动应用</td>
+<td>写 init.sh</td>
+<td>开工先读 init.sh</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：一个会话只做一件事，测过再标完成，收工前留下能接手的状态。</p>
+<p><img alt="12 个特性：一口气做 vs 每个会话只做一个" src="../figures/11-long-running-sessions.png" />
+<em>图 11-1 · 12 个特性：一口气做只完成 6 个，每个会话做一个则 12 个都过</em></p>
+<h3 id="planner-generator-evaluator2026-11-20">第四步：planner / generator / evaluator，以及什么时候拆掉脚手架（2026-11-20）</h3>
+<p><strong>类比：出版社。</strong> 策划把一句选题扩成详细大纲，作者一章一章写，审读按标准挑毛病；作者自己审自己，总觉得写得不错。</p>
+<p>文章 B 指出两个更深的问题（L17–L23）：</p>
+<ol>
+<li><strong>上下文焦虑</strong>（第 5 章）：有的模型觉得窗口快满了就提前收尾。<strong>上下文重置</strong>（清空窗口、开一个新 Agent，配一份结构化交接）能给一个干净的开始；压缩是在原地把历史摘要掉，同一个 Agent 继续，焦虑可能还在。Sonnet 4.5 的焦虑强到只靠压缩不够，重置成了必需；代价是编排更复杂、多花 token 和时间。</li>
+<li><strong>自我评价偏高</strong>：让 Agent 评自己的作品，它会很自信地夸，哪怕质量明显平庸。<strong>把干活的和评判的分开</strong>是很强的杠杆。</li>
+</ol>
+<p>于是借鉴 GAN 的思路搭了三个角色（L51–L55）：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>planner</td>
+<td>把 1–4 句话扩成完整产品规格，故意写高层、不写死实现细节</td>
+</tr>
+<tr>
+<td>generator</td>
+<td>按规格一个冲刺（sprint）做一个特性</td>
+</tr>
+<tr>
+<td>evaluator</td>
+<td>用 Playwright MCP 像用户一样点击运行中的应用，按标准打分、报 bug</td>
+</tr>
+</tbody>
+</table>
+<p>每个冲刺前，generator 和 evaluator 先协商一份<strong>冲刺合同</strong>：这块做完长什么样。角色之间通过<strong>文件</strong>通信。</p>
+<p><strong>代价和效果</strong>（L62–L80）：同一句提示"做一个复古游戏制作器"，单独跑 20 分钟、9 美元，核心功能（真的能玩）是坏的；完整 harness 6 小时、200 美元（贵 20 多倍），规格扩成 16 个特性、10 个冲刺，游戏真的能玩。evaluator 也要调（L123）：开箱即用的 Claude 是个差劲的 QA，会发现真问题然后说服自己"不算大事"、照样通过；要用带分数细节的 few-shot 例子校准。</p>
+<p><strong>拆掉脚手架</strong>（L126–L141）：换成 Opus 4.6 后，作者去掉了冲刺结构（模型自己能连贯地干两个多小时），evaluator 改成最后只评一次；保留 planner（没有它 generator 会做窄）。新一版跑 4 小时、124 美元。而此前 Opus 4.5 已经基本没有上下文焦虑，上下文重置也去掉了，改用 SDK 的自动压缩（L49）。</p>
+<p>作者的结论（L134、L210–L214）：evaluator 不是固定的"要或不要"，<strong>当任务超出当前模型单独能稳定完成的范围时才值得付这个钱</strong>；模型变强后，有用的 harness 组合不会变少，而是<strong>挪了位置</strong>。</p>
+<p><strong>一句话</strong>：干活和评判分开，交接靠文件；每次换更强的模型，就重新检查哪块脚手架还在承重。</p>
+<h3 id="harness">动画演示：两种 harness 跨会话做同一个项目</h3>
+<p><img alt="跨会话交接" src="../animations/11-session-handoff.gif" /></p>
+<p>可交互版：<a href="../animations/11-session-handoff.html">animations/11-session-handoff.html</a>（上下两行同时跑；一步一个会话）</p>
+<p><strong>怎么看</strong>：
+1. 每一列是一个会话（上下文窗口，100 千 token），柱子里从下往上依次是：猜进度 / 读进度（灰）、冒烟测试（浅蓝）、做完的特性（蓝）、做了一半的特性（红斜纹）。
+2. 上面一行"一口气做完"：每个会话都塞满，顶上留一段做了一半的红色；第 4 个会话开头看到 6 / 12 就宣布完成。
+3. 下面一行"每次一个特性"：每列只做一个特性、永远不满，12 个会话后清单全部通过。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一、二步）：为什么特性清单一开始要把<strong>所有</strong>特性都标成"未通过"，而不是只写"已完成的"？结合"过早宣布完成"说。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步）：沿用代码对照（窗口 100、读进度 5、冒烟测试 5），如果有一个特性要 95 千 token，"每次一个特性"的流程会出什么问题？该怎么改？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：文章说模型变强后作者去掉了冲刺结构，但保留了 planner 和（最后一次的）evaluator。你怎么判断你自己的 harness 里哪个部件还在"承重"？说一个具体的做法。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>新窗口全失忆，贪多留烂摊，看似做完就收工；<br />
+第一班只搭台：清单全未过，进度、启动、首提交；<br />
+每班读进度、冒烟测，只做一件，真测再打勾；<br />
+干活评判要分开，模型一升级，重查脚手架。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H21、H22（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Anthropic《Effective harnesses for long-running agents》（2025-11）</td>
+<td><code>text/articles/anthropic-harnesses-long-running.txt</code> L11–L128</td>
+<td>第一到三步的出处</td>
+</tr>
+<tr>
+<td>★ Anthropic《Harness design for long-running application development》（2026）</td>
+<td><code>text/articles/anthropic-harness-design-long-running-apps.txt</code> L17–L55（上下文焦虑、自我评价、三角色）、L62–L141（成本、拆脚手架）、L210–L214（结论）</td>
+<td>第四步</td>
+</tr>
+<tr>
+<td>参考书第 2 章「为什么需要压缩」</td>
+<td><code>book/chapter2.md</code> L995–L1005</td>
+<td>上下文焦虑（第 5 章已讲）</td>
+</tr>
+<tr>
+<td>Generative Adversarial Networks（Goodfellow et al., 2014）</td>
+<td>未归档</td>
+<td>generator / evaluator 思路的来源</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>贪心装箱</strong>：一口气做完相当于每个会话按顺序往窗口里装特性，装不下的那一个被切成两半；一次一个特性则是每箱只装一件，只要单件不超过窗口就不会被切开。</li>
+<li><strong>固定开销</strong>：每个会话的 orientation 是固定开销；有交接物时 5、没有时 25。会话越多，固定开销占比越大，所以交接物要短而准。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会话花费 = 读进度 + 冒烟测试 + 一个特性 ≤ 窗口</td>
+<td>"一次一个特性"的可行条件</td>
+</tr>
+<tr>
+<td>20 分钟 / 9 美元 vs 6 小时 / 200 美元</td>
+<td>单独跑 vs 完整 harness（原文）</td>
+</tr>
+<tr>
+<td>4 小时 / 124 美元</td>
+<td>拆掉冲刺后的新 harness（原文）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch11_long_running.py</code>，配套测试 <code>tests/test_ch10_12.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch11_long_running.py  
+uv run pytest tests/test_ch10_12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>一口气做完 + 过早宣布完成</td>
+<td><code>naive()</code></td>
+<td>3 个会话、6 / 12、3 次坏交接、宣布完成</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>特性清单只许改 passes</td>
+<td><code>mark_passing(features, fid, edited)</code></td>
+<td>改描述 → 抛错</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>每次一个特性</td>
+<td><code>structured()</code></td>
+<td>12 个会话、12 / 12、0 次坏交接、最大一次 55</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>成本</td>
+<td><code>cost_ratio("full_harness_opus45", "solo")</code></td>
+<td>22.2 倍</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">for s in range(1, max_sessions + 1):
+    todo = [f for f in features if not f[&quot;passes&quot;]]       # 读清单：还剩什么
+    if not todo:
+        return ...                                        # 清单全通过才算完成
+    fid = todo[0][&quot;id&quot;]                                   # 只挑一个
+    spent = ORIENT_WITH_NOTES + SMOKE_TEST + FEATURES[fid]
+    assert spent &lt;= WINDOW, &quot;一个特性就超过窗口：要拆得更细&quot;
+    features = mark_passing(features, fid, {&quot;passes&quot;: True})
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>naive()</code> 判断"完成"的依据是"已经做了一半以上"，<code>structured()</code> 的依据是"清单里没有未通过的"：同一个模型，完成标准写在哪里决定了它什么时候停。</li>
+<li><code>structured()</code> 里那句 <code>assert</code> 就是"一次一个特性"的前提：特性本身要拆到一个窗口装得下，这是 initializer 写清单时就要保证的。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>naive(victory_at=0.9)</code> 改高，看它要几个会话、交接坏几次。</li>
+<li>把 <code>ORIENT_WITH_NOTES</code> 改成 25（等于没有交接物），看 <code>structured()</code> 会不会有会话超窗口。</li>
+</ul><nav class="pager"><a href="10-constrain-verify-correct.html">← 第 10 章 · 约束、验证、纠正：出错是常态，出事不是</a><a href="12-harness-engineering.html">第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

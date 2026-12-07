@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上下文账单与前缀缓存</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 2 章 · 每轮重发整段历史：输入按轮数平方涨，前缀缓存把它打下来</h1>
+<p class="sub">配套讲义：<a href="../lessons/02-messages-loop-cost.html">第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a> 第三步。单价按 Manus 博客的例子：没命中 3 USD / MTok，命中 0.30 USD / MTok；忽略缓存写入加价。<br>缩写：KV = Key–Value（键 / 值）；MTok = Million Tokens（百万 token）；USD = 美元。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 390"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已跑轮数</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">输入合计（token）</div><div class="v" id="s1">0</div></div>
+<div class="stat"><div class="l">费用（USD）</div><div class="v" id="s2">0</div></div>
+<div class="stat"><div class="l">不用缓存时（USD）</div><div class="v" id="s3">0</div></div>
+</div>
+<div class="row ctl"><label>固定前缀 S</label><input type="range" id="S" min="500" max="8000" step="500" value="2000"><span id="Sv">2000</span></div>
+<div class="row ctl"><label>每轮新增 a</label><input type="range" id="A" min="100" max="2000" step="100" value="500"><span id="Av">500</span></div>
+<div class="row ctl"><label>轮数 N</label><input type="range" id="N" min="5" max="40" step="1" value="20"><span id="Nv">20</span></div>
+<div class="row"><label><input type="checkbox" id="cache" checked> 前缀缓存</label><label><input type="checkbox" id="ts"> 系统提示词开头放秒级时间戳</label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 每根柱子是第 k 轮的输入 S + (k−1)a，一轮比一轮高，合计 NS + aN(N−1)/2。② 开缓存时，深蓝是"和上一轮开头一模一样、命中缓存"的部分，橙色顶端是这轮新增、按原价算的部分；默认参数下 20 轮从 0.405 降到约 0.072 USD。③ 勾上时间戳：每轮第一个 token 就不同，整根柱子都没命中，费用回到不用缓存。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const X0=60,W=600,TOP=20,H=300;
+let p,k;
+function readCtl(){['S','A','N'].forEach(id=>$(id+'v').textContent=$(id).value);return{S:+$('S').value,a:+$('A').value,N:+$('N').value,cache:$('cache').checked&&!$('ts').checked}}
+['S','A','N','cache','ts'].forEach(id=>$(id).oninput=()=>{ANIM.stop();ANIM.reset(0)});
+function reset(){p=readCtl();k=0;draw()}
+function next(){if(k>=p.N)return false;k++;draw();return true}
+function draw(){clear(sv);const{S,a,N,cache}=p;const xs=[...Array(N)].map((_,i)=>S+i*a);const ymax=xs[N-1]*1.08;const bw=W/N;
+  el('rect',{x:X0,y:TOP,width:W,height:H,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  [0,0.5,1].forEach(t=>{const v=Math.round(ymax*t/1000)*1000;const y=TOP+H-v/ymax*H;txt(v,{x:X0-6,y:y+4,'text-anchor':'end',class:'m'},sv)});
+  txt('第 k 轮的输入 token',{x:X0,y:14,class:'m'},sv);txt('轮次 k →',{x:X0+W,y:TOP+H+34,'text-anchor':'end',class:'m'},sv);
+  let hit=0,miss=0;
+  for(let i=0;i<k;i++){const x=X0+i*bw+bw*0.12,w=bw*0.76;const tot=xs[i];const h=(i>0&&cache)?xs[i-1]:0;hit+=h;miss+=tot-h;
+    const yT=TOP+H-tot/ymax*H,yH=TOP+H-h/ymax*H;
+    if(h>0)el('rect',{x,y:yH,width:w,height:TOP+H-yH,fill:'var(--accent)'},sv);
+    el('rect',{x,y:yT,width:w,height:yH-yT,fill:'var(--amber)'},sv);
+    if(N<=20||i%5===4)txt(i+1,{x:x+w/2,y:TOP+H+14,'text-anchor':'middle',class:'m'},sv)}
+  el('rect',{x:X0+10,y:TOP+10,width:12,height:12,fill:'var(--accent)'},sv);txt('命中缓存（0.30 USD / MTok）',{x:X0+28,y:TOP+21,class:'m'},sv);
+  el('rect',{x:X0+10,y:TOP+30,width:12,height:12,fill:'var(--amber)'},sv);txt('没命中（3 USD / MTok）',{x:X0+28,y:TOP+41,class:'m'},sv);
+  const all=xs.slice(0,k).reduce((s,v)=>s+v,0);
+  $('s0').textContent=k;$('s1').textContent=all.toLocaleString();
+  $('s2').textContent=((hit*0.3+miss*3)/1e6).toFixed(4);$('s3').textContent=(all*3/1e6).toFixed(4)}
+setupPlayer({captureSeed:1,reset,next},260);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

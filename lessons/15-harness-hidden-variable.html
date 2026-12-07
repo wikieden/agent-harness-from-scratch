@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 15 章 · Harness 是隐藏变量：分数是模型和 harness 一起打出来的 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html" class="cur"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="15-harness-harness">第 15 章 · Harness 是隐藏变量：分数是模型和 harness 一起打出来的</h1><div class="run"><a class="btn" href="../animations/15-harness-variance.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch15_harness_variable.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch15_harness_variable.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch15_harness_variable.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：排行榜按模型名排名，为什么不够？同一个模型换个 harness，分数和成本能差多少？"harness 比模型更重要"和"harness 只值 2–5 分"这两种结论为什么能同时成立？报一个 Agent 的分数时，还应该一起报什么？<br />
+讲解日期：2026-11-21 · 上一章：<a href="../lessons/14-evaluation.html">第 14 章 评估</a> · 下一章：<a href="../lessons/16-self-evolution.html">第 16 章 自我进化与自动优化 harness</a><br />
+对应原文：The Scaffold Effect in Coding Agents（arXiv 2607.22585，<code>materials/text/papers/scaffold-effect-2607.22585.txt</code> L15–L45、L160–L225）；Stop Comparing LLM Agents Without Disclosing the Harness（arXiv 2605.23950，<code>disclose-the-harness-2605.23950.txt</code> L20–L52、L345–L440）；What Does a Harness Buy? Tokens, Mostly.（arXiv 2610.04433，<code>what-does-a-harness-buy-2610.04433.txt</code> L20–L167、L402–L425）；marmelab 2026 调研（<code>materials/text/articles/marmelab-state-of-harness-2026.txt</code> L33）。<br />
+本章缩写：HV = Harness-induced Variance（harness / 引起的 / 方差）；MV = Model-induced Variance（模型 / 引起的 / 方差）；pp = percentage points（百分点，第 5 章）；ETCSOVG = Execution, Tool, Context, Scheduling, Observability, Verification, Governance（执行 / 工具 / 上下文 / 调度 / 可观测 / 验证 / 治理，Harness Card 的七层）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="harness2026-11-21">第一步：同一个模型，换个 harness：分数差几分，成本差几十倍（2026-11-21）</h3>
+<p><strong>类比：同一位厨师，换一个厨房。</strong> 厨艺没变，但灶台火力、刀具、备料流程不同，出菜速度和成本能差很多；菜的味道有时差得不多，有时差得很明显。</p>
+<p>排行榜通常按"模型名 + 通过率"排名，harness 要么不写，要么每一行各用各的（Scaffold effect L15–L20）。几个公开数字：</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>模型固定、只换 harness</th>
+<th>差多少</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terminal-Bench 2.0（Scaffold effect L24–L27 引用）</td>
+<td>Claude Opus 4.5</td>
+<td>52.1% vs 57.8%；分数低的那个用了 256.9M 输入 token，高的只用 3.9M（约 65 倍）</td>
+</tr>
+<tr>
+<td>Disclose the harness L48–L50</td>
+<td>同一模型</td>
+<td>Terminal-Bench 2 pass@1 从 69.7% 到 77.0%；第三方监测 SWE-bench Verified 上仅换 scaffold 差到 15 个百分点</td>
+</tr>
+<tr>
+<td>marmelab L33（第 12 章）</td>
+<td>同模型、同服务商、同工具、25 个任务、8 个 harness</td>
+<td>68% 到 88%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scaffold effect 的受控实验</strong>（L20–L45）：2 个模型 × 3 个开源 harness（Goose、OpenCode、OpenHands-SDK）× Terminal-Bench Pro 的 50 道题，共 300 次尝试：</p>
+<ul>
+<li><strong>每解决一题的 token 差到 40 倍</strong>；</li>
+<li>同一模型的配对通过率差只有 <strong>0–8 个百分点</strong>，除了差距最大的那一对，其余的 95% 区间都包含 0；</li>
+<li>每个 harness 有自己的<strong>失败指纹</strong>，换模型也一样：Goose 多是推理失败，OpenHands-SDK 多是验证 / 轮数用尽，OpenCode 多是空转 / 超时。说明这是 harness 的属性，不是模型的；</li>
+<li><strong>空转轮</strong>（既不改文件也不发新命令的轮次）不只是 token 税，还是一项<strong>等待税</strong>：坐在旁边的人每道题都得多等。</li>
+</ul>
+<p><strong>例子</strong>（代码对照）：每解决一题的 token = 总 token / (通过率 × 题数)，两个 harness 跑同一题集时题数约掉。Terminal-Bench 那组：输入 token 差 65.9 倍，按每解决一题算是 <strong>73.1 倍</strong>（分数低的那个还更贵）。</p>
+<p><strong>一句话</strong>：模型名不是完整的比较单位，"模型 + harness"这一对才决定真实的分数、成本和等待时间。</p>
+<h3 id="harness-vs-2026-11-21">第二步：方差分解：换 harness 的波动 vs 换模型的波动（2026-11-21）</h3>
+<p><strong>类比：比较三位厨师的手艺。</strong> 如果三位厨师在同一个厨房里差别不大，可换个厨房每个人的出菜质量都大起大落，那"谁是最好的厨师"这个排名就很不可靠。</p>
+<p>Disclose the harness（L20–L33）提出"<strong>约束瓶颈论点</strong>"（Binding Constraint Thesis）：在能力相近的前沿模型之间，长程任务的成绩差异更多来自 harness 配置而不是模型选择；现行评测会把 harness 带来的提升<strong>错记到模型头上</strong>。</p>
+<p><strong>怎么量</strong>（L345–L398）：3 个模型 × 3 个 harness，每格跑两次取平均（SWE-bench Verified 100 题子集）。三个 harness 是刻意拉开的：</p>
+<table>
+<thead>
+<tr>
+<th>harness</th>
+<th>做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 最简</td>
+<td>不压缩上下文、啰嗦的工具 schema、不重试、不验证</td>
+</tr>
+<tr>
+<td>H2 改进</td>
+<td>压缩 + 按相关性检索上下文、精简 schema、指数退避重试（第 5、7、10 章）</td>
+</tr>
+<tr>
+<td>H3 完整</td>
+<td>H2 + 每步自检、漂移检查、循环 / 矛盾检测、完整输出校验、保留最近 10 个状态可回滚</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>H1</th>
+<th>H2</th>
+<th>H3</th>
+<th>HV（换 harness 的方差）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GLM-5.1</td>
+<td>52.5</td>
+<td>56.5</td>
+<td>65.5</td>
+<td>29.56</td>
+</tr>
+<tr>
+<td>GPT-5.4</td>
+<td>55.0</td>
+<td>58.5</td>
+<td>63.5</td>
+<td>12.17</td>
+</tr>
+<tr>
+<td>Kimi K2.6</td>
+<td>52.0</td>
+<td>59.0</td>
+<td>60.5</td>
+<td>13.72</td>
+</tr>
+<tr>
+<td>MV（换模型的方差）</td>
+<td>1.72</td>
+<td>1.17</td>
+<td>4.22</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>两个方差：</p>
+<div class="arithmatex">\[\text{HV}(M_i)=\operatorname{Var}_H\big[B(M_i,H)\big],\qquad \text{MV}(H_j)=\operatorname{Var}_M\big[B(M,H_j)\big]\]</div>
+<ul>
+<li><span class="arithmatex">\(B(M,H)\)</span>：模型 <span class="arithmatex">\(M\)</span> 在 harness <span class="arithmatex">\(H\)</span> 下的分数；<span class="arithmatex">\(\operatorname{Var}_H\)</span>：固定模型、让 harness 变，算方差；单位是百分点的平方（pp²）。</li>
+</ul>
+<p>平均 HV 是 18.48，平均 MV 是 2.37，比值 <strong>7.80 倍</strong>。换 harness 让 GLM-5.1 动了 13 分，换模型在同一个 harness 里最多只动 5 分。<strong>排名反转</strong>：一对模型在两个 harness 下谁高谁低颠倒了，9 次比较里有 <strong>6 次</strong>。比如 H1 下 GPT-5.4 第一，H3 下 GLM-5.1 第一。作者明说 7.80 不是普适的，只说明"harness 方差可以压过模型方差"。</p>
+<p><strong>一句话</strong>：不固定 harness 的模型排行榜，排的有一半是 harness。</p>
+<p><img alt="换 harness 的波动，比换模型的波动大得多" src="../figures/15-harness-hidden-variable-variance.png" />
+<em>图 15-1 · 换 harness 的方差 HV 和换模型的方差 MV</em></p>
+<h3 id="harness-2026-11-21">第三步：拿重跑当尺子：很多 harness 差距和噪声一样大（2026-11-21）</h3>
+<p><strong>类比：量身高。</strong> 同一个人早晚量两次差 1 厘米，那两个人差 1 厘米就说明不了谁高。</p>
+<p>What does a harness buy（L20–L35、L119–L167）问了前两篇没问的问题：<strong>换 harness 改变的分数，比把同一个配置原样再跑一遍大吗？</strong> 7 个模型 × 3 个生产 harness（Claude Code、mini-SWE-agent、OpenCode），每个都重跑：</p>
+<table>
+<thead>
+<tr>
+<th>发现</th>
+<th>数字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>没有一个 harness 在所有模型上都领先</td>
+<td>难题集上每个 harness 都在某个模型上最高</td>
+</tr>
+<tr>
+<td>能给出界限的地方，两个 harness 的差距</td>
+<td>2 到 5 分；pool447 上 12 个差距有 8 个在 5 分以内</td>
+</tr>
+<tr>
+<td><strong>翻转率</strong>（一次过一次挂的题占比，L402–L425）</td>
+<td>重跑 13%、换 harness 13%、换模型 26%（中位数）</td>
+</tr>
+<tr>
+<td>例外：特定的模型 + harness 组合</td>
+<td>OpenCode 在一个模型上落后 8–9 分（模型输出到上限被截断，它不续写），在另一个模型上领先 14 分</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>同模型同题，最贵和最便宜的 harness 有的差不到 10%，有的差 3–4 倍；差在系统提示词 + 工具定义的固定开销、历史保留多少、模型走了几步</td>
+</tr>
+</tbody>
+</table>
+<p><strong>检测力</strong>（L163–L166）：45 道题上，两个 harness 差 12 分也只有大约一半的机会被测出来；445 道题上差 5 分，五次里能测出四次。很多公开宣称的 harness 提升比这还小。</p>
+<p><strong>例子</strong>（代码对照，McNemar 的正态近似，假设不一致的题占 13%）：45 题测 12 分差，检测力约 <strong>0.61</strong>；445 题测 5 分差，约 <strong>0.83</strong>，和原文的"一半左右""五分之四"量级一致。</p>
+<p><strong>两种结论怎么同时成立</strong>：</p>
+<ul>
+<li>Disclose 的三个 harness 是<strong>刻意拉开</strong>的（不压缩、不重试、不验证 vs 全都做），差别当然大；</li>
+<li>Harness buy 比的是<strong>已经打磨过的生产 harness</strong>，它们在第 4–12 章那些基本功上都做到了，剩下的差别和噪声一样大；</li>
+<li>Scaffold effect 和 Harness buy 都发现：<strong>分数差得不多，token 和时间差得很多</strong>。</li>
+</ul>
+<p>所以 harness 的价值分两层：基本功（压缩、重试、验证……）缺了会掉很多分；基本功都齐了以后，harness 之间的差别主要是成本，而且和具体模型有关。</p>
+<p><strong>一句话</strong>：harness 差距要和重跑差距放在一起看；够不着噪声的"提升"不算提升。</p>
+<h3 id="harness-card2026-11-21">第四步：怎么报：Harness Card、成本、重跑、按预算选组合（2026-11-21）</h3>
+<p><strong>类比：药品说明书。</strong> 只写"有效率 70%"不够，还要写剂量、疗程、对照组、副作用，别人才能判断和比较。</p>
+<p>三篇论文的建议合起来：</p>
+<ol>
+<li><strong>披露 harness</strong>（Disclose L403–L440）：每份提交附一张 <strong>Harness Card</strong>，按七层（ETCSOVG）写清配置。目的是让配置看得见，不是统一标准：</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>写什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution 执行</td>
+<td>运行环境、沙箱、步数和任务预算</td>
+</tr>
+<tr>
+<td>Tool 工具</td>
+<td>工具列表、schema、报错约定</td>
+</tr>
+<tr>
+<td>Context 上下文</td>
+<td>窗口上限、压缩与检索策略、持久记忆</td>
+</tr>
+<tr>
+<td>Scheduling 调度</td>
+<td>Agent 循环、重试与升级规则</td>
+</tr>
+<tr>
+<td>Observability 可观测</td>
+<td>记录了哪些日志和轨迹</td>
+</tr>
+<tr>
+<td>Verification 验证</td>
+<td>校验、自检、异常检测</td>
+</tr>
+<tr>
+<td>Governance 治理</td>
+<td>权限模型、副作用边界、人工审批点</td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li><strong>报成本和时间</strong>（Scaffold effect L38–L45）：每解决一题的 token、延迟、空转轮，和通过率一起报。</li>
+<li><strong>报重跑</strong>（Harness buy L35）：harness 差距旁边放上同配置重跑的差距；用配对比较和区间（第 14 章）。</li>
+<li><strong>按预算选组合</strong>：在 token / 延迟预算内，选通过率最高的"模型 + harness"组合，而不是先选模型再随便配 harness。</li>
+</ol>
+<p>这一章也解释了本书为什么花这么多章讲 harness：第 4–13 章的每一项（缓存、压缩、工具、验证、恢复……）都会进到这张卡片里。</p>
+<p><strong>一句话</strong>：分数旁边写上 harness 卡片、token、延迟和重跑差距，比较才有意义。</p>
+<h3 id="harness">动画演示：三个模型在三个 harness 下的分数</h3>
+<p><img alt="harness 方差" src="../animations/15-harness-variance.gif" /></p>
+<p>可交互版：<a href="../animations/15-harness-variance.html">animations/15-harness-variance.html</a>（单步依次显示三个模型的折线，最后标出排名反转）</p>
+<p><strong>怎么看</strong>：
+1. 横轴是三个 harness（最简 → 改进 → 完整），每条折线是一个模型，数字照抄论文表 2。
+2. 每条线从左到右爬得很高（换 harness 差 8.5–13 分）；同一竖列里三个点挤在一起（换模型只差 2.5–5 分）。
+3. 两条线交叉的地方就是排名反转：最简 harness 下 GPT-5.4 领先，完整 harness 下 GLM-5.1 领先。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：你要给团队选一个 coding agent。厂商 A 说"我们在 SWE-bench Verified 上 72%"，厂商 B 说"68%，但每题 token 只有 A 的五分之一"。你还需要问对方哪三个问题，才能做比较？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：用论文表 2 的数字，手算 GPT-5.4 的 HV（三个数的总体方差），和代码对照的 12.17 对一下。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步）：你改了 harness，在 45 道题上从 60% 升到 66%，同配置重跑一次是 62%。根据本章，你能说这个改动有用吗？下一步该怎么做？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>模型名不够，模型加 harness 才是一对；<br />
+分数差几分，token 差几十倍，还有等待税；<br />
+方差分解看 HV 比 MV，排名会反转；<br />
+重跑当尺子，基本功缺了掉分，齐了就比成本；<br />
+报分附上 harness 卡、token、延迟、重跑差。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H29、H30（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ What Does a Harness Buy? Tokens, Mostly.（arXiv 2610.04433）</td>
+<td><code>text/papers/what-does-a-harness-buy-2610.04433.txt</code> L20–L167、L402–L425</td>
+<td>拿重跑当尺子；本章第三步</td>
+</tr>
+<tr>
+<td>★ Stop Comparing LLM Agents Without Disclosing the Harness（arXiv 2605.23950）</td>
+<td><code>text/papers/disclose-the-harness-2605.23950.txt</code> L20–L52、L345–L440</td>
+<td>约束瓶颈论点、方差分解、Harness Card</td>
+</tr>
+<tr>
+<td>★ The Scaffold Effect in Coding Agents（arXiv 2607.22585）</td>
+<td><code>text/papers/scaffold-effect-2607.22585.txt</code> L15–L45、L160–L225</td>
+<td>40 倍 token、失败指纹、空转轮</td>
+</tr>
+<tr>
+<td>Empirical harness design（arXiv 2609.20804）</td>
+<td>第 5 章已读</td>
+<td>上下文管理、规划、动作空间各自的贡献</td>
+</tr>
+<tr>
+<td>marmelab 2026 调研</td>
+<td><code>text/articles/marmelab-state-of-harness-2026.txt</code> L33</td>
+<td>同模型 8 个 harness 68%–88%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>总体方差</strong>：<span class="arithmatex">\(\operatorname{Var}=\frac{1}{n}\sum(x_i-\bar x)^2\)</span>；论文用的是总体方差（除以 <span class="arithmatex">\(n\)</span>），不是样本方差（除以 <span class="arithmatex">\(n-1\)</span>）。</li>
+<li><strong>交互项</strong>：分数 = 模型效应 + harness 效应 + 两者交互 + 噪声；排名反转就是交互项不为零的表现。</li>
+<li><strong>检测力</strong>：配对比较里，差 <span class="arithmatex">\(\delta\)</span>、不一致题占 <span class="arithmatex">\(f\)</span>、题数 <span class="arithmatex">\(n\)</span> 时，<span class="arithmatex">\(z\approx\delta n/\sqrt{fn}=\delta\sqrt{n/f}\)</span>；题数翻 4 倍，同样的 <span class="arithmatex">\(z\)</span> 能测出的 <span class="arithmatex">\(\delta\)</span> 减半。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每解决一题的 token = 总 token / (通过率 × 题数)</td>
+<td>部署者真正付的成本</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{HV}(M)=\operatorname{Var}_H[B(M,H)]\)</span>，<span class="arithmatex">\(\text{MV}(H)=\operatorname{Var}_M[B(M,H)]\)</span></td>
+<td>方差分解</td>
+</tr>
+<tr>
+<td>翻转率 = 两次结果不同的题 / 总题数</td>
+<td>重跑尺子</td>
+</tr>
+<tr>
+<td>检测力 <span class="arithmatex">\(\approx\Phi(\delta\sqrt{n/f}-1.96)\)</span></td>
+<td>配对比较能不能测出差距</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch15_harness_variable.py</code>，配套测试 <code>tests/test_ch13_15.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch15_harness_variable.py  
+uv run pytest tests/test_ch13_15.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>每解决一题的 token 倍数</td>
+<td><code>per_solved_ratio(3.9e6, 0.578, 256.9e6, 0.521)</code></td>
+<td>73.1 倍</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>方差分解</td>
+<td><code>variance_decomposition(GRID)</code></td>
+<td>HV 29.56 / 12.17 / 13.72，MV 1.72 / 1.17 / 4.22，比值 7.8</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>排名反转</td>
+<td><code>ranking_reversals(GRID)</code></td>
+<td>6 / 9</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>翻转率、检测力</td>
+<td><code>flip_rate()</code>、<code>detection_power(45, 0.12)</code></td>
+<td>0.61 / 0.83</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>Harness Card</td>
+<td><code>missing_fields(card)</code></td>
+<td>列出没填的层</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def ranking_reversals(grid):
+    n = 0
+    for a, b in combinations(grid, 2):                      # 每一对模型
+        for i, j in combinations(range(len(HARNESSES)), 2):  # 每一对 harness
+            if (grid[a][i] - grid[b][i]) * (grid[a][j] - grid[b][j]) &lt; 0:
+                n += 1                                       # 两个 harness 下谁高谁低颠倒了
+    return n
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>variance_decomposition</code> 用 <code>statistics.pvariance</code>（总体方差）才能和论文的 29.56、1.72 对上；换成 <code>variance</code>（样本方差）数字会大一半。</li>
+<li><code>detection_power</code> 把不一致题的比例固定为 13%（原文重跑翻转率的中位数），这是粗略假设：真实的两个 harness 之间，不一致题往往比重跑更多，检测力会更低。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>GRID</code> 里 GLM-5.1 的 H3 改成 60，看比值和反转次数怎么变。</li>
+<li>用 <code>detection_power</code> 算一下：想在 45 道题上以八成把握测出 5 分差，不一致题比例要多小？说明了什么？</li>
+</ul><nav class="pager"><a href="14-evaluation.html">← 第 14 章 · 评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="16-self-evolution.html">第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

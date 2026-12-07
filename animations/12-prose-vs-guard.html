@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字规则与脚本守卫</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 12 章 · 每犯一次错改一次环境：写成文字规则 vs 写成脚本守卫</h1>
+<p class="sub">配套讲义：<a href="../lessons/12-harness-engineering.html">第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境</a> 第一、三步。6 种错误的发生概率是编的；文字规则效果默认取 10%（安全规则研究的量级），脚本守卫假设写对了、全部拦下。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 340"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已处理</div><div class="v" id="s0">0 / 6</div></div>
+<div class="stat"><div class="l">文字规则：期望犯错 / 会话</div><div class="v" id="s1">2.10</div></div>
+<div class="stat"><div class="l">脚本守卫：期望犯错 / 会话</div><div class="v" id="s2">2.10</div></div>
+</div>
+<div class="row ctl"><label>文字规则效果</label><input type="range" id="E" min="0.05" max="0.95" step="0.05" value="0.1"><span id="Ev">0.10</span></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 左边两组条形是同样 6 种错误，长度是每个会话犯它的概率；每一步按频率从高到低处理一个。② 上组写进 AGENTS.md（文字规则），条只缩短"效果"那么多；下组写成脚本 / hook / linter，条直接清零。③ 右边两条曲线是每个会话期望犯错次数：效果 0.1 时文字规则只从 2.10 降到 1.89，脚本守卫降到 0。④ 把滑块拖到 0.9（简单行为写进 AGENTS.md 就够），两条线会靠近。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const M=[['跑错测试命令',0.6],['改完不跑 lint',0.5],['用了废弃 API',0.4],['忘了更新文档',0.3],['直接推 main',0.2],['rm -rf 删错目录',0.1]];
+let k,eff;
+$('E').oninput=()=>{$('Ev').textContent=(+$('E').value).toFixed(2);ANIM.stop();ANIM.reset(0)};
+const exp_=(n,e)=>M.reduce((s,m,i)=>s+m[1]*(1-(i<n?e:0)),0);
+function reset(){k=0;eff=+$('E').value;draw()}
+function next(){if(k>=M.length)return false;k++;draw();return true}
+function bars(y0,e,title,col){txt(title,{x:10,y:y0-8,class:'m'},sv);
+  M.forEach((m,i)=>{const y=y0+i*22;const v=m[1]*(1-(i<k?e:0));
+    txt(m[0],{x:10,y:y+14,class:'m'},sv);
+    el('rect',{x:120,y:y+3,width:m[1]*220,height:14,fill:'none',stroke:'var(--line)'},sv);
+    el('rect',{x:120,y:y+3,width:Math.max(0.5,v*220),height:14,fill:col,opacity:i<k?1:0.45},sv);
+    if(i===k-1)txt('←',{x:124+m[1]*220,y:y+14,class:'m'},sv)})}
+function draw(){clear(sv);
+  bars(30,eff,'写成文字规则（AGENTS.md）','var(--amber)');bars(200,1,'写成脚本守卫（hook / linter / 脚本）','var(--accent)');
+  const X0=420,Y0=300,W=240,H=250,sx=W/6,sy=H/2.2;
+  el('line',{x1:X0,y1:Y0,x2:X0+W,y2:Y0,stroke:'var(--line)'},sv);el('line',{x1:X0,y1:Y0,x2:X0,y2:Y0-H,stroke:'var(--line)'},sv);
+  txt('期望犯错 / 会话',{x:X0,y:Y0-H-8,class:'m'},sv);txt('已处理个数 →',{x:X0+W,y:Y0+18,'text-anchor':'end',class:'m'},sv);
+  [0,1,2].forEach(v=>txt(v,{x:X0-6,y:Y0-v*sy+4,'text-anchor':'end',class:'m'},sv));
+  [[eff,'var(--amber)'],[1,'var(--accent)']].forEach(([e,c])=>{let d='';for(let n=0;n<=k;n++)d+=(n?'L':'M')+(X0+n*sx)+' '+(Y0-exp_(n,e)*sy);
+    el('path',{d,fill:'none',stroke:c,'stroke-width':2.5},sv);el('circle',{cx:X0+k*sx,cy:Y0-exp_(k,e)*sy,r:4,fill:c},sv)});
+  $('s0').textContent=k+' / 6';$('s1').textContent=exp_(k,eff).toFixed(2);$('s2').textContent=exp_(k,1).toFixed(2)}
+setupPlayer({captureSeed:1,reset,next},800);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">20 人预算检查：一条条调工具 vs 写一段代码去调</text>
+<text x="16.0" y="310.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">两种做法都找出第 7、14 人超预算。直接调要 21 次模型调用、反复重发约 37.7 万 token；写代码只要 2 次，中间结果留在沙箱里。</text>
+<text x="210.0" y="96.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="bold">模型调用次数</text>
+<rect x="220.0" y="64.0" width="560.0" height="26.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="226.0" y="82.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">直接调：21</text>
+<rect x="220.0" y="94.0" width="53.3" height="26.0" rx="3" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="279.3" y="112.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">写代码：2</text>
+<text x="210.0" y="170.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="bold">上下文 token</text>
+<rect x="220.0" y="138.0" width="560.0" height="26.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="226.0" y="156.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">直接调：36575</text>
+<rect x="220.0" y="168.0" width="5.8" height="26.0" rx="3" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="231.8" y="186.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">写代码：380</text>
+<text x="210.0" y="244.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="bold">重发的 token 合计</text>
+<rect x="220.0" y="212.0" width="560.0" height="26.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="226.0" y="230.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">直接调：376675</text>
+<rect x="220.0" y="242.0" width="3.0" height="26.0" rx="3" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="229.0" y="260.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">写代码：380</text>
+</svg>

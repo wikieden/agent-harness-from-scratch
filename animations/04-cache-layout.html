@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>缓存断点与状态栏</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 4 章 · 一次请求里缓存在哪里断掉：静的放前面，动的放末尾</h1>
+<p class="sub">配套讲义：<a href="../lessons/04-context-engineering.html">第 4 章 · 上下文工程：注意力是有限预算，静的放前面，动的放末尾</a> 第三、四步。系统提示词 1500、10 个工具各 200、用户请求 200、每轮新增 500、状态栏 100 token，都是编的整数；单价同第 2 章。<br>缩写：KV = Key–Value（键 / 值）；USD = 美元。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 470"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已跑轮数</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">本轮没命中（token）</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">累计费用（USD）</div><div class="v" id="s2">0</div></div>
+</div>
+<div class="row"><label>拼法</label><select id="sc">
+<option value="append_only">工具不动、只追加（遮住而不是删掉）</option>
+<option value="status_in_system">状态写进系统提示词</option>
+<option value="status_at_end">状态栏追加在末尾</option>
+<option value="remove_tool">第 10 轮删掉 1 个工具</option>
+</select></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 每一行是一轮请求，从左到右依次是 system、工具、用户请求、历史（和状态栏）；越往下越长。② 蓝色 = 和上一轮开头完全相同、命中缓存；橙色 = 没命中、按原价算。③ "状态写进系统提示词"：最左边的块每轮都变，整行都橙，20 轮约 0.513 USD。④ "第 10 轮删工具"：第 10 行从工具块起整行变橙（6500 token），之后又恢复。⑤ "状态栏追加在末尾"：每行只有最右一小截橙，比不加状态栏只多约 0.012 USD。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const SYS=1500,TOOL=200,NT=10,USER=200,A=500,ST=100,TURNS=20;
+const X0=40,W=560,TOP=30,RH=20;
+function req(k,sc){let sys=['system',SYS];if(sc==='status_in_system')sys=['system+status@'+k,SYS+ST];
+  const nt=(sc==='remove_tool'&&k>=10)?NT-1:NT;const b=[sys,['tools×'+nt,nt*TOOL],['user',USER]];
+  for(let i=1;i<k;i++){if(sc==='status_at_end')b.push(['status@'+i,ST]);b.push(['turn'+i,A])}
+  if(sc==='status_at_end')b.push(['status@'+k,ST]);return b}
+function hits(prev,cur){const out=[];let ok=true;cur.forEach((c,i)=>{if(ok&&prev[i]&&prev[i][0]===c[0]&&prev[i][1]===c[1])out.push(true);else{ok=false;out.push(false)}});return out}
+let sc,k,usd,rows;
+$('sc').onchange=()=>{ANIM.stop();ANIM.reset(0)};
+function reset(){sc=$('sc').value;k=0;usd=0;rows=[];draw()}
+function next(){if(k>=TURNS)return false;k++;const cur=req(k,sc),prev=k>1?req(k-1,sc):[];const h=hits(prev,cur);
+  let hit=0,miss=0;cur.forEach((c,i)=>h[i]?hit+=c[1]:miss+=c[1]);usd+=(hit*0.3+miss*3)/1e6;rows.push({cur,h,miss});draw();return true}
+function draw(){clear(sv);const maxLen=req(TURNS,'status_at_end').reduce((s,b)=>s+b[1],0);const sx=W/maxLen;
+  txt('每行一轮请求：system │ 工具 │ 用户 │ 历史 …',{x:X0,y:16,class:'m'},sv);
+  el('rect',{x:X0+W-200,y:6,width:12,height:12,fill:'var(--accent)'},sv);txt('命中',{x:X0+W-184,y:16,class:'m'},sv);
+  el('rect',{x:X0+W-130,y:6,width:12,height:12,fill:'var(--amber)'},sv);txt('没命中',{x:X0+W-114,y:16,class:'m'},sv);
+  rows.forEach((r,j)=>{const y=TOP+j*RH;let x=X0;txt(j+1,{x:X0-8,y:y+13,'text-anchor':'end',class:'m'},sv);
+    r.cur.forEach((b,i)=>{const w=b[1]*sx;const isStatus=b[0].includes('status');
+      el('rect',{x,y,width:Math.max(0.8,w-0.6),height:RH-5,fill:r.h[i]?'var(--accent)':'var(--amber)',opacity:isStatus?0.6:1},sv);
+      if(b[0].startsWith('tools'))el('rect',{x,y,width:Math.max(0.8,w-0.6),height:RH-5,fill:'none',stroke:'var(--text)','stroke-width':0.6},sv);
+      x+=w});
+    txt(r.miss,{x:X0+W+8,y:y+13,class:'m'},sv)});
+  txt('没命中',{x:X0+W+8,y:TOP-6,class:'m'},sv);
+  $('s0').textContent=k;$('s1').textContent=rows.length?rows[rows.length-1].miss:'–';$('s2').textContent=usd.toFixed(4)}
+if(CAPTURE)$('sc').value='remove_tool';  // GIF 录"第 10 轮删工具"这一种
+setupPlayer({captureSeed:1,reset,next},380);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

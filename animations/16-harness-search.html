@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搜 harness</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 16 章 · 自动改 harness：只看分数 vs 读完整轨迹</h1>
+<p class="sub">配套讲义：<a href="../lessons/16-self-evolution.html">第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a> 第三步。玩具版：harness 有 5 个部件，分数 = 设对的比例；每次评估提出一个改动，不变差才留下。思路来自 Meta-Harness（arXiv 2603.28052）表 3 的消融。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 300"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">评估次数</div><div class="v" id="s0">1 / 20</div></div>
+<div class="stat"><div class="l">只看分数：最好分</div><div class="v" id="s1">0</div></div>
+<div class="stat"><div class="l">读轨迹：最好分</div><div class="v" id="s2">0</div></div>
+</div>
+<div class="row ctl"><label>随机种子</label><input type="range" id="S" min="1" max="9" step="1" value="1"><span id="Sv">1</span></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 每行 5 个格子是 harness 的 5 个部件，绿 = 设对，红 = 设错；橙框是这次评估改的那个，被拒的标 ✗。② 上面只看分数：随机挑一个部件改，常常把绿的改成红，白白浪费一次评估。③ 下面读轨迹：直接改出事的那个红格，第 6 次评估全绿。④ 右边是两条"历史最好分"曲线；换几个种子（1–9），只看分数的要 9–15 次评估才满分，读轨迹的每次都是 6 次。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const K=['压缩','重试','编辑','验证','工具结果'],B=20;
+let A,Bt;
+$('S').oninput=()=>{$('Sv').textContent=$('S').value;ANIM.stop();ANIM.reset(0)};
+const mk=()=>({h:[0,0,0,0,0],best:[0],last:null,rej:false});
+function reset(){seed(+$('S').value*7919);A=mk();Bt=mk();draw()}
+function step(st,traces){const wrong=st.h.map((v,i)=>v?null:i).filter(x=>x!==null);
+  const k=traces&&wrong.length?wrong[0]:Math.floor(rnd()*5);const c=st.h.slice();c[k]=traces?1:1-c[k];
+  const s=c.reduce((a,b)=>a+b,0)/5,cur=st.h.reduce((a,b)=>a+b,0)/5;st.last=k;st.rej=s<cur;if(s>=cur)st.h=c;
+  st.best.push(Math.max(...st.best,st.h.reduce((a,b)=>a+b,0)/5))}
+function next(){if(A.best.length>=B)return false;step(A,false);step(Bt,true);draw();return true}
+function row(st,y,title){txt(title,{x:20,y:y-10,class:'m'},sv);
+  K.forEach((n,i)=>{const x=20+i*72;el('rect',{x,y,width:64,height:34,rx:5,fill:st.h[i]?'var(--good)':'var(--bad)',opacity:0.75},sv);
+    if(st.last===i)el('rect',{x:x-3,y:y-3,width:70,height:40,rx:6,fill:'none',stroke:'var(--amber)','stroke-width':3},sv);
+    txt(n+(st.last===i&&st.rej?' ✗':''),{x:x+32,y:y+22,'text-anchor':'middle',class:'m',fill:'#fff'},sv)})}
+function draw(){clear(sv);row(A,50,'只看分数（随机改一个部件）');row(Bt,170,'读完整轨迹（改出事的那个部件）');
+  const X0=410,Y0=250,W=250,H=200,sx=W/(B-1);
+  el('line',{x1:X0,y1:Y0,x2:X0+W,y2:Y0,stroke:'var(--line)'},sv);el('line',{x1:X0,y1:Y0,x2:X0,y2:Y0-H,stroke:'var(--line)'},sv);
+  [0,0.5,1].forEach(v=>txt(v,{x:X0-6,y:Y0-v*H+4,'text-anchor':'end',class:'m'},sv));txt('评估次数 →',{x:X0+W,y:Y0+18,'text-anchor':'end',class:'m'},sv);
+  [[A,'var(--amber)'],[Bt,'var(--accent)']].forEach(([st,c])=>{let d='';st.best.forEach((v,i)=>d+=(i?'L':'M')+(X0+i*sx)+' '+(Y0-v*H));
+    el('path',{d,fill:'none',stroke:c,'stroke-width':2.5},sv)});
+  $('s0').textContent=A.best.length+' / '+B;$('s1').textContent=A.best[A.best.length-1].toFixed(1);$('s2').textContent=Bt.best[Bt.best.length-1].toFixed(1)}
+setupPlayer({captureSeed:1,reset,next},450);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

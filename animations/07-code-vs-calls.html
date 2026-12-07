@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代码调工具</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 7 章 · 直接调工具 vs 写代码调工具：中间结果留在沙箱里</h1>
+<p class="sub">配套讲义：<a href="../lessons/07-skills-mcp-code.html">第 7 章 · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a> 第四步。20 人预算检查，每人 50–100 条明细、每条 25 token、预算 14000 USD，都是编的。<br>缩写：PTC = Programmatic Tool Calling（程序化 / 工具 / 调用）；USD = 美元。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 270"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已查人数</div><div class="v" id="s0">0 / 20</div></div>
+<div class="stat"><div class="l">直接调：上下文 / 累计重发</div><div class="v" id="s1">0 / 0</div></div>
+<div class="stat"><div class="l">写代码：上下文</div><div class="v" id="s2">300</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 上面一条是直接调工具：每查一个人，他的全部明细（橙色）追加进上下文，下一轮还要整段重发。② 下面一条是写代码调工具：上下文里只有一段代码（灰），明细在沙箱里累加，上下文不动。③ 查完 20 人：上面约 36575 token、累计重发约 37.7 万；下面最后只多一行"第 7、14 号超支"，共 380。两边结论一样。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const ITEM=25,BUDGET=14000,N=20;
+const exp_=p=>{const n=50+(p*7)%51;const a=[];for(let j=0;j<n;j++)a.push(60+(p*13+j*29)%180);return a};
+const sizes=[],sums=[];for(let p=0;p<N;p++){const e=exp_(p);sizes.push(e.length*ITEM);sums.push(e.reduce((a,b)=>a+b,0))}
+const TOTAL=sizes.reduce((a,b)=>a+b,0);
+let k,ctx,resent,sand;
+function reset(){k=0;ctx=0;resent=0;sand=[];draw()}
+function next(){if(k>=N)return false;ctx+=sizes[k];resent+=ctx;sand.push(k);k++;draw();return true}
+function draw(){clear(sv);const X0=20,W=560,sx=W/TOTAL;
+  txt('直接调工具：每个人的明细都进上下文',{x:X0,y:22,class:'m'},sv);
+  el('rect',{x:X0,y:30,width:W,height:30,fill:'none',stroke:'var(--line)'},sv);
+  let x=X0;for(let p=0;p<k;p++){const w=sizes[p]*sx;el('rect',{x,y:30,width:Math.max(1,w-0.8),height:30,fill:'var(--amber)',opacity:p===k-1?1:0.7},sv);x+=w}
+  txt(ctx+' token',{x:X0+W+6,y:50,class:'m'},sv);
+  txt('写代码调工具：上下文里只有代码和结论',{x:X0,y:100,class:'m'},sv);
+  el('rect',{x:X0,y:108,width:W,height:30,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:X0,y:108,width:Math.max(2,300*sx),height:30,fill:'var(--muted)'},sv);
+  const over=sand.filter(p=>sums[p]>BUDGET);
+  if(k===N)el('rect',{x:X0+300*sx,y:108,width:Math.max(2,80*sx),height:30,fill:'var(--accent)'},sv);
+  txt((k===N?380:300)+' token',{x:X0+W+6,y:128,class:'m'},sv);
+  txt('沙箱（不进上下文）：',{x:X0,y:170,class:'m'},sv);
+  sand.forEach((p,i)=>{const c=i%10,r=Math.floor(i/10);const xx=X0+c*56,yy=180+r*30;
+    el('rect',{x:xx,y:yy,width:52,height:24,rx:4,fill:sums[p]>BUDGET?'var(--bad)':'var(--card)',stroke:'var(--line)'},sv);
+    txt('#'+p+' '+(sums[p]/1000).toFixed(1)+'k',{x:xx+4,y:yy+16,class:'m'},sv)});
+  if(k===N)txt('结论：第 '+over.join('、')+' 号超支',{x:X0,y:262,class:'m',fill:'var(--bad)'},sv);
+  $('s0').textContent=k+' / 20';$('s1').textContent=ctx+' / '+resent;$('s2').textContent=k===N?380:300}
+setupPlayer({captureSeed:1,reset,next},420);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

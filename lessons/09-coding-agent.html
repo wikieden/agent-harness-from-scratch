@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章 · Coding Agent 的 harness：找得到、改得准、测得出、退得回 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html" class="cur"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="9-coding-agent-harness">第 9 章 · Coding Agent 的 harness：找得到、改得准、测得出、退得回</h1><div class="run"><a class="btn" href="../animations/09-edit-formats.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch09_coding_agent.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch09_coding_agent.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch09_coding_agent.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：为什么 coding 是 Agent 最成熟的领域？一个 coding agent 从拿到任务到交付走哪几步？"改文件"这件事为什么有八种做法？11 个生产级 harness 的源码里有什么共同点？一个不让模型自己决定流程的 Agentless 为什么也能有竞争力？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/08-orchestration.html">第 8 章 编排</a> · 下一章：<a href="../lessons/10-constrain-verify-correct.html">第 10 章 约束、验证、纠正</a><br />
+对应原文：参考书第 5 章（<code>materials/ai-agent-book/book/chapter5.md</code> L84–L171「整体流程、Harness 工程实践」、L227–L308「实现技巧、搜索工具、编辑工具」）；Harness Engineering for Coding Agents: A Source-Code Study of Eleven Systems（arXiv 2609.00006，<code>materials/text/papers/harness-engineering-11-systems-2609.00006.txt</code> L20–L52、L1513–L1565）；Agentless（arXiv 2407.01489，L28–L41）；mini-swe-agent 源码（<code>materials/mini-swe-agent/src/minisweagent/agents/default.py</code>）。<br />
+本章缩写：CI = Continuous Integration（持续 / 集成）；PR = Pull Request（拉取 / 请求：提交代码合并的申请）；DSL = Domain-Specific Language（领域 / 专用 / 语言）；LSP = Language Server Protocol（语言 / 服务器 / 协议：编辑器查定义、报错的协议）；ACP = Agent Client Protocol（智能体 / 客户端 / 协议）；SWE = Software Engineering（软件工程）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="coding-harness2026-11-20">第一步：为什么 coding 最先成熟：软件工程自带一套 harness（2026-11-20）</h3>
+<p><strong>类比：在有安全网的高空作业。</strong> 同样是走钢丝，下面有网就敢大步走；没网的话再厉害的人也只能一寸一寸挪。</p>
+<p>参考书 L127–L171 的结论是：coding agent 能稳，主要不是因为代码模型特别强，而是软件工程几十年攒下的基础设施天然就是一套 harness：</p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>在代码库里是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>验收基线</td>
+<td>测试套件、CI 流水线、代码审查标准</td>
+</tr>
+<tr>
+<td>执行边界</td>
+<td>模块边界、依赖规则、权限</td>
+</tr>
+<tr>
+<td>反馈信号</td>
+<td>linter、类型检查、测试结果</td>
+</tr>
+<tr>
+<td>回退手段</td>
+<td>Git、沙箱、快照</td>
+</tr>
+</tbody>
+</table>
+<p>表 5-1（L140–L149）用两个维度分四格：<strong>目标明确 + 能自动验证</strong>（修有测试的 bug）是 Agent 的最佳区域；目标明确但要人验收（重构）吞吐受限；目标模糊但能自动验证（"用 linter 优化代码质量"）会高效地跑偏；两样都没有（"让 UI 更好看"）难以启动。</p>
+<p>由此得出四条可迁移的原则（L161–L166）：</p>
+<ol>
+<li><strong>约束优先于指导</strong>：能用 linter、类型、CI 强制的，就别写进提示词"请遵循"；</li>
+<li><strong>验证要自动化</strong>；</li>
+<li><strong>反馈越快、越结构化越好</strong>；</li>
+<li><strong>回退要可靠</strong>：Git 分支、沙箱让 Agent 敢试错。</li>
+</ol>
+<p><strong>整体流程</strong>（L84–L126）：了解项目（读 CLAUDE.md / AGENTS.md 这类项目指令文件，缺文档就先写）→ 理解任务、必要时澄清 → 复杂任务先写设计文档 → 实现并写测试、跑测试 → 自我审查 → 同步文档、交付。真实产品会按需裁剪，简单 bug 跳过设计文档。</p>
+<p><strong>一句话</strong>：coding 的测试、类型、Git 天然提供验收、反馈和回退，所以 Agent 在这里最先跑稳。</p>
+<h3 id="2026-11-20">第二步：改文件：八种编辑格式，核心是"唯一匹配"（2026-11-20）</h3>
+<p><strong>类比：让别人帮你改合同。</strong> 你说"把第 5 行改成……"，可他前面已经插了两行，第 5 行早就不是你说的那行了；你说"把'甲方'改成'乙方'"，可全文有 12 个"甲方"。最稳的说法是"把'甲方于 2026 年 1 月 1 日前付款'这一句改成……"：原文带够上下文，全文只出现一次。</p>
+<p>参考书 L293–L308 比了五种编辑方案，11 系统的论文（表 7，L1513–L1565）发现 11 个系统里有八种根本不同的做法：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>谁在用</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧字符串 → 新字符串（old 必须唯一）</td>
+<td>Claude Code、Mistral Vibe、Pi、OpenHands</td>
+<td>模型要原样复制原文，缩进差一个空格就找不到</td>
+</tr>
+<tr>
+<td>补丁 / diff DSL</td>
+<td>Codex 的 <code>*** Begin Patch</code>、Aider 的 SEARCH/REPLACE 等 13 种</td>
+<td>格式稍错就应用失败</td>
+</tr>
+<tr>
+<td>行号定位</td>
+<td>参考书方案三</td>
+<td>前一处编辑改变行数，后面的行号就错位</td>
+</tr>
+<tr>
+<td>首尾匹配</td>
+<td>只给要删内容的开头几行和结尾几行</td>
+<td>首尾不唯一时匹配到别处</td>
+</tr>
+<tr>
+<td>只给 bash（sed / awk）</td>
+<td>mini-swe-agent</td>
+<td>全靠模型</td>
+</tr>
+</tbody>
+</table>
+<p><strong>契约要报可操作的错</strong>（第 3 章）：代码对照的 <code>str_replace</code> 在 old 出现 0 次时说"先用 read_file 看当前内容，原样复制"，出现 2 次时说"多带几行上下文让它唯一，或者用 replace_all"。</p>
+<p><strong>行号错位</strong>（代码对照）：8 行文件，两处编辑都按<strong>原文件</strong>行号给出：把第 2 行换成 3 行，把第 6 行换成 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>应用顺序</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从上往下</td>
+<td>第 2 行变 3 行，原来的 L6 被推到第 8 行；第二处编辑换掉的是<strong>原来的 L4</strong>，L6 原封未动</td>
+</tr>
+<tr>
+<td>从下往上</td>
+<td>先改第 6 行，再改第 2 行，两处都对</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模糊匹配是一把双刃剑</strong>：Gemini CLI、Hermes、OpenCode 都做了"精确 → 忽略空白 → 正则 → 模糊"的级联（Hermes 有 9 级）。代码对照里模型给的 old 少了行尾两个空格，第二级"忽略行尾空白"找到了；连缩进都没写，第三级找到了。但论文记录了一个反向的例子（L1559–L1564）：Mistral Vibe 在一个季度里<strong>删掉了</strong>模糊的 SEARCH/REPLACE 工具，改成和 Claude Code 一样的"精确唯一子串"契约。匹配越宽松，越可能改错地方。</p>
+<p><strong>一句话</strong>：编辑的核心是"让要改的地方唯一"；找不到就报一条能照着改的错，别悄悄猜。</p>
+<h3 id="11-harness-2026-11-20">第三步：11 个生产 harness 的源码：手写循环 + 确定性检索（2026-11-20）</h3>
+<p><strong>类比：拆开 11 台不同品牌的发动机。</strong> 外壳和宣传各不相同，拆开发现结构惊人地相似，有几样大家都不用。</p>
+<p>论文 2609.00006（L20–L52）逐行读了 11 个生产级 coding harness 的源码（Claude Code、Codex CLI、Gemini CLI、Mistral Vibe、OpenHands、Aider、mini-swe-agent、Hermes、Pi、OpenCode、OpenClaw），约 400 万行代码，不跑分、只比结构。归纳出 7 个标准子系统、13 条横向观察、29 个反复出现的设计模式。最醒目的是两个<strong>没有</strong>：</p>
+<ol>
+<li><strong>没有一个用通用 Agent 框架</strong>（LangChain、LangGraph、AutoGen……都没有，Gemini CLI 连 Google 自家的都不用），全是手写的异步循环；</li>
+<li><strong>没有一个用向量嵌入检索代码</strong>，全靠确定性检索：ripgrep、tree-sitter、glob、自动发现的 Markdown 上下文文件。</li>
+</ol>
+<p>这和参考书 L270–L292 讲的搜索工具一致：grep 找已知文本、glob 找文件名、符号查找区分定义和调用；Claude Code 这类终端 Agent 刻意不建嵌入索引，靠 Agent 现场 grep + glob（第 5 章的 just-in-time 检索）。</p>
+<p>其他几条观察：SKILL.md 的采用已经超过 MCP（11 个里 9 个对 8 个，第 7 章）；行为策略在从提示词文字迁移到配置；各家互相模仿（Codex 照搬 Claude Code 的 hook 词汇）。</p>
+<p><strong>最小的那一端</strong>：mini-swe-agent（<code>default.py</code> 190 行）只给模型一个 bash，<code>run()</code> 循环里 <code>query()</code> 查模型、<code>execute_actions()</code> 执行命令，<code>step_limit</code> 和 <code>cost_limit</code>（默认 3 美元）超了就抛 <code>LimitsExceeded</code>，正是第 2 章的停止闸。</p>
+<p><strong>实现技巧</strong>（参考书 L227–L268）：并行工具调用 + 流式执行（第一个调用的参数一生成完就开始执行），一个失败只中止同一批调用；按行号范围读大文件、截断长输出；当前目录、git 分支、未提交变更作为状态栏<strong>追加在末尾</strong>（第 4 章）；保持一个持久的终端会话；写完文件立刻跑语法检查。</p>
+<p><strong>一句话</strong>：生产 harness 都是手写循环加 grep / glob，不靠框架、不靠向量库。</p>
+<h3 id="agentless2026-11-20">第四步：Agentless：流程写死，也能有竞争力（2026-11-20）</h3>
+<p><strong>类比：流水线 vs 老师傅。</strong> 老师傅（自主 Agent）自己决定先看哪、再改哪；流水线（Agentless）每一步固定：先定位、再修、再验收，每一步可以让 LLM 干活，但下一步做什么不由它决定。</p>
+<p>Agentless（arXiv 2407.01489，L28–L41）是第 8 章"工作流"在 coding 上的极致：三阶段固定流程，<strong>不让 LLM 自己决定下一步或使用复杂工具</strong>：</p>
+<ol>
+<li><strong>定位</strong>（localization）：从仓库结构到文件、到类和函数、到具体行，逐级缩小；</li>
+<li><strong>修复</strong>（repair）：对定位到的代码采样多个候选补丁；</li>
+<li><strong>验证</strong>（patch validation）：生成复现测试、跑回归测试，选出最好的补丁。</li>
+</ol>
+<p>发表时它在 SWE-bench Lite 上以 32.00%（96 个正确修复）、平均每题 0.70 美元，在当时所有开源软件 Agent 里成绩最高、成本也低；论文还说 OpenAI 用它展示 GPT-4o 和 o1 的真实编码能力。</p>
+<p><strong>例子</strong>（代码对照，玩具规模）：issue 说 <code>total()</code> 的折扣算反了。定位按 issue 里的标识符排出 <code>billing.py</code>；三个候选补丁真的执行，跑三条测试，分别通过 1、1、3 条，选第三个 <code>sum(prices) * (1 - discount)</code>。</p>
+<p><strong>这说明什么</strong>：验证能自动做（测试）的时候，"多采样 + 用测试挑"本身就很强，第 8 章的投票和评估者思路在这里变成了"让测试当评委"。自主 Agent 的优势在任务开放、需要探索和多轮试错时才显出来。</p>
+<p><strong>一句话</strong>：能自动验证就多采样几次让测试挑；流程写死也能做到又好又便宜。</p>
+<p><img alt="Agentless：流程写死——定位 → 修复（多采样）→ 让测试挑" src="../figures/09-coding-agent-agentless.png" />
+<em>图 9-1 · Agentless 的定位、多采样修复、用测试挑补丁</em></p>
+<h3 id="_2">动画演示：行号编辑为什么会错位</h3>
+<p><img alt="行号错位" src="../animations/09-edit-formats.gif" /></p>
+<p>可交互版：<a href="../animations/09-edit-formats.html">animations/09-edit-formats.html</a>（下拉选三种应用方式：行号从上往下、行号从下往上、旧字符串唯一匹配）</p>
+<p><strong>怎么看</strong>：
+1. 左边是原文件 8 行，两处编辑都按原文件的行号给出：第 2 行换成 3 行（蓝），第 6 行换成 1 行（橙）。
+2. 一步应用一处编辑。"从上往下"：第一处让文件变长 2 行，第二处仍按"第 6 行"去改，换掉的是原来的 L4（标红），L6 还在。
+3. "从下往上"和"旧字符串唯一匹配"都改对了：前者先改后面的，行号不受影响；后者按内容找，和行号无关。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 四象限）：把下面三个任务放进表 5-1 的四格，并说怎么把它挪到"目标明确 + 能自动验证"那一格：（a）"提升这个接口的性能"；（b）"把这个页面改得更好用"；（c）"修复 issue #12，附带复现步骤"。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 编辑契约）：你在设计一个 <code>str_replace</code> 工具，模型给的 old 在文件里出现了 3 次。有人建议"直接替换第一个"，有人建议"报错"。你选哪个，报错信息怎么写？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 Agentless）：Agentless 的"验证"阶段要靠测试挑补丁。如果仓库根本没有测试，这套流程哪一步会最先失效？你会怎么补？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>测试类型加 Git，验收反馈能回退；<br />
+改文件要唯一，找不到就报错，模糊匹配会改错；<br />
+生产 harness 手写循环，grep glob 不靠向量；<br />
+能自动验证，多采几个让测试挑。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>H17、H18（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 5 章「Coding Agent」</td>
+<td><code>book/chapter5.md</code> L84–L171（流程、harness 实践、四象限）、L227–L308（实现技巧、搜索、编辑）</td>
+<td>本章主线</td>
+</tr>
+<tr>
+<td>★ 11 系统源码研究（arXiv 2609.00006）</td>
+<td><code>text/papers/harness-engineering-11-systems-2609.00006.txt</code> L20–L115（摘要与贡献）、L1513–L1565（表 7 文件编辑策略）</td>
+<td>生产 harness 的真实结构</td>
+</tr>
+<tr>
+<td>★ mini-swe-agent 源码</td>
+<td><code>materials/mini-swe-agent/src/minisweagent/agents/default.py</code>（190 行）</td>
+<td>最小 harness，里程碑 AH-M0 精读对象</td>
+</tr>
+<tr>
+<td>Agentless（arXiv 2407.01489）</td>
+<td><code>text/papers/agentless-2407.01489.txt</code></td>
+<td>固定三阶段流程</td>
+</tr>
+<tr>
+<td>SWE-agent（arXiv 2405.15793）</td>
+<td>第 3 章已读</td>
+<td>编辑命令 + linter 护栏</td>
+</tr>
+<tr>
+<td>OpenHands（arXiv 2407.16741）、OpenDev（arXiv 2603.05344）</td>
+<td><code>text/papers/</code></td>
+<td>开源 coding agent 平台；终端原生 agent 的分层安全和上下文压缩</td>
+</tr>
+<tr>
+<td>参考书第 5 章「故障与错误恢复」「安全」</td>
+<td><code>book/chapter5.md</code> L172–L226、L309–L350</td>
+<td>第 10 章用</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>行号偏移</strong>：一处编辑把 <span class="arithmatex">\(a\)</span> 行换成 <span class="arithmatex">\(b\)</span> 行，它下方所有行号都偏移 <span class="arithmatex">\(b-a\)</span>。按行号从大到小应用，每次只影响已经改过的更下方，所以不会错位。</li>
+<li><strong>多采样挑选</strong>：<span class="arithmatex">\(k\)</span> 个独立候选里至少一个正确的概率 <span class="arithmatex">\(1-(1-q)^k\)</span>（<span class="arithmatex">\(q\)</span> 是单个候选正确的概率），前提是有能认出正确者的验证器（测试）。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偏移 <span class="arithmatex">\(= b-a\)</span></td>
+<td>行号编辑的错位量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1-(1-q)^k\)</span></td>
+<td>采样 <span class="arithmatex">\(k\)</span> 个候选、靠测试挑的上限</td>
+</tr>
+<tr>
+<td>32.00%、0.70 美元</td>
+<td>Agentless 在 SWE-bench Lite（原文）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch09_coding_agent.py</code>，配套测试 <code>tests/test_ch07_09.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch09_coding_agent.py  
+uv run pytest tests/test_ch07_09.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步</td>
+<td>唯一匹配契约</td>
+<td><code>str_replace(text, old, new)</code></td>
+<td>0 次、2 次都报可操作的错</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>行号错位</td>
+<td><code>edit_lines(lines, edits, bottom_up)</code></td>
+<td>从上往下换掉 L4；从下往上正确</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>级联匹配</td>
+<td><code>cascade_find(text, old)</code></td>
+<td>exact → rstrip → indent</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>Agentless</td>
+<td><code>agentless(ISSUE)</code></td>
+<td>定位 billing.py；候选通过 1/1/3 条，选第 3 个</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def edit_lines(lines, edits, bottom_up):
+    out = list(lines)
+    for start, end, new in sorted(edits, key=lambda e: e[0], reverse=bottom_up):
+        out[start - 1 : end] = new     # 行号都按&quot;编辑前&quot;给出；从下往上改才不会错位
+    return out
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>run_tests</code> 用 <code>exec</code> 执行候选补丁：这里候选是本文件写死的字符串所以没问题；真实 harness 执行模型写的代码必须在沙箱里（第 10 章）。</li>
+<li><code>cascade_find</code> 每一级都要求"唯一"，宽松到某一级出现多个匹配就报错，而不是随便挑一个：这是模糊匹配不改错地方的底线。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>edits</code> 再加一处 <code>(4, 5, [])</code>（删掉第 4–5 行），对比两种顺序的结果。</li>
+<li>往 <code>CANDIDATES</code> 加一个只在 <code>discount=0</code> 时出错的补丁，看测试能不能把它刷掉；再删掉第三条测试，看会不会挑错。</li>
+</ul><nav class="pager"><a href="08-orchestration.html">← 第 8 章 · 编排：工作流还是自主，能简单就别复杂</a><a href="10-constrain-verify-correct.html">第 10 章 · 约束、验证、纠正：出错是常态，出事不是 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

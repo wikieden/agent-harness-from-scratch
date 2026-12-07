@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">混合检索：稠密、稀疏两路各排一次名，按排名融合（RRF，k = 60）</text>
+<text x="16.0" y="310.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">查“403 报错怎么办”：两路都排得靠前的“HTTP 403 报错排查”融合后第一；只被一路找到的文档分数约是它的一半。</text>
+<text x="250.0" y="80.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="normal">HTTP 403 报错排查</text>
+<rect x="260.0" y="60.0" width="497.4" height="30.0" rx="3" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="763.4" y="80.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">0.03252</text>
+<text x="250.0" y="124.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="normal">服务器错误综述</text>
+<rect x="260.0" y="104.0" width="489.7" height="30.0" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="755.7" y="124.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">0.03202</text>
+<text x="250.0" y="168.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="normal">nginx 403 配置</text>
+<rect x="260.0" y="148.0" width="485.6" height="30.0" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="751.6" y="168.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">0.03175</text>
+<text x="250.0" y="212.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="normal">权限被拒绝怎么办</text>
+<rect x="260.0" y="192.0" width="242.7" height="30.0" rx="3" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="508.7" y="212.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">0.01587</text>
+<text x="250.0" y="256.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="normal">403 状态码列表</text>
+<rect x="260.0" y="236.0" width="242.7" height="30.0" rx="3" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="508.7" y="256.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">0.01587</text>
+</svg>

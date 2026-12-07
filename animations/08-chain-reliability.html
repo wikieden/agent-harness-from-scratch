@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>提示链可靠性</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 8 章 · 提示链的复合错误：每步 gate、多数投票能挽回多少</h1>
+<p class="sub">配套讲义：<a href="../lessons/08-orchestration.html">第 8 章 · 编排：工作流还是自主，能简单就别复杂</a> 第一、三步。10 步链，每步独立；gate 假设不漏判，投票假设各票独立。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 300"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">走到第几步</div><div class="v" id="s0">0 / 10</div></div>
+<div class="stat"><div class="l">单步成功率</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">到这一步全对的概率</div><div class="v" id="s2">1</div></div>
+</div>
+<div class="row ctl"><label>单步成功率 p</label><input type="range" id="P" min="0.6" max="0.99" step="0.01" value="0.95"><span id="Pv">0.95</span></div>
+<div class="row"><label>做法</label><select id="mode">
+<option value="plain">不加检查（pⁿ）</option>
+<option value="gate">每步 gate + 错了重做一次</option>
+<option value="vote">每步 3 票取多数</option>
+</select></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 一行 10 个方块是 10 步链，每走一步，累计概率乘一次单步成功率。② p = 0.95：不加检查到第 10 步只剩约 0.60；gate 后单步变 1 − (1 − p)² = 0.9975，第 10 步约 0.975；3 票取多数单步约 0.993，第 10 步约 0.93。③ 下面的曲线画的是三种做法的整条走势，方便对比。④ 把 p 拖到 0.6：投票仍有帮助，但 p 低于 0.5 时投票反而越投越差。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const N=10;
+const stepP=(p,m)=>m==='gate'?1-(1-p)**2:m==='vote'?p**3+3*p*p*(1-p):p;
+let k,cum,mode,p,gif;
+$('P').oninput=()=>{$('Pv').textContent=(+$('P').value).toFixed(2);ANIM.stop();ANIM.reset(0)};
+$('mode').onchange=()=>{ANIM.stop();ANIM.reset(0)};
+function reset(){k=0;cum=1;mode=$('mode').value;p=+$('P').value;draw()}
+function next(){if(k>=N){if(CAPTURE&&mode==='plain'){$('mode').value='gate';reset();return true}return false}
+  k++;cum*=stepP(p,mode);draw();return true}
+function draw(){clear(sv);const sp=stepP(p,mode);
+  for(let i=0;i<N;i++){const x=20+i*64;const done=i<k;
+    el('rect',{x,y:20,width:56,height:40,rx:6,fill:done?'var(--accent)':'var(--card)',stroke:'var(--line)',opacity:done?0.35+0.65*Math.pow(sp,i+1):1},sv);
+    txt('第'+(i+1)+'步',{x:x+28,y:38,'text-anchor':'middle',class:'m'},sv);
+    if(done)txt(Math.pow(sp,i+1).toFixed(3),{x:x+28,y:54,'text-anchor':'middle',class:'m'},sv)}
+  const X0=60,Y0=270,W=580,H=170;
+  el('line',{x1:X0,y1:Y0,x2:X0+W,y2:Y0,stroke:'var(--line)'},sv);el('line',{x1:X0,y1:Y0,x2:X0,y2:Y0-H,stroke:'var(--line)'},sv);
+  [0,0.5,1].forEach(v=>txt(v,{x:X0-8,y:Y0-v*H+4,'text-anchor':'end',class:'m'},sv));
+  const cols={plain:'var(--amber)',gate:'var(--accent)',vote:'var(--purple)'},names={plain:'不加检查',gate:'gate + 重做',vote:'3 票多数'};
+  Object.keys(cols).forEach((m,j)=>{const q=stepP(p,m);let d='';for(let i=0;i<=N;i++){const x=X0+i*W/N,y=Y0-Math.pow(q,i)*H;d+=(i?'L':'M')+x+' '+y}
+    el('path',{d,fill:'none',stroke:cols[m],'stroke-width':m===mode?3:1.2,opacity:m===mode?1:0.5},sv);
+    txt(names[m]+'：第 10 步 '+Math.pow(q,N).toFixed(3),{x:X0+12,y:Y0-48+j*16,class:'m',fill:cols[m]},sv)});
+  if(k){const x=X0+k*W/N,y=Y0-cum*H;el('circle',{cx:x,cy:y,r:5,fill:cols[mode]},sv)}
+  $('s0').textContent=k+' / 10';$('s1').textContent=sp.toFixed(4);$('s2').textContent=cum.toFixed(4)}
+setupPlayer({captureSeed:1,reset,next},500);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

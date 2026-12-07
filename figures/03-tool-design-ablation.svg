@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">SWE-agent 消融：同一个模型，换一处接口，成绩掉几个百分点</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">每组第一行是默认设计（0）。编辑不带 linting 掉 3.0，没有 edit 掉 7.7；整个文件当窗口掉 5.3；逐条翻看式搜索掉 6.0。</text>
+<text x="250.0" y="75.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">编辑：edit 不带 linting</text>
+<rect x="260.0" y="56.0" width="180.0" height="28.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="446.0" y="75.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−3 个百分点</text>
+<text x="250.0" y="117.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">编辑：没有 edit 命令</text>
+<rect x="260.0" y="98.0" width="462.0" height="28.0" rx="3" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="728.0" y="117.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−7.7 个百分点</text>
+<text x="250.0" y="159.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">搜索：逐条翻看式</text>
+<rect x="260.0" y="140.0" width="360.0" height="28.0" rx="3" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="626.0" y="159.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−6 个百分点</text>
+<text x="250.0" y="201.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">搜索：没有搜索命令</text>
+<rect x="260.0" y="182.0" width="138.0" height="28.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="404.0" y="201.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−2.3 个百分点</text>
+<text x="250.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">窗口：30 行</text>
+<rect x="260.0" y="224.0" width="222.0" height="28.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="488.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−3.7 个百分点</text>
+<text x="250.0" y="285.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">窗口：整个文件</text>
+<rect x="260.0" y="266.0" width="318.0" height="28.0" rx="3" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="584.0" y="285.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−5.3 个百分点</text>
+<text x="250.0" y="327.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="end" font-weight="normal">历史：完整历史</text>
+<rect x="260.0" y="308.0" width="180.0" height="28.0" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="446.0" y="327.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">−3 个百分点</text>
+</svg>

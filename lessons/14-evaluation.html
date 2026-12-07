@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14 章 · 评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html" class="cur"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="14-passk-passk">第 14 章 · 评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</h1><div class="run"><a class="btn" href="../animations/14-pass-at-k.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch14_evaluation.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch14_evaluation.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch14_evaluation.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：一条 Agent 评估任务由哪几部分组成？"成功"该看 Agent 说了什么，还是环境变成了什么样？pass@k 和 pass^k 差在哪，什么时候看哪个？验证器、LLM 评判、失败归因各管什么？两个配置差 3 分，算不算真的更好？<br />
+讲解日期：2026-11-21 · 上一章：<a href="../lessons/13-multi-agent.html">第 13 章 多 Agent</a> · 下一章：<a href="../lessons/15-harness-hidden-variable.html">第 15 章 Harness 是隐藏变量</a><br />
+对应原文：参考书第 7 章（<code>materials/ai-agent-book/book/chapter7.md</code> L27–L161「任务解剖、成功的定义」、L222–L231「验证器」、L304–L330「LLM-as-a-Judge」、L434–L450「失败归因」、L599–L645「成本」、L672–L697「统计显著性」）；Anthropic《Demystifying evals for AI agents》（<code>materials/text/articles/anthropic-demystifying-evals.txt</code> L16–L34、L54–L164、L258–L305）；τ-bench（arXiv 2406.12045，<code>materials/text/papers/tau-bench-2406.12045.txt</code> L99–L104、L236–L262）。<br />
+本章缩写：SE = Standard Error（标准 / 误差）；LLM = Large Language Model（大 / 语言 / 模型）；SQL = Structured Query Language（结构化 / 查询 / 语言）；OS = Operating System（操作系统）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-21">第一步：一条评估任务的解剖：看终态，不看自述（2026-11-21）</h3>
+<p><strong>类比：驾照路考。</strong> 考官不问你"你觉得自己开得怎么样"，而是看车最后停没停进库、中途有没有压线。你说"我停好了"不算，车在哪才算。</p>
+<p>Anthropic 给评估定了一套词（L26–L34）：</p>
+<table>
+<thead>
+<tr>
+<th>词</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务（task）</td>
+<td>一道题：输入 + 成功标准</td>
+</tr>
+<tr>
+<td>尝试（trial）</td>
+<td>对这道题跑一次；输出有随机性，所以要跑多次</td>
+</tr>
+<tr>
+<td>评分器（grader）</td>
+<td>给某一方面打分的逻辑，一道题可以有多个</td>
+</tr>
+<tr>
+<td>轨迹（transcript）</td>
+<td>一次尝试的完整记录：输出、工具调用、推理、中间结果</td>
+</tr>
+<tr>
+<td>终态（outcome）</td>
+<td>尝试结束时环境的最终状态</td>
+</tr>
+<tr>
+<td>评估 harness</td>
+<td>端到端跑评估的基础设施：给指令和工具、并发跑、记录、打分、汇总</td>
+</tr>
+</tbody>
+</table>
+<p>关键区别是<strong>轨迹 vs 终态</strong>：订票 Agent 最后说"已经帮您订好了"，那是轨迹；SQL 数据库里有没有这条预订，才是终态（L32）。</p>
+<p><strong>一条真任务长什么样</strong>（参考书 L27–L128，τ²-bench 的 telecom 领域）："用户在法国，手机显示无服务"。任务定义分四块：</p>
+<ol>
+<li><strong>工单</strong>：交给 Agent 的问题描述；</li>
+<li><strong>用户场景</strong>：给用户模拟器的规范。用户只知道姓名、号码、在法国；真正的故障原因（飞行模式开着、漫游关着）不在用户已知信息里。还规定"只有测速结果为 excellent 才算解决""永远以工具结果为准，不许编"，防止模拟用户被 Agent 忽悠；</li>
+<li><strong>初始状态</strong>：运行前把两侧状态重置到同一起点（打开飞行模式、关掉漫游……）；</li>
+<li><strong>评分标准</strong>：<code>env_assertions</code> 检查终态（移动数据可用、测速达到 excellent），<code>actions</code> 检查关键动作是否发生。</li>
+</ol>
+<p>τ²-bench 还是<strong>双控</strong>的：手机上的开关只有<strong>用户</strong>能动，Agent 只能指导用户去动。参考书分析的一条满分轨迹里还藏着一个验证器没抓到的违规：政策要求"一次只调用一个工具"，Agent 在第 4 条消息里一次发了多个。</p>
+<p><strong>例子</strong>（代码对照）：订票 Agent 自述"已完成"，但环境里 <code>reservation</code> 是空的 → 不通过。</p>
+<p><strong>一句话</strong>：成功写成对环境终态的断言，Agent 说什么都不算数。</p>
+<h3 id="passk-passk-vs-2026-11-21">第二步：pass@k 与 pass^k：能力上限 vs 业务可靠性（2026-11-21）</h3>
+<p><strong>类比：投篮和外科医生。</strong> 投篮比赛投 5 次进 1 个就算你会投；外科医生做 5 台手术，要台台成功才算可靠。</p>
+<p>同一任务独立跑 <span class="arithmatex">\(k\)</span> 次，单次成功率 <span class="arithmatex">\(p\)</span>（参考书 L147–L161；Anthropic L258–L265）：</p>
+<div class="arithmatex">\[\text{pass@}k = 1-(1-p)^k,\qquad \text{pass}^k = p^k\]</div>
+<ul>
+<li>pass@k（读 "pass at k"）：<span class="arithmatex">\(k\)</span> 次里<strong>至少一次</strong>成功。<span class="arithmatex">\(k\)</span> 越大越高，衡量"有没有能力做到"，适合一次成功就够的场景（科研探索、挖漏洞、离线生成后人工挑）。</li>
+<li>pass^k（读 "pass hat k"，τ-bench 提出）：<span class="arithmatex">\(k\)</span> 次<strong>全部</strong>成功。<span class="arithmatex">\(k\)</span> 越大越低，衡量"能不能每次都做到"，适合客服、退款这类每次都不能错的业务。</li>
+<li><span class="arithmatex">\(k=1\)</span> 时两者相等，都等于 <span class="arithmatex">\(p\)</span>。</li>
+</ul>
+<p><strong>例子</strong>（参考书 L151–L155）：<span class="arithmatex">\(p=0.6\)</span>、<span class="arithmatex">\(k=5\)</span>：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>算法</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pass@5</td>
+<td><span class="arithmatex">\(1-0.4^5\)</span></td>
+<td><strong>0.990</strong></td>
+</tr>
+<tr>
+<td>pass^5</td>
+<td><span class="arithmatex">\(0.6^5\)</span></td>
+<td><strong>0.078</strong></td>
+</tr>
+</tbody>
+</table>
+<p>几乎总能"至少成功一次"，但连续五次都不出错只有 7.8%。Anthropic 的例子：单次 75%、跑 3 次，全部通过的概率 <span class="arithmatex">\(0.75^3 \approx 0.42\)</span>。τ-bench 的实测（L99–L104）：gpt-4o 在 τ-retail 上单次约 61%，pass^8 掉到约 25%。</p>
+<p><strong>实际怎么算</strong>：每道题跑 <span class="arithmatex">\(n\)</span> 次、成功 <span class="arithmatex">\(c\)</span> 次，不能直接用 <span class="arithmatex">\(c/n\)</span> 代进上面的式子（每道题的 <span class="arithmatex">\(p\)</span> 不同，平均后再乘方会偏）。τ-bench 的无偏估计（L252–L256）是在 <span class="arithmatex">\(n\)</span> 次里任取 <span class="arithmatex">\(k\)</span> 次：</p>
+<div class="arithmatex">\[\text{pass}^k=\mathbb{E}_{\text{task}}\left[\frac{\binom{c}{k}}{\binom{n}{k}}\right],\qquad \text{pass@}k=1-\mathbb{E}_{\text{task}}\left[\frac{\binom{n-c}{k}}{\binom{n}{k}}\right]\]</div>
+<ul>
+<li><span class="arithmatex">\(\binom{c}{k}\)</span>：从 <span class="arithmatex">\(c\)</span> 次成功里选 <span class="arithmatex">\(k\)</span> 次的组合数；<span class="arithmatex">\(\mathbb{E}_{\text{task}}\)</span>：对所有任务取平均。</li>
+</ul>
+<p><strong>例子</strong>（代码对照）：一个任务跑 8 次成功 6 次，<span class="arithmatex">\(k=4\)</span>：pass^4 = <span class="arithmatex">\(\binom{6}{4}/\binom{8}{4}\)</span> = 15 / 70 ≈ <strong>0.214</strong>；pass@4 = 1（失败只有 2 次，任取 4 次不可能全是失败）。</p>
+<p><strong>一句话</strong>：一次成功就够看 pass@k，每次都不能错看 pass^k；报告里写清 <span class="arithmatex">\(k\)</span> 和口径。</p>
+<p><img alt="单次成功率 0.6：pass@k 越跑越高，pass^k 越跑越低" src="../figures/14-evaluation-passk.png" />
+<em>图 14-1 · 单次成功率 0.6 时 pass@k 和 pass^k 随 k 的变化</em></p>
+<h3 id="llm-2026-11-21">第三步：谁来判：验证器、LLM 评判、人，再找第一处错（2026-11-21）</h3>
+<p><strong>类比：体检。</strong> 血压计、化验单是仪器读数（最可靠）；医生问诊看气色是专家判断（能看仪器看不到的，但会有偏差）；医生还要从化验单里找出"最先出问题的那一项"，而不是把所有异常都列一遍。</p>
+<p>Anthropic 把评分器分三类（L54–L159）：</p>
+<table>
+<thead>
+<tr>
+<th>评分器</th>
+<th>例子</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码</td>
+<td>跑单元测试、比对状态、查日志</td>
+<td>快、便宜、可复现</td>
+<td>只能判能写成规则的东西</td>
+</tr>
+<tr>
+<td>模型（LLM 评判）</td>
+<td>按 rubric 给回复打分</td>
+<td>能判开放式输出（语气、报告质量）</td>
+<td>有偏差，要和人对齐校准</td>
+</tr>
+<tr>
+<td>人</td>
+<td>专家抽查</td>
+<td>金标准</td>
+<td>贵、慢；主要用来校准模型评分器</td>
+</tr>
+</tbody>
+</table>
+<p><strong>验证器要核实机器可复核的事实</strong>（参考书 L222–L231）：SWE-bench Verified 把"修好了"拆成两组测试：FAIL_TO_PASS（修前挂、修后过：问题解决了）和 PASS_TO_PASS（修前修后都过：没弄坏别的）。只看第一组，"删掉一大段代码让 bug 消失"也能过。代码对照里 bug 的测试过了，但 <code>test_b</code> 挂了 → 不通过。</p>
+<p><strong>LLM 评判的 rubric 四准则</strong>（参考书 L304–L330，Scale AI 的 Rubrics as Rewards）：基于专家知识；全面覆盖，还要列出<strong>陷阱</strong>（高风险的常见错误）；按重要性加权，支持<strong>一票否决</strong>（如编造事实）；每一项自包含、可操作，不写"展示了深刻理解"这种空话。已知偏差：<strong>长度偏差</strong>，倾向给更长的回复打高分。</p>
+<p><strong>例子</strong>（代码对照）：三项权重 3 / 2 / 1，答出医生名字和语气得体，得 (3 + 1) / 6 ≈ <strong>0.667</strong>；只要踩中"编造事实"这个否决项，直接 0 分。</p>
+<p><strong>失败归因：找第一处错</strong>（参考书 L434–L450）：端到端只说成败，要驱动修复，得定位<strong>第一个出错的步骤</strong>，后面的错往往是它连带出来的。参考书给 coding agent 的初始分类：需求理解与歧义处理、流程与规范缺失、工具调用错误……，归类常常反映的是<strong>产品问题</strong>，不能全交给 LLM。</p>
+<p><strong>评估集怎么来、怎么养</strong>（Anthropic L267–L305）：</p>
+<ul>
+<li>从真实失败里挑 <strong>20–50 个</strong>简单任务就是好的开始，不必等几百个；</li>
+<li>每道题都要让"照指令做事"的 Agent 能通过，否则测的是题目的 bug；</li>
+<li>每次尝试要<strong>隔离</strong>，不共享上一次留下的状态；</li>
+<li><strong>读轨迹</strong>：不读你不会知道评分器是不是在正常工作；</li>
+<li>能力评估（capability）起点低、给团队留爬坡空间；回归评估（regression）应该接近 100%，掉分就是坏了。能力评估做到高分后可以"毕业"成回归集（L161–L164）。评估接近 100% 就<strong>饱和</strong>了，只能防倒退，看不出进步。</li>
+</ul>
+<p><strong>一句话</strong>：能写成代码的判据交给验证器，开放式的用带否决项的 rubric，失败要追到第一处错。</p>
+<h3 id="2026-11-21_1">第四步：差多少才算真差：配对比较与显著性（2026-11-21）</h3>
+<p><strong>类比：比较两种肥料。</strong> 把两块不同的地分别施肥，产量差一点可能只是地本身不同；把每块地一分为二、两种肥料各施一半，比较每块地里的差，才说明是肥料的作用。</p>
+<p><strong>标准误</strong>（参考书 L672–L680）：在 <span class="arithmatex">\(n\)</span> 道题上测得成功率 <span class="arithmatex">\(p\)</span>，</p>
+<div class="arithmatex">\[\text{SE}(p)\approx\sqrt{\frac{p(1-p)}{n}},\qquad 95\%\ \text{区间}\approx p\pm 1.96\,\text{SE}\]</div>
+<ul>
+<li>SE：标准误，同样的实验重做一次，成功率大概会差多少；1.96 是正态分布 95% 区间的系数。</li>
+</ul>
+<p><strong>例子</strong>：100 题、70%：SE ≈ 0.046，95% 区间约 <strong>61%–79%</strong>。"新配置 73% 对旧配置 70%"不足以支持切换。</p>
+<p><strong>配对比较</strong>（L682–L697）：两个配置跑<strong>同一批题、同样的随机条件</strong>，逐题看谁赢，用 McNemar 检验或配对 bootstrap，而不是两个平均分直接相减。McNemar 只看<strong>两边结果不同</strong>的题：</p>
+<ul>
+<li><span class="arithmatex">\(b\)</span>：A 错 B 对的题数；<span class="arithmatex">\(c\)</span>：A 对 B 错的题数。如果 A、B 其实一样好，<span class="arithmatex">\(b\)</span> 和 <span class="arithmatex">\(c\)</span> 应该差不多各占一半；偏得越厉害越不像巧合。</li>
+</ul>
+<p><strong>例子</strong>（代码对照）：</p>
+<table>
+<thead>
+<tr>
+<th>比较</th>
+<th>A 错 B 对</th>
+<th>A 对 B 错</th>
+<th>p 值</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70% vs 73%</td>
+<td>6</td>
+<td>3</td>
+<td>0.51</td>
+<td>看不出差别</td>
+</tr>
+<tr>
+<td>70% vs 88%</td>
+<td>18</td>
+<td>0</td>
+<td>&lt; 0.0001</td>
+<td>真的更好</td>
+</tr>
+</tbody>
+</table>
+<p>p 值：如果两者其实一样好，出现这么偏（或更偏）的结果的概率。同时测多个改动还要考虑<strong>多重比较</strong>：收紧阈值，或者对正面结果独立复跑（L697）。</p>
+<p><strong>成本也要算</strong>（参考书 L599–L645）：配套实验里一个八轮客服退款任务，"只稳定前缀"省 28.3%，"只压缩历史"省 17.5%，两者一起只省 30.0%，不是相加：压缩历史同时缩短了能命中缓存的前缀（第 4、5 章）。评估报告要同时写成功率和每个任务的成本。</p>
+<p><strong>一句话</strong>：分差要超过噪声、在配对分析里成立、能复现，才算改进。</p>
+<p><strong>实际写法</strong>：生产里不用自己写组合数，用 SciPy 的精确二项检验就能做 McNemar：</p>
+<pre><code class="language-python">from scipy.stats import binomtest
+
+def mcnemar(a_results, b_results):
+    b = sum(1 for x, y in zip(a_results, b_results) if (x, y) == (0, 1))  # A 错 B 对
+    c = sum(1 for x, y in zip(a_results, b_results) if (x, y) == (1, 0))  # A 对 B 错
+    return binomtest(b, b + c, p=0.5).pvalue                              # 双侧
+</code></pre>
+<h3 id="passk-passk-k">动画演示：pass@k 和 pass^k 随 k 怎么分道扬镳</h3>
+<p><img alt="pass@k 与 pass^k" src="../animations/14-pass-at-k.gif" /></p>
+<p>可交互版：<a href="../animations/14-pass-at-k.html">animations/14-pass-at-k.html</a>（可拖单次成功率 <span class="arithmatex">\(p\)</span>；GIF 录的是 <span class="arithmatex">\(p = 0.6\)</span>）</p>
+<p><strong>怎么看</strong>：
+1. 每一步 <span class="arithmatex">\(k\)</span> 加 1，下面一行多一次尝试（绿 = 成功的概率份额）。
+2. 上升的曲线是 pass@k（至少一次成功），下降的是 pass^k（全部成功）；<span class="arithmatex">\(k=1\)</span> 两条线重合在 <span class="arithmatex">\(p\)</span>。
+3. <span class="arithmatex">\(p = 0.6\)</span> 时 <span class="arithmatex">\(k=5\)</span>：pass@5 ≈ 0.99、pass^5 ≈ 0.08。把 <span class="arithmatex">\(p\)</span> 拖到 0.95，pass^k 掉得慢很多：可靠性要靠把单次成功率做到很高。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：一个"帮用户退订会员"的 Agent，给它写评分标准：至少一条终态断言、一条动作断言、一条"不该发生的事"。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：单次成功率 0.9 的客服 Agent，一天处理 20 个同类工单，"一整天都不出错"的概率是多少？要让它不低于 50%，单次成功率至少要多少？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：你把 harness 改了一处，在 50 道题上从 62% 升到 68%。说说你还需要哪些信息、做哪一步分析，才能说这个改动有用。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>看终态不看自述，断言写在环境上；<br />
+至少一次看上限，次次都对看可靠；<br />
+能写成代码交验证器，开放题用 rubric，踩雷一票否决，失败追到第一处；<br />
+同题配对逐题比，超过噪声能复现，才算真进步。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H27、H28（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 7 章</td>
+<td><code>book/chapter7.md</code> L27–L161（任务解剖、pass@k / pass^k）、L222–L250（验证器、难度、防泄漏）、L304–L450（LLM 评判、失败归因）、L672–L697（显著性）</td>
+<td>本章主线</td>
+</tr>
+<tr>
+<td>★ Anthropic《Demystifying evals for AI agents》</td>
+<td><code>text/articles/anthropic-demystifying-evals.txt</code> L16–L34（术语）、L54–L164（评分器、能力 vs 回归）、L258–L305（非确定性、从 0 到 1 的路线图）</td>
+<td>第一、三步</td>
+</tr>
+<tr>
+<td>τ-bench（arXiv 2406.12045）</td>
+<td><code>text/papers/tau-bench-2406.12045.txt</code> L99–L104（pass^k 实测）、L236–L262（定义与无偏估计）</td>
+<td>pass^k 的出处</td>
+</tr>
+<tr>
+<td>τ²-bench（arXiv 2506.07982）</td>
+<td><code>text/papers/tau2-bench-2506.07982.txt</code></td>
+<td>双控环境</td>
+</tr>
+<tr>
+<td>SWE-bench（arXiv 2310.06770）、AgentBench（arXiv 2308.03688）</td>
+<td><code>text/papers/</code></td>
+<td>两种常见基准的任务和验证方式</td>
+</tr>
+<tr>
+<td>参考书配套实验 <code>chapter7/</code></td>
+<td><code>materials/ai-agent-book/chapter7/*/README.md</code></td>
+<td>实验 7-1 τ²-bench、实验 7-10 成本拆解</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>独立重复</strong>：pass@k 和 pass^k 都假设 <span class="arithmatex">\(k\)</span> 次尝试互相独立；同一个任务的错误往往相关（同一个误解每次都犯），真实 pass^k 会比 <span class="arithmatex">\(p^k\)</span> 高、pass@k 会比公式低。</li>
+<li><strong>无偏估计</strong>：先对每个任务按组合数算，再对任务取平均；先平均再乘方会因为"任务难度不同"而偏。</li>
+<li><strong>二项分布的标准误</strong>：成功次数服从二项分布，比例的方差是 <span class="arithmatex">\(p(1-p)/n\)</span>；<span class="arithmatex">\(n\)</span> 乘 4，区间宽度减半。</li>
+<li><strong>McNemar</strong>：零假设下不一致的题里"B 赢"服从 <span class="arithmatex">\(\text{Binomial}(b+c, 0.5)\)</span>。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\text{pass@}k=1-(1-p)^k\)</span></td>
+<td>至少一次成功</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{pass}^k=p^k\)</span></td>
+<td>全部成功</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\binom{c}{k}/\binom{n}{k}\)</span>、<span class="arithmatex">\(1-\binom{n-c}{k}/\binom{n}{k}\)</span></td>
+<td>跑 <span class="arithmatex">\(n\)</span> 次成功 <span class="arithmatex">\(c\)</span> 次时的无偏估计</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{SE}\approx\sqrt{p(1-p)/n}\)</span>，95% 区间 <span class="arithmatex">\(p\pm1.96\,\text{SE}\)</span></td>
+<td>成功率的噪声</td>
+</tr>
+<tr>
+<td>McNemar：<span class="arithmatex">\(b\)</span> vs <span class="arithmatex">\(c\)</span></td>
+<td>配对比较只看不一致的题</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch14_evaluation.py</code>，配套测试 <code>tests/test_ch13_15.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch14_evaluation.py  
+uv run pytest tests/test_ch13_15.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>看终态</td>
+<td><code>grade_trial(claims_done, env_state, expected)</code></td>
+<td>自述完成、终态为空 → 不通过</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>pass@k、pass^k</td>
+<td><code>pass_at_k(0.6, 5)</code>、<code>pass_hat_k(0.6, 5)</code></td>
+<td>0.9898 / 0.0778</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>无偏估计</td>
+<td><code>unbiased(8, 6, 4)</code></td>
+<td>pass^4 = 0.2143，pass@4 = 1.0</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>两组测试、rubric、第一处错</td>
+<td><code>swe_verified()</code>、<code>rubric_score()</code>、<code>first_error()</code></td>
+<td>回归挂了不通过；0.667 / 否决 0；第 2 步</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>置信区间、配对检验</td>
+<td><code>ci95(0.70, 100)</code>、<code>mcnemar_exact(a, b)</code></td>
+<td>(0.61, 0.79)；p = 0.51 / &lt; 0.0001</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def mcnemar_exact(a, b):
+    b01 = sum(1 for x, y in zip(a, b) if x == 0 and y == 1)   # A 错 B 对
+    b10 = sum(1 for x, y in zip(a, b) if x == 1 and y == 0)   # A 对 B 错
+    n = b01 + b10                                              # 两边都对 / 都错的题不提供信息
+    tail = sum(comb(n, i) for i in range(min(b01, b10) + 1)) / 2**n if n else 1.0
+    return {&quot;A错B对&quot;: b01, &quot;A对B错&quot;: b10, &quot;p_value&quot;: round(min(1.0, 2 * tail), 4)}
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>unbiased(8, 6, 4)</code> 的 pass@4 恰好是 1.0：失败只有 2 次，任取 4 次里一定有成功的。所以 <span class="arithmatex">\(k\)</span> 不能超过 <span class="arithmatex">\(n\)</span>，而且 <span class="arithmatex">\(n\)</span> 要比 <span class="arithmatex">\(k\)</span> 大不少，估计才稳。</li>
+<li>70% vs 88% 的 p 值打印出来是 0.0，是四舍五入到 4 位的结果（真实值约 <span class="arithmatex">\(2/2^{18}\approx 7.6\times10^{-6}\)</span>）；报告里写"&lt; 0.0001"，不要写成 0。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>ci95</code> 的 <span class="arithmatex">\(n\)</span> 从 100 改成 400，看区间宽度怎么变。</li>
+<li>构造一组"平均分一样都是 70%，但逐题结果完全不同"的 A、B，看 McNemar 怎么说。</li>
+</ul><nav class="pager"><a href="13-multi-agent.html">← 第 13 章 · 多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="15-harness-hidden-variable.html">第 15 章 · Harness 是隐藏变量：分数是模型和 harness 一起打出来的 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

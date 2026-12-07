@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ai-agent-harness · 复习卡片 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<a class="brand" href="index.html">从零造 Agent Harness</a>
+<a href="lessons/index.html">讲义目录</a>
+<a href="animations/index.html">动画</a>
+<a href="review.html">复习卡片</a>
+<a href="lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<main>
+<h1 id="ai-agent-harness">ai-agent-harness · 复习卡片</h1>
+<p>讲解中卡住、追问、答错的地方，以及必须记住的公式和概念，都会追加到这里。每张卡片的「来源」链接到 <a href="lessons/index.html">lessons/</a> 里对应的章节，忘了就回去重读那一章。编号用 H（Harness）开头。</p>
+<h2 id="_1">怎么用</h2>
+<ol>
+<li>先只看<strong>问题</strong>，自己说出或写出答案；</li>
+<li>再点开「答案」核对；</li>
+<li>答对了，在「复习记录」里补一个日期；答错了就当天再看一遍。</li>
+</ol>
+<p><strong>复习间隔</strong>（按答对的次数）：第 1 次 → 隔 1 天 → 隔 3 天 → 隔 7 天 → 隔 14 天 → 隔 30 天。连续答对 5 次的卡片移到文末「已掌握」。</p>
+<p>想复习时说一声「复习」，我会挑到期的卡片来考你。</p>
+<blockquote>
+<p>2026-11-20 写完第 1–4 章正文时，按「必须记住的公式 / 概念」每章加了 2 张：H01–H08；同日写完第 5 章，加 H09–H10。各章练习还没作答，卡片里不含练习答案。</p>
+</blockquote>
+<hr />
+<h2 id="agent">一、Agent 与循环</h2>
+<h3 id="h01-agent-agent-model-harness-harness">H01 · 工作流和 Agent 怎么区分？Agent = Model + Harness 里，Harness 的五个功能是什么？</h3>
+<p>来源：<a href="lessons/01-agent-and-harness.html">第 1 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>看<strong>谁决定下一步</strong>：工作流的步骤写死在代码里；Agent 由 LLM 自己决定用哪个工具、何时停。能写死就用工作流（Anthropic："先找最简单的方案"）。</li>
+<li>Harness = Agent 边界内、模型之外的运行与治理层：<strong>上下文管理、工具接口、约束、验证、纠正</strong>。前两个"能做事"，后三个"不做错事"。</li>
+<li>被操作的文件、网页、数据库、用户属于 Environment，不属于 Harness。</li>
+</ul>
+<p>口诀：模型只管下一步，其余统统是 Harness。</p>
+</details>
+<h3 id="h02-react">H02 · ReAct 循环的三个环节是什么？循环在什么条件下结束？为什么说"看不到的不存在"？</h3>
+<p>来源：<a href="lessons/01-agent-and-harness.html">第 1 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>思考 → 行动（工具调用）→ 观察（工具结果写回轨迹）。ReAct 把思考也算一种动作：<span class="arithmatex">\(\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}\)</span>，思考不改变环境，只更新上下文 <span class="arithmatex">\(c_{t+1} = (c_t, \hat a_t)\)</span>。</li>
+<li>模型某一轮不再发工具调用（直接给回答）时结束；Harness 另加 max_iterations 兜底。</li>
+<li>例：多币种汇总题，模型 3 次、工具 4 次、轨迹 8 条消息。拿掉 get_rate 工具，模型想法不变，但这个动作不存在，只能回答"无法完成"。</li>
+</ul>
+<p>口诀：想一步、做一步、看一步，没有调用就收工。</p>
+</details>
+<h2 id="_2">二、消息与成本</h2>
+<h3 id="h03-agent-api-n">H03 · Agent 调 API 时为什么每轮都要重发整段历史？N 轮输入合计怎么算？</h3>
+<p>来源：<a href="lessons/02-messages-loop-cost.html">第 2 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>API <strong>无状态</strong>：模型不记得上一次请求，Harness 每次把 system、user、之前所有 assistant 和 tool 消息原样带上。一次工具调用 = 两次模型调用。</li>
+<li>第 k 轮输入 <span class="arithmatex">\(x_k = S + (k-1)a\)</span>，合计 <span class="arithmatex">\(NS + aN(N-1)/2\)</span>，随轮数<strong>平方</strong>增长。</li>
+<li>例：S = 2000、a = 500、N = 20 → 135000 token；输入:输出在 Manus 约 100:1，输入是账单大头。</li>
+</ul>
+<p>口诀：模型不记上一通，每次历史全念上。</p>
+</details>
+<h3 id="h04">H04 · 前缀缓存为什么能省钱？哪些写法会把它废掉？循环有哪三道停止闸？</h3>
+<p>来源：<a href="lessons/02-messages-loop-cost.html">第 2 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>第 k+1 轮的开头就是第 k 轮的整段输入，服务端复用已算好的 KV，按低价计费（举例：3 vs 0.30 USD / MTok）。上面的例子从 0.405 降到约 0.072 USD，省约 5.7 倍。</li>
+<li>缓存按前缀匹配，第一个不同的 token 之后全失效：系统提示词开头放秒级时间戳、回头改历史、JSON 键顺序不固定，都会让命中归零。Manus：前缀稳定、只追加、序列化确定。</li>
+<li>三道闸：没有工具调用就停；同一调用重复第 3 次就停（或提醒）；到 max_iterations 就停。</li>
+</ul>
+<p>口诀：前缀不动缓存省；没调用停、重复停，上限一到也得停。</p>
+</details>
+<h2 id="_3">三、工具</h2>
+<h3 id="h05-swe-agent-aci">H05 · 一个工具在模型眼里由哪三样组成？SWE-agent 的 ACI 消融里有哪几个反直觉的结果？</h3>
+<p>来源：<a href="lessons/03-tool-design.html">第 3 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>名字、描述、参数 schema；三样都是提示词，每轮都在上下文里，要按提示词的标准写。工具多了加命名空间前缀。</li>
+<li>SWE-bench Lite 解决率（默认 18.0）：逐条翻看式搜索 12.0，比<strong>没有搜索</strong>（15.7）还差；看整个文件 12.7，比一次看 100 行差；去掉 edit 的 linting 护栏降到 15.0，没有 edit 命令 10.3。</li>
+<li>结论：接口是变量；搜索要汇总、窗口要适中、编辑要带护栏（poka-yoke 防呆）。</li>
+</ul>
+<p>口诀：汇总搜索百行窗，带上护栏防手抖。</p>
+</details>
+<h3 id="h06">H06 · 工具返回值为什么要有预算？报错应该怎么写？</h3>
+<p>来源：<a href="lessons/03-tool-design.html">第 3 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>返回的每个 token 进了上下文，之后每一轮都要重发（第 2 章），还会稀释注意力。默认加分页 / 过滤 / 截断，截断时告诉模型怎么缩小范围；Claude Code 默认单次返回上限 25,000 token。</li>
+<li>例：400 条 × 60 token = 24000；limit = 20 只要 1230。窗口 200000、已用 30000，连搜 3 次分别剩 98000 和 166310。</li>
+<li>报错写清哪错了、该怎么改、正确示例长什么样（别只给 Error 400 或调用栈）：错误也是观察。</li>
+</ul>
+<p>口诀：返回默认往小给；报错说清怎么改。</p>
+</details>
+<h2 id="_4">四、上下文</h2>
+<h3 id="h07-context-rot">H07 · 什么是 context rot？上下文工程的指导原则是什么？系统提示词的"高度"要避开哪两种失败？</h3>
+<p>来源：<a href="lessons/04-context-engineering.html">第 4 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>context rot：上下文 token 越多，模型准确回忆其中信息的能力越差。原因：<span class="arithmatex">\(n\)</span> 个 token 有 <span class="arithmatex">\(n^2\)</span> 对关系，注意力被摊薄；训练数据里长序列少。是坡不是悬崖。</li>
+<li>原则：找最小的一组高信号 token，让期望结果最可能发生。例：10 万 token 里只有 2000 相关，信号密度 2%。</li>
+<li>高度：太低 = 把易碎的 if-else 硬编码进提示词；太高 = 空泛指导或默认模型知道背景。写成流程 + 能查表的规则 + 几个典型例子。</li>
+</ul>
+<p>口诀：窗口再大也会糊，最小高信号是正途。</p>
+</details>
+<h3 id="h08">H08 · 为什么工具要"遮住而不是删掉"？会变的状态信息应该放在哪、怎么放？</h3>
+<p>来源：<a href="lessons/04-context-engineering.html">第 4 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>工具定义在请求最前面：中途删改会让其后缓存全部失效（例：第 10 轮删一个工具，没命中从 500 跳到 6500）；历史里还引用旧工具，模型会困惑。Manus 用解码掩码 / 回复预填（Auto / Required / Specified）限制动作，工具名加统一前缀（browser_、shell_）。</li>
+<li>状态栏（进度、计数、时间）作为一条 user 消息追加在<strong>末尾</strong>，绝不改 system：写进 system 时 20 轮 0.513 USD，追加末尾 0.098 USD。</li>
+<li>旧状态留着还是替换：<span class="arithmatex">\(C_{替换} \approx (N-1)(1-\alpha)R\)</span>，<span class="arithmatex">\(C_{追加} \approx \alpha S N(N-1)/2\)</span>；状态小、后缀长选追加（S = 100、R = 2000、N = 20、α = 0.1 → 34200 vs 1900）。</li>
+<li>同一思路：复述目标（todo.md）、留下错误、给动作加点变化免得被自己的例子带偏。</li>
+</ul>
+<p>口诀：工具要少还要稳，想禁就遮别去删；状态追加放末尾，目标复述错误留。</p>
+</details>
+<hr />
+<h2 id="_5">五、压缩与隔离</h2>
+<h3 id="h09">H09 · 窗口没满为什么也要压缩？压缩分几层、哪层先做？对照实验说压缩的主要收益是什么？</h3>
+<p>来源：<a href="lessons/05-compaction-isolation.html">第 5 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>三个动机：① 长度和成本；② 思考质量：上下文学习像检索不像推理，把"要数的"（90 只黑猫）提前算成"能查的"一行结论；③ 上下文焦虑：模型觉得快满了会提前收尾。</li>
+<li>溢出 = 装不下（一眼看出）；腐化 = 装得下但找不到（隐蔽）。</li>
+<li>从轻到重：删噪声 → 省略（M1，旧工具结果换存根）→ 召回（M2，原文存文件可读回）→ 摘要（M3，额外一次 LLM 调用）。Claude Code 五层：结果预算、删噪声、API 微压缩、归档式摘要、全量压缩（带熔断器）。全量压缩保留架构决策、未解决的 bug、实现细节 + 最近 5 个文件；调提示词先求召回再求精确。</li>
+<li>论文 2609.20804：窗口越紧管理越值钱（SWE-Bench 上管理档比不管理高 35.7 pp @32K → 2.7 pp @128K），主要因为防住了溢出（T0 溢出率 78.7% → 8.7%）；T4 先省略后摘要性价比最好；召回工具几乎没人调。</li>
+</ul>
+<p>口诀：装得下也要压，要数的变能查；先删噪声再省略，摘要最后才出马。</p>
+</details>
+<h3 id="h10-agent">H10 · 压缩会打碎缓存吗，怎么减少损失？子 Agent 隔离和文件系统外部记忆各解决什么？</h3>
+<p>来源：<a href="lessons/05-compaction-isolation.html">第 5 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>压缩在两次调用之间改消息列表；系统提示词和工具定义永远不动；替换点之后缓存失效、之前照样命中。所以接近阈值时<strong>批量</strong>压，别每轮压（例：每轮省略 0.377 USD、17 次断点；到 80% 批量 0.295 USD、3 次断点；不管理第 11 轮溢出）。thinking 绑定前缀时，摘要旧轮会让留下的几轮 thinking 也失效。</li>
+<li>子 Agent 隔离：大块中间信息根本不进主上下文，只回传 1000–2000 token 结论（例：主上下文 31000 vs 1700）；任务描述必须自包含。</li>
+<li>文件系统当外部记忆（Manus）：压缩要可恢复，网页留 URL、文档留路径；JIT 检索只留指针、用时再读；结构化笔记（todo、NOTES.md）跨上下文重置保留进度。选法：长对话用压缩，有里程碑的迭代用笔记，可并行的调研用多 Agent。</li>
+<li>分歧：论文发现召回工具几乎不被调用；可恢复是保险，做成通用读文件动作更可能被用上（推断）。</li>
+</ul>
+<p>口诀：前缀不动中间换，攒到阈值一起压；大活交给子 Agent，原文进盘留指针。</p>
+</details>
+<hr />
+<h2 id="_6">六、记忆与知识</h2>
+<h3 id="h11">H11 · 记忆分哪几层？用户记忆有哪四种存储格式，怎么选？记忆好坏按哪三层评估？</h3>
+<p>来源：<a href="lessons/06-memory-retrieval.html">第 6 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>轨迹：一次运行的原始记录，只追加不改（流水账）；用户长期记忆：跨会话提炼，反复改写合并（档案）；可选业务状态。</li>
+<li>四种格式：Simple Notes（原子事实，便宜但丢关联）→ Enhanced Notes（完整段落）→ JSON Cards（按路径部分更新）→ Advanced JSON Cards（加 backstory / person / relationship / 时间，能消歧）。关键且少量用 Advanced JSON Cards，大量不关键用 Simple Notes，多数系统混用。</li>
+<li>三层评估：基础回忆 → 多会话检索（两辆车都要找出来）→ 主动服务（订机票时提醒护照快过期）。</li>
+<li>MemGPT：主上下文 = 内存（系统指令 + 工作上下文 + FIFO 队列），外部上下文 = 硬盘（recall / archival storage）；70% 发内存压力警告，100% 挤出约 50% 窗口并递归摘要，挤出的可查回。</li>
+</ul>
+<p>口诀：轨迹只追加，档案常改写；七成先警告，满了往外换，要用再查回。</p>
+</details>
+<h3 id="h12-bm25-rrf-rag-rag">H12 · 稠密和稀疏检索各擅长什么？BM25 和 RRF 怎么算？智能体化 RAG 比普通 RAG 好在哪？</h3>
+<p>来源：<a href="lessons/06-memory-retrieval.html">第 6 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>稠密：向量 + 余弦相似度，懂同义词（kitty ↔ cat），会漏字面词（HTTP-403）。稀疏：BM25 关键词精确匹配，反之。</li>
+<li>BM25：<span class="arithmatex">\(\sum \text{IDF}\cdot\frac{\text{TF}(k_1+1)}{\text{TF}+k_1(1-b+b|D|/\text{avgdl})}\)</span>，<span class="arithmatex">\(\text{IDF}=\ln\frac{N-\text{DF}+0.5}{\text{DF}+0.5}\)</span>；稀有词权重大（N=10：df=3 → 0.76，df=2 → 1.22），词频饱和，长度归一化。</li>
+<li>混合：两路召回 → RRF 融合 <span class="arithmatex">\(\sum 1/(k+\text{rank})\)</span>（k 常取 60，只看名次）→ 跨编码器重排。指标：recall@k、MRR、nDCG。</li>
+<li>智能体化 RAG：检索做成工具，Agent 自己拆子查询、看结果、发现缺口再查；简单问题普通 RAG 更快，复杂问题更稳。上下文感知检索：入库前给每块加一句出处前缀。检索结果可能带间接提示注入。</li>
+</ul>
+<p>口诀：稠密懂意思，稀疏认字面；两路按名次融，精排再挑一遍，难题让它自己多查几遍。</p>
+</details>
+<hr />
+<h2 id="skillsmcp">七、Skills、MCP 与代码执行</h2>
+<h3 id="h13-skillskill">H13 · 一项能力做成专用工具还是 Skill，看哪四个维度？Skill 的渐进披露分哪三层？工具太多时怎么办？</h3>
+<p>来源：<a href="lessons/07-skills-mcp-code.html">第 7 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>默认通用工具优于专用工具。四个维度：安全与权限（要审计 → 专用）、参数复杂度（嵌套 → 专用）、变更频率（常变 → Skill）、模型能力（强 → Skill + 通用执行器）。</li>
+<li>三层：① YAML 元数据 name + description，启动时全部进系统提示词；② SKILL.md 正文，相关时再读；③ 附带文件 / 脚本，用到再读。例：30 个 skill 全塞 211800 vs 渐进 8800。</li>
+<li>工具多：工具搜索（defer_loading，原文 77K → 8.7K；Opus 4 MCP 评测 49% → 74%），搜到的定义固定在轨迹首次出现处，不破坏前缀缓存。</li>
+<li>Skill 写法：角色与读者、3–5 条核心原则（配正反例）、禁止清单（写例外）、参考资料；规则写成"作用域 + 动作 + 例外 + 验证方式"。</li>
+</ul>
+<p>口诀：要审计、参数繁，做成专用工具；常变动、模型强，写成 Skill 照着办；目录常驻正文翻，工具多了先搜索。</p>
+</details>
+<h3 id="h14-mcp-token">H14 · MCP 统一了什么、有哪三类安全风险？"写代码调工具"为什么省 token，代价是什么？</h3>
+<p>来源：<a href="lessons/07-skills-mcp-code.html">第 7 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>MCP：客户端–服务器，服务器用 JSON Schema 暴露工具（和只读资源），客户端 tools/list 拿定义；本地 stdio、远程 HTTP；一次开发处处可用。</li>
+<li>风险：工具描述投毒、服务器被劫持（供应链）、同名工具遮蔽。缓解：description 当不可信输入审查、锁版本、最小权限；带脚本的 Skill 在本机执行，风险更高。</li>
+<li>代码调工具：工具呈现成代码 API，模型写代码循环 / 过滤，中间结果留在沙箱变量，只有结论回上下文；还能按目录发现工具只读用到的定义（原文 150000 → 2000）。PTC 原文 43588 → 27297（−37%）。例：20 人预算检查 36575 vs 380 token、21 vs 2 次调用，结论相同；CodeAct 成功率最高 +20 个百分点。</li>
+<li>代价：要安全沙箱、资源限制、监控，运维更重；一两次简单调用不值得。</li>
+</ul>
+<p>口诀：MCP 是统一插口，描述当成不可信；结果留在沙箱里，只把结论交上来。</p>
+</details>
+<hr />
+<h2 id="_7">八、编排</h2>
+<h3 id="h15-agent">H15 · 什么时候根本不需要 Agent？提示链为什么越长越容易错，怎么补？</h3>
+<p>来源：<a href="lessons/08-orchestration.html">第 8 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>先找最简单的方案：很多应用把单次 LLM 调用配上检索和示例调好就够；Agent 拿延迟和成本换效果。反例：一上来就画复杂流水线 / 多 Agent（Less structure, more intelligence）。</li>
+<li>积木：增强的 LLM = LLM + 检索 + 工具 + 记忆。</li>
+<li>提示链：固定几步，每步处理上一步的输出，中间加程序检查（gate）。复合错误 <span class="arithmatex">\(P=p^n\)</span>：0.95 的 10 步链只剩 0.599；每步 gate + 重做一次，单步 <span class="arithmatex">\(1-(1-p)^2\)</span> = 0.9975，10 步 0.975（假设 gate 不漏判）。</li>
+</ul>
+<p>口诀：先试一次调用，不行再分步；链长错会滚，步步要验收。</p>
+</details>
+<h3 id="h16-agent">H16 · 路由、并行（分段 / 投票）、编排者–执行者、评估者–优化者各适合什么？工作流和自主 Agent 怎么选？</h3>
+<p>来源：<a href="lessons/08-orchestration.html">第 8 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>路由：类别分明、分类准时先分类再交专门流程（客服分流、难易分大小模型）。</li>
+<li>并行：分段 = 独立子任务同时跑（延迟 = 最慢一段，4/6/5 秒顺序 15 → 并行 6）；投票 = 同一任务多次取多数（单次 0.8，5 票 0.942，前提是各票独立）。</li>
+<li>编排者–执行者：子任务运行时才知道（coding 改几个文件取决于任务），中心 LLM 动态拆、派、汇总。</li>
+<li>评估者–优化者：有明确标准、反馈能让结果变好时；每轮按全部标准重评，能发现"改一处坏一处"；要有轮数上限。</li>
+<li>工作流：路径写死，关键步骤不跳过不乱序（付款前不能预订），缺变通；自主 Agent：步数不可预测、路径写不死时，贵、错误累积，要沙箱、护栏、停止条件。常混用，或先让 Agent 写出工作流再执行。三原则：简单、透明（展示规划）、打磨 ACI。</li>
+</ul>
+<p>口诀：分类准就路由，事先能拆就并行，看了才知道就编排；标准明确评估改，路径写不死再放手。</p>
+</details>
+<hr />
+<h2 id="coding-agent">九、Coding Agent</h2>
+<h3 id="h17-coding-agent-5-1">H17 · 为什么 coding 是 Agent 最先成熟的领域？表 5-1 的四象限是什么？可迁移的四条原则？</h3>
+<p>来源：<a href="lessons/09-coding-agent.html">第 9 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>软件工程自带 harness：验收基线（测试、CI、审查）、执行边界（模块、依赖、权限）、反馈信号（linter、类型、测试）、回退手段（Git、沙箱、快照）。</li>
+<li>四象限（目标明确/模糊 × 能否自动验证）：明确 + 可自动验证 = 最佳区（修有测试的 bug）；明确 + 人工验收 = 吞吐受限；模糊 + 可自动验证 = 高效跑偏；模糊 + 人工 = 难以启动。</li>
+<li>四原则：约束优先于指导、验证自动化、反馈快且结构化、回退可靠。</li>
+<li>11 系统源码研究：没有一个用通用 Agent 框架（手写循环），没有一个用向量检索代码（ripgrep / tree-sitter / glob）；SKILL.md 9/11 超过 MCP 8/11。mini-swe-agent 190 行只给 bash，step_limit / cost_limit 是停止闸。</li>
+</ul>
+<p>口诀：测试类型加 Git，验收反馈能回退；生产 harness 手写循环，grep glob 不靠向量。</p>
+</details>
+<h3 id="h18-agentless">H18 · 编辑文件有哪些做法、各自的坑？行号编辑为什么会错位？Agentless 是怎么做的？</h3>
+<p>来源：<a href="lessons/09-coding-agent.html">第 9 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>旧字符串 → 新字符串（old 必须唯一，Claude Code 等）；补丁 / diff DSL（Codex、Aider 13 种）；行号定位；首尾匹配；只给 bash（mini-swe-agent）。11 个系统有八种根本不同的做法。</li>
+<li>唯一匹配契约：0 次 / 多次都报可操作的错（"先 read_file 原样复制""多带上下文或 replace_all"）。</li>
+<li>行号错位：编辑都按原文件行号，从上往下应用时前一处改变行数（偏移 b − a），后面改错行（例：第 2 行换 3 行后，"第 6 行"其实是原 L4）；从下往上应用或按内容匹配就不错。</li>
+<li>模糊级联（exact → 忽略空白 → 正则 → fuzzy）能容错，但越宽松越可能改错地方；Mistral Vibe 删掉了模糊 SEARCH/REPLACE，改回精确唯一子串。</li>
+<li>Agentless：定位 → 修复（采样多个候选）→ 验证（复现 + 回归测试挑补丁），不让 LLM 决定下一步；SWE-bench Lite 32.00%、0.70 美元。能自动验证时"多采样 + 测试挑"很强。</li>
+</ul>
+<p>口诀：改文件要唯一，找不到就报错，模糊匹配会改错；能自动验证，多采几个让测试挑。</p>
+</details>
+<hr />
+<h2 id="_8">十、约束、验证、纠正</h2>
+<h3 id="h19">H19 · 护栏分哪三层，为什么越靠下越可靠？致命三要素是什么，怎么断开？命令安全为什么不能靠黑名单？</h3>
+<p>来源：<a href="lessons/10-constrain-verify-correct.html">第 10 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>按被绕过的难度：上下文层（模型能看到什么：分类器、来源标记、输入清洗；同一上下文里的 Agent 难判断自己被注入，只能降风险）→ 执行层（能做什么：工具风险分级，高风险要人确认，复核必须在上下文之外）→ 数据层（世界最终能被改成什么：行级安全、约束，不依赖上两层）。没登记的工具按高风险（故障安全默认值）。人在回路：超过失败阈值、高风险操作。护栏还要测误拒绝。</li>
+<li>致命三要素：访问私有数据 + 接触不可信内容 + 对外通信；拿掉任意一个就断开，最常见是沙箱默认断网、白名单放行。长期记忆写入也要审查。</li>
+<li>黑名单既漏报（两个空格、r''m、find -delete、/bin/rm、bash -c）又误报（echo 里的字）；语义解析按 shell 规则拆段看真正执行的程序和参数；仍要沙箱兜底（只读源码、可写工作区、配额和超时）。</li>
+</ul>
+<p>口诀：看的、做的、改的，三层越下越牢；外部内容是数据，三要素别凑齐；拆开命令看语义，沙箱兜底。</p>
+</details>
+<h3 id="h20">H20 · 故障分哪四层？恢复怎么分级？什么是熔断和死亡螺旋？</h3>
+<p>来源：<a href="lessons/10-constrain-verify-correct.html">第 10 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>四层：API（429、过载、超时、截断）、工具（幻觉调用、参数畸形、反复同一错误）、上下文（溢出、压缩失败、轨迹缺配对）、控制流（死循环、死亡螺旋）。</li>
+<li>先分类再计数：可重试（限流、过载、抖动）才重试；不可重试（参数错、无权限）不重试；"工具名 + 参数"指纹数重复。</li>
+<li>分级升级：静默重试（指数退避 <span class="arithmatex">\(\min(\text{cap},\text{base}\cdot2^k)\)</span> + 随机抖动，尊重服务端等待提示）→ 降级 / 接续（提高输出上限、从断点续写）→ 暴露给用户（附上试过什么）。工具层错误不终止会话，变成模型的输入。例：429、429、成功等 1+2 秒；503 一直错重试 3 次（1、2、4 秒）后交用户。</li>
+<li>每条恢复路径都有上限：熔断器连续失败 N 次就断开。死亡螺旋：错误处理逻辑又调 LLM 又出错（溢出 → 停止钩子调 LLM 写 commit → 又溢出）；错误路径禁用会再调模型的副作用 + 递归深度计数。</li>
+</ul>
+<p>口诀：先分类再重试，不能重试交模型，用尽交人，每条路都要熔断。</p>
+</details>
+<hr />
+<h2 id="_9">十一、长程任务</h2>
+<h3 id="h21-initializer-coding">H21 · 跨多个上下文窗口的长程任务有哪两种典型失败？initializer 搭什么？每个 coding 会话按什么流程走？</h3>
+<p>来源：<a href="lessons/11-long-running.html">第 11 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>每个会话从空窗口开始；压缩不够。失败一：想一口气做完，做到一半窗口用完，留下半截特性和没记录的进度；失败二：后来的会话看到"做了很多"就过早宣布完成（例：12 个特性做到 6 个、3 次坏交接就宣布完成）。</li>
+<li>initializer（只第一个会话）：init.sh、claude-progress.txt、第一次 git commit、特性清单（claude.ai 克隆 200+ 条，全部 passes: false；JSON 比 Markdown 更不易被乱改；只许改 passes，删改测试"不可接受"）。</li>
+<li>coding 会话：pwd → 读 git log 和进度 → 读清单挑一个最高优先级未完成的 → init.sh 起服务、冒烟测试 → 只做这一个 → 用浏览器自动化像用户一样真测 → 测过才标 passes → 描述清楚地 commit、写进度，留下能合进主干的干净状态。</li>
+</ul>
+<p>口诀：新窗口全失忆，贪多留烂摊，看似做完就收工；每班读进度、冒烟测，只做一件，真测再打勾。</p>
+</details>
+<h3 id="h22-planner-generator-evaluator">H22 · 上下文重置和压缩有什么区别？planner / generator / evaluator 各做什么，为什么要把干活和评判分开？什么时候拆脚手架？</h3>
+<p>来源：<a href="lessons/11-long-running.html">第 11 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>重置：清空窗口、开新 Agent + 结构化交接，给干净的开始，能治上下文焦虑；压缩：原地摘要、同一个 Agent 继续，焦虑可能还在。Sonnet 4.5 必须重置；Opus 4.5 基本没有焦虑，改用 SDK 自动压缩。</li>
+<li>自我评价偏高：Agent 评自己的作品总说好。planner 把 1–4 句扩成高层规格；generator 一次一个冲刺 / 特性；evaluator 用 Playwright 像用户一样点、按标准打分；冲刺前协商"冲刺合同"；角色间用文件通信。evaluator 要用 few-shot 校准（开箱会发现问题又说服自己放行）。</li>
+<li>成本：单独 20 分钟 9 美元（游戏玩不了）vs 完整 harness 6 小时 200 美元（20 多倍，能玩）；Opus 4.6 去掉冲刺、evaluator 只最后评一次，4 小时 124 美元。</li>
+<li>evaluator 只在任务超出模型单独可靠完成的范围时值得；模型变强后有用的 harness 组合不变少，而是挪位置，每次升级都重查哪块还在承重。</li>
+</ul>
+<p>口诀：干活评判要分开，模型一升级，重查脚手架。</p>
+</details>
+<hr />
+<h2 id="harness">十二、Harness 工程</h2>
+<h3 id="h23-hashimoto-harness-agentsmd">H23 · Hashimoto 说的 harness 工程是什么，有哪两种形式？AGENTS.md 为什么应该是目录而不是百科？</h3>
+<p>来源：<a href="lessons/12-harness-engineering.html">第 12 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>每发现 Agent 犯一个错，就花时间设计一个办法让它再也不犯；给它快速、高质量、能自动告诉它错了的工具。两种形式：更好的隐式提示（AGENTS.md，每行对应一次坏行为，Ghostty 例子）；真正写出来的工具（截图、只跑相关测试的脚本）+ 一行 AGENTS.md 告诉它有这个工具。</li>
+<li>同模型、同工具、同 25 个任务换 8 个 harness：68% → 88%。</li>
+<li>OpenAI 大文件的四种失败：挤占任务上下文、什么都重要等于都不重要、立刻腐烂成过期规则坟场、没法机械检查。改成约 100 行根文件当规则树目录，细节按需读。调研：57% 根文件超 100 行（中位数 123）；AGENTS.md 189 个 vs CLAUDE.md 155 个，大项目的 CLAUDE.md 多是指向 AGENTS.md。工具也要少（Vercel 去掉 80% 工具，二手数字）。</li>
+</ul>
+<p>口诀：错一次，改一次环境；根文件百行当目录，细节按需翻。</p>
+</details>
+<h3 id="h24-harness-harness">H24 · 为什么文字规则要换成脚本守卫？守卫和 harness 怎么测？harness 为什么会腐烂、怎么剪？哪些做法被证明没用？</h3>
+<p>来源：<a href="lessons/12-harness-engineering.html">第 12 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>481 个 CLAUDE.md 里写的安全规则真正起作用只有 4%–16%；可执行守卫（git hook、linter、静态分析、脚本，本机 + CI）才强制。391 个仓库只有 12 个有 deny 规则、22 个有 PreToolUse hook。</li>
+<li>测试证明脚本能用：每条规则两头测（该触发 / 不该触发），漏放和误拦分开看（63 用例：29 拦、19 放）；评测证明 harness 有帮助：冻结 20–50 个真实失败任务，改一处测一次。60% 的 harness 两样都没有。</li>
+<li>量：可观测性看真实会话里 skill / hook 的使用（391 个只有 5 个在记）。剪：控制是为模型过去的错加的，不再犯就只剩成本；写明来由和过期条件，换模型重跑评测；扫历史会话找漏网行为；"园丁" Agent 扫过期文档。</li>
+<li>没用的：加审查 Agent（NLAH：41% 基线反降 8%）；超过 4 次 Agent 间交接；事先写权限规则（比逐个批准少拦 20.1 个百分点）；每次清空上下文（没有对照证据）。</li>
+</ul>
+<p>口诀：文字规则常落空，写成脚本两头测；量真实使用，写明来由与过期，换模型就修剪。</p>
+</details>
+<hr />
+<h2 id="agent_1">十三、多 Agent</h2>
+<h3 id="h25-agent-cognition-agent-agent">H25 · 多 Agent 的两个设计维度是什么？Cognition 的两条原则是什么？什么时候多 Agent 真比单 Agent 好？</h3>
+<p>来源：<a href="lessons/13-multi-agent.html">第 13 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>维度一：共享上下文（接完整轨迹，只换提示词和工具）/ 不共享（显式通信：工具参数、共享文件系统、消息总线）。维度二：拓扑：对等（起草 + 评论）、管理者（中心调度）、去中心化。</li>
+<li>Cognition：① 共享上下文，且共享完整轨迹而不只是消息；② 动作带隐含决定，冲突的决定出坏结果（Flappy Bird：马里奥风背景 + 风格对不上的鸟）。默认单线程线性 Agent。</li>
+<li>看新信息（表 10-1）：自我重读、同文本辩论没有新信息，无效或持平；看测试结果、截图、外部工具查证有新信息，显著提升。</li>
+<li>Anthropic 研究系统：Opus 4 主 + Sonnet 4 子，比单 Opus 4 高 90.2%；BrowseComp 95% 差异由 token 用量（单独 80%）、工具调用数、模型解释；Agent ≈ 聊天 4 倍 token，多 Agent ≈ 15 倍。适合高价值、可大量并行、信息超出单窗口；不适合强依赖、要共享上下文的任务（多数 coding）。</li>
+</ul>
+<p>口诀：不共享就交接决定，交不清就别拆；有新信息、能并行、值十五倍的钱，才多开。</p>
+</details>
+<h3 id="h26-agent-agent-agent-a2a">H26 · 主 Agent 怎么给子 Agent 派活、怎么定投入？多 Agent 有哪六种失败模式，各怎么防？A2A 是什么？</h3>
+<p>来源：<a href="lessons/13-multi-agent.html">第 13 章</a> · 加入 2026-11-20 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>派活：每个子任务写清目标、输出格式、该用的工具和来源、边界（只写"研究半导体短缺"会重复搜索）。按复杂度定投入：简单事实 1 个 Agent 3–10 次调用；比较 2–4 个子 Agent 各 10–15 次；复杂研究 10 个以上（早期会为简单问题开 50 个）。例：5 个方向，30 → 8 分钟，主上下文 100000 → 7500，总 token 略多。</li>
+<li>故障是拜占庭式的（还在工作但给错信息）。六种：并发写冲突（乐观锁 / 语义校验）、错误级联放大（有损转述，独立视角只看原始证据复核；0.9⁴ ≈ 0.66）、同质趋同（30 个里 18 个建同名分支）、互相扯皮（目标互斥）、循环失控（几千个子 Agent，要预算上限）、理解债与认知投降（外包思考不能外包理解）。</li>
+<li>A2A：跨组织 Agent 互操作；Agent Card 描述能力，任务有状态机，只交换任务和产物、不暴露内部提示词。MCP 管 Agent ↔ 工具，A2A 管 Agent ↔ Agent。</li>
+</ul>
+<p>口诀：派活写清目标格式边界，投入跟着难度走；加锁、独立复核、限预算，理解不能外包。</p>
+</details>
+<hr />
+<h2 id="_10">十四、评估</h2>
+<h3 id="h27-passk-passk">H27 · 评估里的任务、尝试、评分器、轨迹、终态各是什么？为什么看终态不看自述？pass@k 和 pass^k 怎么算、各看什么？</h3>
+<p>来源：<a href="lessons/14-evaluation.html">第 14 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>任务 = 一道题 + 成功标准；尝试 = 跑一次（有随机性，要多跑）；评分器 = 打分逻辑；轨迹 = 完整记录；终态 = 环境最终状态。订票 Agent 说"订好了"是轨迹，数据库里有没有预订是终态，成功写成对终态的断言。</li>
+<li>τ²-bench 任务四块：工单、用户场景（只给用户该知道的，规定按工具结果说话、excellent 才算解决）、初始状态、评分标准（env_assertions 查终态 + actions 查关键动作）；双控：用户侧开关只有用户能动。</li>
+<li>pass@k = <span class="arithmatex">\(1-(1-p)^k\)</span>（至少一次，能力上限）；pass^k = <span class="arithmatex">\(p^k\)</span>（全部成功，业务可靠性）。p = 0.6、k = 5：0.990 vs 0.078；τ-bench gpt-4o 零售单次约 61%，pass^8 约 25%。</li>
+<li>无偏估计（跑 n 次成功 c 次）：pass^k = <span class="arithmatex">\(\binom{c}{k}/\binom{n}{k}\)</span>，pass@k = <span class="arithmatex">\(1-\binom{n-c}{k}/\binom{n}{k}\)</span>，对任务平均。</li>
+</ul>
+<p>口诀：看终态不看自述；至少一次看上限，次次都对看可靠。</p>
+</details>
+<h3 id="h28-swe-bench-verified-rubric">H28 · 评分器有哪三类？SWE-bench Verified 怎么验证？rubric 四准则是什么？两个配置差几分怎么判断是不是真的更好？</h3>
+<p>来源：<a href="lessons/14-evaluation.html">第 14 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>代码（快、可复现，只判能写成规则的）、模型 / LLM 评判（能判开放输出，有偏差如长度偏差，要和人校准）、人（金标准，用来校准）。</li>
+<li>SWE-bench Verified：FAIL_TO_PASS（修前挂修后过）+ PASS_TO_PASS（修前修后都过），两组都过才算。</li>
+<li>rubric：基于专家知识、全面覆盖并列陷阱、按重要性加权且支持一票否决（如编造事实）、每项自包含可操作。失败归因找第一处错。</li>
+<li>评估集：从真实失败挑 20–50 题起步；每题照指令能做对；每次尝试隔离；读轨迹；能力评估起点低，回归评估接近 100%，饱和了就只能防倒退。</li>
+<li>显著性：SE ≈ <span class="arithmatex">\(\sqrt{p(1-p)/n}\)</span>，100 题 70% 的 95% 区间约 61%–79%，70 vs 73 不够。配对比较（同题同随机条件），McNemar 只看结果不同的题：6 vs 3 → p ≈ 0.51；18 vs 0 → p &lt; 0.0001。多重比较要收紧或复跑。成本也要报，优化不能简单相加（28.3% + 17.5% → 30.0%）。</li>
+</ul>
+<p>口诀：能写成代码交验证器，开放题用 rubric，踩雷一票否决；同题配对逐题比，超过噪声能复现，才算真进步。</p>
+</details>
+<hr />
+<h2 id="harness_1">十五、Harness 是隐藏变量</h2>
+<h3 id="h29-harness">H29 · 为什么只按模型名排名不够？同一模型换 harness，分数和成本各能差多少？方差分解怎么做、发现了什么？</h3>
+<p>来源：<a href="lessons/15-harness-hidden-variable.html">第 15 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>分数由模型和 harness 共同产生，排行榜常不写 harness 或每行各用各的。例：Terminal-Bench 2.0 上 Claude Opus 4.5 两个 harness 52.1% vs 57.8%，分低的用了 65 倍输入 token（每解决一题约 73 倍）；只换 harness，Terminal-Bench 2 从 69.7% 到 77.0%；同模型 8 个 harness 68%–88%。</li>
+<li>Scaffold effect（2 模型 × 3 harness × 50 题）：每解决一题 token 差到 40 倍，配对通过率只差 0–8 分；失败指纹跟着 harness 走（Goose 推理、OpenHands-SDK 验证 / 轮数、OpenCode 空转 / 超时）；空转轮是等待税。</li>
+<li>方差分解（Disclose，3 × 3，SWE-bench Verified 100 题）：HV = 固定模型换 harness 的方差，MV = 固定 harness 换模型的方差；平均 HV 18.48、MV 2.37，7.80 倍；9 次比较 6 次排名反转。约束瓶颈论点：能力相近时，harness 比模型更决定成绩，评测会把 harness 的功劳错记给模型。</li>
+</ul>
+<p>口诀：模型名不够，模型加 harness 才是一对；分数差几分，token 差几十倍；方差分解看 HV 比 MV，排名会反转。</p>
+</details>
+<h3 id="h30-harness-harness-25">H30 · 为什么要拿重跑当尺子？"harness 比模型重要"和"harness 只值 2–5 分"怎么同时成立？报分时该附上什么？</h3>
+<p>来源：<a href="lessons/15-harness-hidden-variable.html">第 15 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>Harness buy（7 模型 × Claude Code / mini-SWE-agent / OpenCode，都重跑）：没有 harness 在所有模型上领先；能界定处差距 2–5 分；翻转率中位数：重跑 13%、换 harness 13%、换模型 26%；例外是特定组合（OpenCode 一个模型落后 8–9 分、另一个领先 14 分）；成本差从不到 10% 到 3–4 倍，取决于模型。45 题测 12 分差只有约一半机会测出，445 题测 5 分差约五分之四。</li>
+<li>调和：Disclose 的 harness 是刻意拉开的（不压缩不重试不验证 vs 全做），基本功缺了掉很多分；生产 harness 基本功都齐了，剩下差距和噪声一样大，主要差在成本；两篇都看到"分数差得不多、token 差很多"。</li>
+<li>报告：Harness Card 七层 ETCSOVG（执行、工具、上下文、调度、可观测、验证、治理）；每解决一题的 token、延迟、空转轮；同配置重跑差距 + 配对区间；在预算内选通过率最高的"模型 + harness"组合。</li>
+</ul>
+<p>口诀：重跑当尺子，基本功缺了掉分，齐了就比成本；报分附上 harness 卡、token、延迟、重跑差。</p>
+</details>
+<hr />
+<h2 id="harness_2">十六、自我进化与自动优化 harness</h2>
+<h3 id="h31-agent-reflexion-voyager">H31 · Agent 的经验可以写进哪四种载体，各适合什么？Reflexion 和 Voyager 各怎么不改权重就越用越好？</h3>
+<p>来源：<a href="lessons/16-self-evolution.html">第 16 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>先有学习信号：评估是起点；三层验证：结果（办成没有）、过程（是否用允许的方式）、LLM rubric（用户舒不舒服）。</li>
+<li>四种载体（表 9-2）：知识库（事实、规律、例外与来源；快、可追溯，靠检索）、Prompt / Skill（能用话说清的判断原则；可解释，易膨胀被忽略）、程序 / harness（可确定执行的硬约束；稳定便宜，开发贵）、模型参数（感知、风格、隐式策略；泛化强，更新回归贵）。写到哪里只是提案，要过验证。</li>
+<li>Reflexion：对反馈做语言反思，存情景记忆，下次带上；HumanEval Python 91.0%（同期 GPT-4 80.1%）；反思要有测试等可靠信号撑着。</li>
+<li>Voyager：自动课程 + 只收验证过的可执行技能库 + 迭代提示；3.3 倍物品、2.3 倍距离、里程碑最多快 15.3 倍，技能库能迁移到新世界。</li>
+</ul>
+<p>口诀：事实进库，原则进 Skill，硬约束写代码，感知风格才动参数；失败写成有据的反思，成功存成验证过的技能。</p>
+</details>
+<h3 id="h32-meta-harness-harnessharness-zero">H32 · Meta-Harness 怎么自动改 harness，提议者为什么要看完整轨迹？Harness-Zero 做了什么？自我进化的三道安全边界是什么？</h3>
+<p>来源：<a href="lessons/16-self-evolution.html">第 16 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>进化两条轴：写到哪里；改产物内容还是改产生产物的方法（默认先改内容，作用面小好回滚）。</li>
+<li>Meta-Harness：coding agent 当提议者，通过文件系统读所有历史候选的代码、轨迹、分数（每轮约 10 MTok，读 82 个文件），提出新 harness → 评估 → 存档 → 循环。消融：只看分数 34.6 / 加摘要 34.9 / 完整轨迹 50.0（中位数），完整轨迹的中位数候选比另两组最好的还强；比最好的上下文管理系统高 7.7 分、少用 4 倍 token。</li>
+<li>Harness-Zero：驾驭 Agent 在专用 harness 指导下、按目标 harness 动作空间修正学生回复，生成示范再微调，部署时拿掉专用 harness：23.3% → 44.3%（带 harness 也只有 41.7%），token 少 27%–86%。</li>
+<li>可验证闭环的边界：开放式任务"完成"不等于"进步"；结论证据分离、保留负面结果、保持多样性、人在更高层介入。</li>
+<li>三道边界：证据与指令隔离（网页 / 工具输出及其摘要不能直接进 Skill）；待验证与正式隔离；安全机制不可自我修改（验证器、测试、发布门槛、审计日志、稳定备份）。睡眠学习：后台整合、验证、修剪。</li>
+</ul>
+<p>口诀：改 harness 让提议者读完整轨迹；能验证才闭环，先进待验证区，验证器和测试它不能改。</p>
+</details>
+<hr />
+<h2 id="harness_3">十七、后训练与 harness 的边界</h2>
+<h3 id="h33-agent-harnessmid-trainingsft-rlsft-rl">H33 · Agent 做不好时，按什么顺序决定改 harness、Mid-training、SFT 还是 RL？SFT 和 RL 本质差在哪？</h3>
+<p>来源：<a href="lessons/17-post-training.html">第 17 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>顺序：① 先排除不改权重的方案（Prompt、工具、代码约束、上下文；常变的事实走 RAG）；② 在留出集上测能力支持（pass@k、部分进展、格式解析率、人工看失败）；③ pass@k 近 0 → Mid-training；偶尔做对但格式 / 流程不稳 → SFT 或约束解码；有非零成功率和可靠奖励、但策略不稳 → RL；只有示范没有环境 → SFT / RFT / 离线偏好，先建评估。</li>
+<li>SFT：最大化示范的概率（<span class="arithmatex">\(\max\mathbb{E}[\log\pi_\theta(y^*\mid x)]\)</span>），样本效率高、稳定，适合固化格式风格流程。RL：最大化期望奖励（<span class="arithmatex">\(\max\mathbb{E}_{y\sim\pi_\theta}[R]\)</span>），在模型自己采样的回答上算，能强化示范外的行为、利用"验证比生成容易"、缓解协变量漂移；样本效率低、不稳。SFT 照地图，RL 拿指南针，奖励不准会迷路。</li>
+</ul>
+<p>口诀：先改 harness，再谈训练；底座不会补底座，会做不守规矩 SFT，有可靠奖励才 RL。</p>
+</details>
+<h3 id="h34-grpo">H34 · GRPO 一步怎么算？为什么组里全对或全错就学不到？多轮任务的信用分配怎么做？评估集怎么变成训练数据？</h3>
+<p>来源：<a href="lessons/17-post-training.html">第 17 章</a> · 加入 2026-11-21 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>GRPO：同一任务在 16 个隔离沙箱各跑一次 → 验证器给奖励 → 组内优势 <span class="arithmatex">\(A_i=(r_i-\text{mean})/\text{std}\)</span>（16 次 4 次通过：+1.73 / −0.58）→ 按优势加权更新。和 PPO 的区别：不用价值模型，直接拿同组比较。</li>
+<li>全对或全错标准差为 0、优势全 0，没有梯度；一组有信号的概率 <span class="arithmatex">\(1-p^G-(1-p)^G\)</span>（G = 16：p = 0.02 → 0.28，0.1 → 0.81，0.95 → 0.56），所以训练任务要有一定难度。</li>
+<li>信用分配：结果奖励（ORM）简单、探索自由，γ = 1 时每轮回报一样，要靠价值网络 / 逐轮优势细分；过程奖励（PRM）只给真正可验证的中间事件。先结果奖励打底。SimpleVLA-RL：1 条演示 SFT + 结果奖励 RL，17.3% → 91.7%。</li>
+<li>表 8-5：端到端回归任务 → RLVR / RFT；轨迹前缀 → DPO 偏好对、边界 SFT；失败归因 → 过程负标签；rubric → 向量奖励 / 生成式奖励模型。案例：过早结束（隐藏验收测试当奖励 + 前缀 DPO，边界集 + 保留集双验证）、中文引号（Skill 生成标签 + LoRA SFT）、编辑失败（逐层归因到工具 / harness / tokenizer / 模型，只有模型抄写错才训练：37.5% → 78.9%）。</li>
+</ul>
+<p>口诀：一组里有好有坏才学得动，结果奖励打底、可验证的步骤加过程分；失败先归因，是模型的错才变成训练数据。</p>
+</details>
+<hr />
+<h2 id="_11">十八、总复盘</h2>
+<h3 id="h35-harness-mini-swe-agent-harness">H35 · harness 的七个子系统是什么，各对应本书哪几章？mini-swe-agent 的最小 harness 有什么、刻意没做什么？</h3>
+<p>来源：<a href="lessons/18-wrap-up.html">第 18 章</a> · 加入 2026-11-22 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>七个子系统（11 系统论文表 1）：Agent 循环（1、2、8、11）、LLM 接入（2、4）、工具与动作（3、7、9）、记忆与上下文（4、5、6）、安全与权限（10）、编排（8、13）、可扩展性（7、12）。第 14–17 章是另一半：怎么知道建对了、怎么持续变好。</li>
+<li>mini-swe-agent 有：一个 while 循环 + 一个 bash 工具；step / cost（默认 3 美元）/ 墙钟时间上限；连续 3 次格式错误就退出；异常带出退出消息；每步存轨迹；命令 30 秒超时并杀整个进程组；输出首行 COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT 且返回码 0 才算提交。</li>
+<li>刻意没做：历史压缩、结构化编辑工具、local 环境隔离、重复检测、提交前强制测试。定位是研究基线：harness 越简单，越能看清模型本身。</li>
+</ul>
+<p>口诀：七个子系统是骨架，评估进化让它越改越好；最小 harness：循环、停止闸、只追加、一个工具、存轨迹。</p>
+</details>
+<h3 id="h36-harness-14">H36 · 全书五个设计模式是什么？自己搭 harness 的 14 项清单分别来自哪章？</h3>
+<p>来源：<a href="lessons/18-wrap-up.html">第 18 章</a> · 加入 2026-11-22 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>五个模式：提议者—审核者（自审不可靠，评判看产物不看推理）；渐进披露（目录常驻、细节按需）；只增不改（可缓存、可重放、可审计）；边界集 + 保留集（该变的和不该变的一起验证）；最小 diff + 可回滚。</li>
+<li>清单：停止条件与重复检测（2）；静态前缀、动态追加末尾（4）；工具 schema、可操作报错、返回值预算（3）；阈值批量压缩、可恢复（5）；子 Agent / 文件系统隔离（5）；按需加载 Skill / 工具（7）；唯一匹配编辑（9）；语义拦破坏性命令 + 沙箱（10）；退避重试 / 交模型 / 熔断（10）；没真测不许完成（11）；每次失败改环境、规则写脚本两头测（12）；看终态、pass^k、配对比较（14）；Harness Card、token、重跑差（15）；待验证区、验证器不可自改（16）。mini-swe-agent 默认覆盖 2 / 14。</li>
+<li>MiniHarness 六个剧本：正常提交；没测就交被拒后补测再交；格式错误第 3 次熔断；重复读同一文件第 3 次停；读大文件触发两次批量省略；rm 被拦下交给人。拒绝不退出，只把原因交给模型。</li>
+</ul>
+<p>口诀：每道闸对一种失败，换模型不用改闸；清单逐项问：做了吗，为什么。</p>
+</details>
+<hr />
+<h2 id="_12">已掌握</h2>
+<p>（暂无）</p>
+</main>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

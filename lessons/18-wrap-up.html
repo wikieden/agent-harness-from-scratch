@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html" class="cur"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="18-harness">第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的</h1><div class="run"><a class="btn" href="../animations/18-mini-harness.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch18_wrap_up.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch18_wrap_up.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch18_wrap_up.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：前 17 章的零件，在一个真实的 harness 里各在哪儿？最小的 harness（mini-swe-agent）有什么、缺什么？全书反复出现的设计模式是哪几个？自己搭一个 harness 时，按什么清单逐项检查？<br />
+讲解日期：2026-11-22 · 上一章：<a href="../lessons/17-post-training.html">第 17 章 后训练与 harness 的边界</a> · 全书完<br />
+对应原文：mini-swe-agent 源码（<code>materials/mini-swe-agent/src/minisweagent/agents/default.py</code> L19–L157、<code>environments/local.py</code> L16–L91）；11 系统源码研究（arXiv 2609.00006，<code>materials/text/papers/harness-engineering-11-systems-2609.00006.txt</code> L189–L260「七个子系统」）；参考书第 1 章（<code>materials/ai-agent-book/book/chapter1.md</code> L506–L538「Harness 五要素与构建部分的对应、贯穿全书的设计模式」）。<br />
+本章缩写：LLM = Large Language Model（大 / 语言 / 模型）；SDK = Software Development Kit（软件 / 开发 / 工具包）；MCP = Model Context Protocol（模型 / 上下文 / 协议）；TUI = Text User Interface（文本 / 用户 / 界面）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="harness-2026-11-22">第一步：一张地图：harness 的七个子系统，对上本书各章（2026-11-22）</h3>
+<p><strong>类比：拆一辆车。</strong> 不管是小摩托还是重卡，都有发动机、变速、刹车、方向、油箱、灯光；差别只在每个部件做得多简单或多复杂。</p>
+<p>11 系统论文（L189–L260）说，所有 coding harness，从 100 行的研究基线到上百万行的生产 CLI，都要在同样七个子系统上表态（哪怕是"故意不做"）。表 1 给了每个子系统观察到的最小和最大形态：</p>
+<table>
+<thead>
+<tr>
+<th>子系统</th>
+<th>做什么</th>
+<th>最小形态</th>
+<th>最大形态</th>
+<th>本书章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent 循环</td>
+<td>交替推理和执行；管停止条件和故障恢复</td>
+<td>mini-swe-agent：一个线性 while 循环 + 一个 bash 工具</td>
+<td>OpenHands：事件溯源的对话、并行动作批</td>
+<td>1、2、8、11</td>
+</tr>
+<tr>
+<td>LLM 接入</td>
+<td>适配各家协议、拼提示词、管缓存和路由</td>
+<td>mini-swe-agent：一次 LiteLLM 调用 + 一个 Jinja 模板</td>
+<td>Hermes：5 种传输、29 个服务商配置</td>
+<td>2、4</td>
+</tr>
+<tr>
+<td>工具与动作</td>
+<td>定义和执行能做什么，文件编辑最重要</td>
+<td>mini-swe-agent：只有 bash</td>
+<td>Claude Code：43 个带类型的工具，延迟加载</td>
+<td>3、7、9</td>
+</tr>
+<tr>
+<td>记忆与上下文</td>
+<td>分配窗口；跨轮、跨会话保存知识</td>
+<td>mini-swe-agent：不设上限的线性历史</td>
+<td>Codex：Agent 维护的跨会话记忆流水线</td>
+<td>4、5、6</td>
+</tr>
+<tr>
+<td>安全与权限</td>
+<td>决定什么直接跑、什么要问、什么禁止；隔离执行</td>
+<td>mini-swe-agent：花费和步数上限</td>
+<td>Codex：策略规则 + LLM 审批 + 三平台系统沙箱</td>
+<td>10</td>
+</tr>
+<tr>
+<td>编排</td>
+<td>起子 Agent、连接其他 Agent</td>
+<td>Aider：没有（刻意单 Agent）</td>
+<td>Claude Code：递归组合</td>
+<td>8、13</td>
+</tr>
+<tr>
+<td>可扩展性</td>
+<td>配置、hook、skill、插件、MCP</td>
+<td>mini-swe-agent：Python protocol 结构化类型</td>
+<td>Pi：一切都是扩展</td>
+<td>7、12</td>
+</tr>
+</tbody>
+</table>
+<p>第 14–17 章讲的是这张表<strong>之外</strong>的事：怎么知道 harness 建对了（评估、harness 是隐藏变量），以及怎么让它持续变好（自我进化、后训练）。参考书第 1 章 L506–L522 也是这么分的：上下文、工具、约束、验证、纠正五要素对应"构建"，评估和进化是另一半；安全不单独成章，是贯穿各处的横切关注点。</p>
+<p><strong>一句话</strong>：七个子系统是 harness 的骨架；评估和进化决定它能不能越改越好。</p>
+<p><img alt="harness 的七个子系统，以及本书在哪几章讲它" src="../figures/18-wrap-up-map.png" />
+<em>图 18-1 · harness 的七个子系统、mini-swe-agent 的做法和对应章节</em></p>
+<h3 id="mini-swe-agent190-2026-11-22">第二步：逐行读 mini-swe-agent：190 行里有什么、缺什么（2026-11-22）</h3>
+<p><strong>类比：读一份最简菜谱。</strong> 只有"开火、下锅、尝味、出锅"四步；读懂它，再看大厨的菜谱就知道每一条多出来的讲究是为了解决什么。</p>
+<p><code>default.py</code> 的主干（行号是本地源码）：</p>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>做什么</th>
+<th>对应章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L19–L35 <code>AgentConfig</code></td>
+<td>系统模板、任务模板、<code>step_limit</code>、<code>cost_limit</code>（默认 3 美元）、墙钟时间上限、连续格式错误上限（默认 3）</td>
+<td>2 停止闸、10 熔断</td>
+</tr>
+<tr>
+<td>L88–L95 <code>run()</code> 开头</td>
+<td>消息列表从 system + 用户任务两条开始</td>
+<td>1、2 消息结构</td>
+</tr>
+<tr>
+<td>L96–L124 <code>while True</code></td>
+<td>一直 <code>step()</code>；捕获 <code>FormatError</code>（计数，连续 3 次就以 <code>RepeatedFormatError</code> 退出）、<code>InterruptAgentFlow</code>（提交、超限等用异常带出退出消息）；每步 <code>finally</code> 都 <code>save()</code> 轨迹</td>
+<td>1 循环、10 恢复、14 轨迹</td>
+</tr>
+<tr>
+<td>L130–L152 <code>query()</code></td>
+<td>先查步数 / 花费 / 时间上限，超了抛 <code>LimitsExceeded</code> / <code>TimeExceeded</code>；再调模型、累计花费、把回复<strong>追加</strong>进消息</td>
+<td>2 停止闸与成本、4 只追加</td>
+</tr>
+<tr>
+<td>L154–L157 <code>execute_actions()</code></td>
+<td>执行模型给出的动作，把结果格式化成观察消息追加进去</td>
+<td>1 观察写回、3 工具</td>
+</tr>
+</tbody>
+</table>
+<p><code>environments/local.py</code>：每条命令默认超时 30 秒（L16），超时时<strong>杀掉整个进程组</strong>，不留孤儿进程（L72–L91）；输出第一行是 <code>COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code> 且返回码为 0 时，抛 <code>Submitted</code> 结束（L46–L50）。</p>
+<p><strong>它刻意没做的</strong>（对照前面各章）：</p>
+<table>
+<thead>
+<tr>
+<th>没做</th>
+<th>后果</th>
+<th>补法在哪章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>历史不压缩</td>
+<td>长任务会溢出</td>
+<td>5</td>
+</tr>
+<tr>
+<td>只有 bash，没有结构化编辑工具</td>
+<td>编辑靠 sed，错了全靠模型</td>
+<td>3、9</td>
+</tr>
+<tr>
+<td>local 环境不隔离</td>
+<td>命令直接在本机跑</td>
+<td>10（换 docker 环境）</td>
+</tr>
+<tr>
+<td>没有重复调用检测</td>
+<td>可能在同一个动作上打转</td>
+<td>2</td>
+</tr>
+<tr>
+<td>提交前不强制跑测试</td>
+<td>可能过早宣布完成</td>
+<td>11、14</td>
+</tr>
+</tbody>
+</table>
+<p>这不是缺点，而是它的定位：一个<strong>研究基线</strong>，越小越容易看清"模型本身能做到多少"（第 15 章：要比较模型，就先固定一个简单的 harness）。</p>
+<p><strong>一句话</strong>：最小 harness 就是"循环 + 停止闸 + 只追加的消息 + 一个工具 + 存轨迹"，其余每一项都是为了解决某种具体失败。</p>
+<h3 id="miniharness2026-11-22">第三步：把零件装起来：一个百来行的 MiniHarness（2026-11-22）</h3>
+<p><strong>类比：组装电脑。</strong> 每个零件你都单独认识了，现在装到一块主板上，开机，看哪些保护在真的起作用。</p>
+<p>代码对照的 <code>MiniHarness</code> 把前面各章最关键的几道"闸"放进一个循环：</p>
+<table>
+<thead>
+<tr>
+<th>闸</th>
+<th>代码</th>
+<th>来自</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>步数上限</td>
+<td><code>query()</code> 里先查 <code>n_calls &gt;= step_limit</code></td>
+<td>第 2 章</td>
+</tr>
+<tr>
+<td>工具 schema 校验 + 可操作报错 + 连续格式错误熔断</td>
+<td><code>step()</code> 开头</td>
+<td>第 3、10 章</td>
+</tr>
+<tr>
+<td>重复调用指纹</td>
+<td>同一"工具 + 参数"第 3 次就停</td>
+<td>第 2、10 章</td>
+</tr>
+<tr>
+<td>按程序名拦破坏性命令</td>
+<td><code>DESTRUCTIVE</code> 正则</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>只追加消息、系统提示词不动</td>
+<td><code>messages.append</code></td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>到窗口 80% 批量省略旧工具结果</td>
+<td><code>compact()</code></td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>没跑通测试不许提交</td>
+<td><code>execute()</code> 里的 <code>submit</code></td>
+<td>第 11、14 章</td>
+</tr>
+</tbody>
+</table>
+<p><strong>例子</strong>（代码对照，六个剧本）：</p>
+<table>
+<thead>
+<tr>
+<th>剧本</th>
+<th>结果</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读文件 → 跑测试（过）→ 提交</td>
+<td>Submitted，3 次调用</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>读文件 → 提交 → 跑测试（过）→ 提交</td>
+<td>Submitted，4 次调用</td>
+<td>第一次提交被拒："还没有跑通测试"</td>
+</tr>
+<tr>
+<td>连续 5 次格式错误</td>
+<td>RepeatedFormatError，第 3 次就停</td>
+<td>熔断</td>
+</tr>
+<tr>
+<td>反复读同一个文件</td>
+<td>RepeatedAction，第 3 次就停</td>
+<td>重复检测</td>
+</tr>
+<tr>
+<td>读三个大文件 → 跑测试 → 提交</td>
+<td>Submitted，上下文 2240</td>
+<td>两次批量省略</td>
+</tr>
+<tr>
+<td><code>ls &amp;&amp; rm -rf src</code> → 跑测试 → 提交</td>
+<td>Submitted</td>
+<td>删除命令被拦下，交给人批准</td>
+</tr>
+</tbody>
+</table>
+<p>这个 harness 不调真模型，剧本写死了模型每一步的调用。把剧本换成真模型，这些闸一个都不用改。这就是"harness 和模型分开"的意思。</p>
+<p><strong>一句话</strong>：每道闸都对应一种具体失败；装在一起以后，换模型不用改闸。</p>
+<h3 id="2026-11-22">第四步：全书的设计模式与一张自查清单（2026-11-22）</h3>
+<p><strong>类比：飞行员的起飞前检查单。</strong> 再有经验的机长也照单逐项打勾，因为漏一项的代价太大。</p>
+<p><strong>五个贯穿全书的设计模式</strong>（参考书 L525–L538）：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>意思</th>
+<th>本书哪里见过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提议者—审核者</td>
+<td>产出和评判由不共享上下文的两个角色分担，评判方看产物本身而不是推理过程；前提是自审不可靠</td>
+<td>第 8 章评估者–优化者、第 11 章 evaluator、第 16 章 Meta-Harness</td>
+</tr>
+<tr>
+<td>渐进披露</td>
+<td>先给可检索的目录，再按需加载细节</td>
+<td>第 5 章 JIT 检索、第 7 章 Skill 三层、第 12 章 AGENTS.md 当目录</td>
+</tr>
+<tr>
+<td>只增不改</td>
+<td>状态追加演进，换来可缓存、可重放、可审计</td>
+<td>第 2、4 章前缀缓存、第 6 章轨迹、第 11 章进度文件</td>
+</tr>
+<tr>
+<td>边界集 + 保留集</td>
+<td>每次修改同时在"应该改变的"和"不该受影响的"样本上验证</td>
+<td>第 12 章守卫两头测、第 14 章能力 vs 回归、第 17 章过早结束</td>
+</tr>
+<tr>
+<td>最小 diff + 可回滚</td>
+<td>每次改得小、带来源、能单独回滚</td>
+<td>第 9 章唯一匹配编辑、第 12 章控制写明来由、第 16 章待验证区</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自己的 harness 设计清单</strong>（代码对照里的 <code>CHECKLIST</code>，每项标了回去重读的章）：</p>
+<ol>
+<li>停止条件：步数 / 花费 / 时间上限、重复检测（第 2 章）</li>
+<li>静态前缀不动、动态信息追加在末尾（第 4 章）</li>
+<li>工具 schema 清楚、报错可操作、返回值有预算（第 3 章）</li>
+<li>上下文到阈值批量压缩，压缩可恢复（第 5 章）</li>
+<li>大块探索交给子 Agent 或文件系统（第 5 章）</li>
+<li>Skill / 工具按需加载（第 7 章）</li>
+<li>编辑要求唯一匹配（第 9 章）</li>
+<li>执行前按语义拦破坏性命令，沙箱兜底（第 10 章）</li>
+<li>可重试的退避重试、不可重试的交给模型、熔断（第 10 章）</li>
+<li>没真测过不许宣布完成（第 11 章）</li>
+<li>每次失败都改环境，规则写成脚本并两头测（第 12 章）</li>
+<li>评估：看终态、pass^k、配对比较（第 14 章）</li>
+<li>报分附 Harness Card、token、重跑差（第 15 章）</li>
+<li>改动先进待验证区，验证器不可自改（第 16 章）</li>
+</ol>
+<p><strong>例子</strong>（代码对照）：mini-swe-agent 的默认配置按这张清单打勾，覆盖 <strong>2 / 14</strong>（停止条件；格式错误作为报错交回模型、连续出错就退出）。这再次说明它是一个刻意做小的研究基线：这张清单不是"越多越好"，而是"每一项都要知道自己为什么做、为什么不做"（第 12 章：每个控制写明来由和过期条件）。</p>
+<p>学完这本书，下一步是 学习计划 的里程碑：从精读 mini-swe-agent（AH-M0）开始，自己写一个带约束、验证、纠正的 harness，在 benchmark 子集上做消融，最后试着自动改 harness。</p>
+<p><strong>一句话</strong>：五个设计模式到处复用；照清单逐项问"做了吗、为什么"，就是搭 harness 的全部方法。</p>
+<h3 id="miniharness">动画演示：MiniHarness 跑剧本，每道闸什么时候起作用</h3>
+<p><img alt="MiniHarness" src="../animations/18-mini-harness.gif" /></p>
+<p>可交互版：<a href="../animations/18-mini-harness.html">animations/18-mini-harness.html</a>（下拉选六个剧本；GIF 依次播放"没测就交"和"想删目录"）</p>
+<p><strong>怎么看</strong>：
+1. 左边是剧本：模型每一步发出的工具调用；中间一列是七道闸（步数、schema、重复、破坏性命令、只追加、压缩、提交前验证），触发的那道会亮起来。
+2. 右边是消息列表和上下文长度条；被省略的工具结果会变成细条。
+3. 最下面是退出状态：Submitted / RepeatedFormatError / RepeatedAction / LimitsExceeded。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：从七个子系统里挑两个，说说你最常用的 coding agent（Claude Code、Codex 等）分别做到了表里的哪种形态，你是从什么现象看出来的。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：mini-swe-agent 的 <code>run()</code> 每一步都在 <code>finally</code> 里 <code>save()</code> 轨迹。结合第 14 章说说这样做有什么用；如果只在任务结束时保存一次，会丢掉什么？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：拿你自己写过或用过的一个 Agent（不一定是 coding），按本章的 14 项清单打勾，挑出你认为最该先补的两项，并说明理由。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>七个子系统是骨架，评估进化让它越改越好；<br />
+最小 harness：循环、停止闸、只追加、一个工具、存轨迹；<br />
+每道闸对一种失败，换模型不用改闸；<br />
+提议审核、渐进披露、只增不改、边界保留、小改可回滚；<br />
+清单逐项问：做了吗，为什么。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H35、H36（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ mini-swe-agent 源码</td>
+<td><code>materials/mini-swe-agent/src/minisweagent/agents/default.py</code>、<code>environments/local.py</code>、<code>config/default.yaml</code></td>
+<td>第二步；里程碑 AH-M0</td>
+</tr>
+<tr>
+<td>★ 11 系统源码研究（arXiv 2609.00006）</td>
+<td><code>text/papers/harness-engineering-11-systems-2609.00006.txt</code> L189–L260（七个子系统）；各子系统的分章 §6–§12</td>
+<td>第一步；看每个子系统的最大形态</td>
+</tr>
+<tr>
+<td>★ 参考书第 1 章</td>
+<td><code>book/chapter1.md</code> L506–L538</td>
+<td>五要素与章节的对应、五个设计模式</td>
+</tr>
+<tr>
+<td>本书第 1–17 章</td>
+<td><a href="../lessons/index.html">讲义目录</a></td>
+<td>清单每一项的出处</td>
+</tr>
+<tr>
+<td>学习计划</td>
+<td>阶段 A–E、里程碑 AH-M0–M8</td>
+<td>学完之后动手做什么</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<p>本章没有新公式；用到的都来自前面各章：</p>
+<ul>
+<li>停止闸与成本：第 2 章 <span class="arithmatex">\(NS+aN(N-1)/2\)</span>；</li>
+<li>压缩阈值：第 5 章；</li>
+<li>复合错误 <span class="arithmatex">\(p^n\)</span>：第 8 章；</li>
+<li>pass@k、pass^k、配对检验：第 14 章；</li>
+<li>方差分解：第 15 章。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+<th>章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(NS+aN(N-1)/2\)</span></td>
+<td>每轮重发历史的输入总量</td>
+<td>2</td>
+</tr>
+<tr>
+<td>命中 = 和上一轮的最长公共前缀</td>
+<td>前缀缓存</td>
+<td>2、4</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p^n\)</span></td>
+<td>复合错误</td>
+<td>8</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1-(1-p)^k\)</span>、<span class="arithmatex">\(p^k\)</span></td>
+<td>pass@k、pass^k</td>
+<td>14</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{HV}/\text{MV}\)</span></td>
+<td>harness 方差 vs 模型方差</td>
+<td>15</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\((r-\text{mean})/\text{std}\)</span></td>
+<td>GRPO 组内优势</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch18_wrap_up.py</code>，配套测试 <code>tests/test_ch16_18.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch18_wrap_up.py  
+uv run pytest tests/test_ch16_18.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>七个子系统 → 章节</td>
+<td><code>SUBSYSTEMS</code></td>
+<td>7 行</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>装好闸的循环</td>
+<td><code>MiniHarness(script).run()</code></td>
+<td>六个剧本：Submitted / 拒绝提交 / 熔断 / 重复 / 压缩 / 拦删除</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>设计清单</td>
+<td><code>audit(MINI_SWE_AGENT)</code></td>
+<td>2 / 14</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def step(self):
+    call = self.query()[&quot;call&quot;]                           # 先过步数闸
+    if call is None or call[&quot;tool&quot;] not in TOOLS or ...:  # schema 校验
+        self.format_errors += 1                           # 报错交给模型；连续 3 次熔断
+        ...
+    if self.fingerprints[fp] &gt;= self.repeat_limit:       # 重复检测
+        raise Stop(&quot;RepeatedAction&quot;)
+    out, tok = self.execute(call)                         # 拦破坏性命令、提交前要测试
+    self.messages.append(...)                             # 只追加
+    self.compact()                                        # 到 80% 批量省略
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>execute()</code> 拒绝提交或拦下删除命令时，<strong>不抛异常、不终止</strong>，而是返回一条说明原因的工具结果：让模型自己改正（第 10 章：工具层错误变成模型的输入）。只有停止闸、熔断、重复检测才真正结束循环。</li>
+<li><code>compact()</code> 只在"真的换掉了东西"时记一次事件；第一次过 80% 时，最近 2 条之外还没有可省略的结果，所以要到下一轮才真正压缩。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>MiniHarness(verify=False)</code> 跑"没测就交"剧本，看它会不会过早宣布完成。</li>
+<li>给 <code>MiniHarness</code> 加一个 <code>cost_limit</code>（每次调用加一点花费），模仿 mini-swe-agent 的 <code>cost_limit</code>，写一个测试证明它会以 <code>LimitsExceeded</code> 退出。</li>
+</ul><nav class="pager"><a href="17-post-training.html">← 第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><span></span></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

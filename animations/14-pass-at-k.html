@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pass@k 与 pass^k</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 14 章 · pass@k 和 pass^k：同一个 p，k 越大越分道扬镳</h1>
+<p class="sub">配套讲义：<a href="../lessons/14-evaluation.html">第 14 章 · 评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a> 第二步。假设同一任务独立跑 k 次，单次成功率 p。<br>pass@k（pass at k）= 至少一次成功 = 1 − (1 − p)^k；pass^k（pass hat k）= 全部成功 = p^k。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 320"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">k</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">pass@k（至少一次）</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">pass^k（全部成功）</div><div class="v" id="s2">–</div></div>
+</div>
+<div class="row ctl"><label>单次成功率 p</label><input type="range" id="P" min="0.3" max="0.99" step="0.01" value="0.6"><span id="Pv">0.60</span></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 每一步 k 加 1，下面多一个方块代表多一次尝试（绿色比例 = 这一次成功的概率 p）。② 上升的曲线是 pass@k，下降的是 pass^k；k = 1 时两线都在 p。③ p = 0.6、k = 5：pass@5 ≈ 0.99，pass^5 ≈ 0.08，同一个 Agent，一个说"几乎总能做到"，一个说"几乎不可靠"。④ 把 p 拖到 0.95，pass^k 下降慢很多：要可靠，只能把单次成功率做到很高。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const K=10;let k,p;
+$('P').oninput=()=>{$('Pv').textContent=(+$('P').value).toFixed(2);ANIM.stop();ANIM.reset(0)};
+function reset(){k=0;p=+$('P').value;draw()}
+function next(){if(k>=K)return false;k++;draw();return true}
+const at=k=>1-Math.pow(1-p,k),hat=k=>Math.pow(p,k);
+function draw(){clear(sv);const X0=60,Y0=230,W=580,H=200,sx=W/K;
+  el('line',{x1:X0,y1:Y0,x2:X0+W,y2:Y0,stroke:'var(--line)'},sv);el('line',{x1:X0,y1:Y0,x2:X0,y2:Y0-H,stroke:'var(--line)'},sv);
+  [0,0.5,1].forEach(v=>txt(v,{x:X0-8,y:Y0-v*H+4,'text-anchor':'end',class:'m'},sv));
+  for(let i=1;i<=K;i++)txt(i,{x:X0+i*sx,y:Y0+16,'text-anchor':'middle',class:'m'},sv);
+  txt('k →',{x:X0+W+8,y:Y0+16,class:'m'},sv);
+  [[at,'var(--accent)','pass@k'],[hat,'var(--amber)','pass^k']].forEach(([f,c,name])=>{
+    let d='';for(let i=1;i<=K;i++){const x=X0+i*sx,y=Y0-f(i)*H;d+=(i>1?'L':'M')+x+' '+y}
+    el('path',{d,fill:'none',stroke:c,'stroke-width':1,opacity:0.3,'stroke-dasharray':'3 3'},sv);
+    let d2='';for(let i=1;i<=k;i++){const x=X0+i*sx,y=Y0-f(i)*H;d2+=(i>1?'L':'M')+x+' '+y;el('circle',{cx:x,cy:y,r:3.5,fill:c},sv)}
+    if(k)el('path',{d:d2,fill:'none',stroke:c,'stroke-width':2.5},sv);
+    if(k)txt(name+' '+f(k).toFixed(3),{x:X0+k*sx+8,y:Y0-f(k)*H+(name==='pass@k'?-6:14),class:'m',fill:c},sv)});
+  for(let i=0;i<k;i++){const x=X0+(i+1)*sx-16;el('rect',{x,y:Y0+30,width:32,height:18,fill:'var(--bad)',opacity:0.35},sv);
+    el('rect',{x,y:Y0+30,width:32*p,height:18,fill:'var(--good)'},sv)}
+  txt('每次尝试（绿 = 成功的概率 p）',{x:X0,y:Y0+66,class:'m'},sv);
+  $('s0').textContent=k;$('s1').textContent=k?at(k).toFixed(4):'–';$('s2').textContent=k?hat(k).toFixed(4):'–'}
+setupPlayer({captureSeed:1,reset,next},600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

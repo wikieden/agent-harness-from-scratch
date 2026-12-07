@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html" class="cur"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="17-harness-sft-rl">第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</h1><div class="run"><a class="btn" href="../animations/17-grpo-signal.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch17_post_training.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch17_post_training.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch17_post_training.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：Agent 做不好一件事，什么时候该改 harness，什么时候该训练模型？Mid-training、SFT、RL 各补什么缺口？SFT 和 RL 本质差在哪？GRPO 怎么从 16 次尝试里学到东西，为什么有时一点也学不到？前面几章攒下的评估集，怎么变成训练数据？<br />
+讲解日期：2026-11-21 · 上一章：<a href="../lessons/16-self-evolution.html">第 16 章 自我进化与自动优化 harness</a> · 下一章：<a href="../lessons/18-wrap-up.html">第 18 章 总复盘</a><br />
+对应原文：参考书第 8 章（<code>materials/ai-agent-book/book/chapter8.md</code> L26–L121「四阶段全景、SFT 与 RL 的区别」、L386–L409「何时选择」、L482–L503「RL 算法」、L564–L669「多轮、奖励设计」、L733–L795「从问题案例到后训练」）。<br />
+本章缩写：SFT = Supervised Fine-Tuning（监督 / 微调）；RL = Reinforcement Learning（强化 / 学习）；GRPO = Group Relative Policy Optimization（组 / 相对 / 策略 / 优化）；PPO = Proximal Policy Optimization（近端 / 策略 / 优化）；RFT = Rejection-sampling Fine-Tuning（拒绝采样 / 微调）；DPO = Direct Preference Optimization（直接 / 偏好 / 优化）；ORM / PRM = Outcome / Process Reward Model（结果 / 过程 奖励模型）；RLVR = Reinforcement Learning with Verifiable Rewards（可验证奖励的强化学习）；LoRA = Low-Rank Adaptation（低秩 / 适配）；KL = Kullback–Leibler（KL 散度，两个分布差多远）；OOD = Out-Of-Distribution（分布外）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="harness2026-11-21">第一步：先诊断缺的是什么：harness、底座、协议，还是策略（2026-11-21）</h3>
+<p><strong>类比：员工业绩不好。</strong> 先看是不是流程和工具的问题（系统老卡、表格设计得反人类）；不是的话，看他是不是根本没学过这个领域（送去进修）；会做但总不按公司规范（给范例照着练）；会做也守规范但关键时刻判断不稳（多实战、按结果复盘）。</p>
+<p>参考书 L386–L409 的诊断顺序：</p>
+<ol>
+<li><strong>先排除不需要改权重的方案</strong>：Prompt、工具、代码约束、上下文管理能解决的不训练；事实要经常更新、引用、删除的走 RAG（第 6 章）。这就是本书第 3–13 章的全部内容。</li>
+<li><strong>在目标留出集上测能力支持</strong>：不只看贪心的 pass@1，还要在固定采样下看 pass@k（第 14 章）、部分进展率、格式解析率，并人工看失败原因。</li>
+<li><strong>用 SFT 立协议</strong>，不拿它硬塞知识库；</li>
+<li><strong>只在有探索空间时上 RL</strong>。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>观察到的现象</th>
+<th>缺口</th>
+<th>优先方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>领域概念、语言、基础操作不会；合理采样下 pass@k 仍接近 0</td>
+<td>知识与能力不在底座里</td>
+<td>Mid-training；动态事实用 RAG</td>
+</tr>
+<tr>
+<td>偶尔做对，但格式、工具 schema、语气、固定流程不稳</td>
+<td>行为协议没固化</td>
+<td>SFT 或约束解码</td>
+</tr>
+<tr>
+<td>已有非零成功率和可靠奖励，但好策略概率低、长程决策或分布外泛化不足</td>
+<td>概率质量分配和策略</td>
+<td>RL</td>
+</tr>
+<tr>
+<td>只有少量稳定示范，没有可交互环境</td>
+<td>有示范、无在线反馈</td>
+<td>SFT / RFT / 离线偏好优化，先建评估</td>
+</tr>
+</tbody>
+</table>
+<p><strong>例子</strong>（代码对照）：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>诊断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具 schema 写得含糊，模型常传错参数</td>
+<td>改 harness（第 3 章），不训练</td>
+</tr>
+<tr>
+<td>新领域术语都不会，pass@k ≈ 0</td>
+<td>Mid-training</td>
+</tr>
+<tr>
+<td>偶尔做对，JSON 老出错</td>
+<td>SFT 或约束解码</td>
+</tr>
+<tr>
+<td>能做对但不稳，有测试当奖励</td>
+<td>RL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：先改 harness；底座不会就补底座，会做不守规矩就 SFT，会做不稳且有可靠奖励才 RL。</p>
+<h3 id="sft-rl-vs-2026-11-21">第二步：SFT 和 RL 的本质区别：照地图走 vs 拿指南针探路（2026-11-21）</h3>
+<p><strong>类比：学开车。</strong> SFT 是看教练开一遍，你照着每个动作学；RL 是你自己开，每次到没到目的地给你打分，你自己摸索出哪种开法更容易到。</p>
+<p><strong>优化目标不同</strong>（参考书 L86–L104，表 8-2）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SFT</th>
+<th>RL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>优化目标</td>
+<td>最大化标注答案的概率（极大似然）</td>
+<td>最大化期望奖励</td>
+</tr>
+<tr>
+<td>训练信号</td>
+<td>示范回答的逐 token 监督</td>
+<td>模型自己生成的轨迹 + 标量奖励</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>"输入—输出"示范对</td>
+<td>任务、环境、奖励</td>
+</tr>
+<tr>
+<td>样本效率</td>
+<td>高，几千条见效</td>
+<td>低，常是 SFT 的几十到上百倍</td>
+</tr>
+<tr>
+<td>稳定性</td>
+<td>高、收敛快</td>
+<td>低、易震荡</td>
+</tr>
+<tr>
+<td>最适合</td>
+<td>固化格式、风格、流程</td>
+<td>泛化到新场景、探索更优策略</td>
+</tr>
+</tbody>
+</table>
+<p>用公式写（<span class="arithmatex">\(\pi_\theta\)</span> 是参数为 <span class="arithmatex">\(\theta\)</span> 的模型，<span class="arithmatex">\(x\)</span> 是输入，<span class="arithmatex">\(y^*\)</span> 是示范答案，<span class="arithmatex">\(y\)</span> 是模型自己生成的回答，<span class="arithmatex">\(R\)</span> 是奖励）：</p>
+<div class="arithmatex">\[\text{SFT:}\ \max_\theta\ \mathbb{E}_{(x,y^*)}\big[\log\pi_\theta(y^*\mid x)\big]\qquad \text{RL:}\ \max_\theta\ \mathbb{E}_{x,\ y\sim\pi_\theta}\big[R(x,y)\big]\]</div>
+<ul>
+<li>SFT 只管把示范的概率推高；RL 的期望是在<strong>模型自己采样的回答</strong>上求的，所以能评估示范里没有的行为。</li>
+</ul>
+<p>RL 多出来的三件事（L112–L116）：</p>
+<ol>
+<li>能强化示范之外的新行为（SimpleVLA-RL 里出现了人类演示中没有的"推切"动作）；</li>
+<li>能利用"验证比生成容易"：SFT 要先写出正确答案，RL 只需要能判对错（数学对答案、代码跑测试，第 14 章的验证器）；</li>
+<li>能在模型实际会走到的状态上训练，缓解离线模仿的<strong>协变量漂移</strong>：模型一走出示范覆盖的状态就不知道怎么回来。</li>
+</ol>
+<p>参考书的比喻（L118）：SFT 细致学习已有地图，RL 拿着奖励这枚指南针探索地图外的路线，地图或指南针不准都会迷路。所以常见做法是先 SFT 建稳定起点，再在奖励和环境足够可靠时上 RL。它还提醒（L110）：后训练会塑造模型<strong>何时行动</strong>，比如有的模型改代码前读很多文件，有的读少数几个就先提交补丁，这和第 15 章"harness 要配合模型"是一回事。</p>
+<p>策略梯度、PPO 的推导见本仓库 <a href="https://wikieden.github.io/rl-from-scratch/lessons/20-policy-gradient.html">从零学强化学习 · 第 20 章 策略梯度</a>、<a href="https://wikieden.github.io/rl-from-scratch/lessons/23-ppo.html">第 23 章 PPO</a>。</p>
+<p><strong>一句话</strong>：SFT 模仿示范、稳而快；RL 优化奖励、能走出示范，但前提是奖励可靠。</p>
+<h3 id="grpo-2026-11-21">第三步：GRPO 和多轮信用分配：组里有好有坏才学得动（2026-11-21）</h3>
+<p><strong>类比：小组作业互评。</strong> 同一道题让 16 个人各做一遍，比平均做得好的加分、差的减分；如果 16 个人全错或全对，你分不出谁的做法更好，这轮什么也学不到。</p>
+<p><strong>GRPO 一个训练步</strong>（参考书 L482–L503，SWE-bench 的例子）：</p>
+<ol>
+<li>同一份代码、同一条问题复制到 16 个隔离沙箱，让当前模型各做一次（16 条 rollout）；</li>
+<li>验证器跑测试：假设 4 条通过（奖励 1），12 条失败（奖励 0）；</li>
+<li><strong>组内相对优势</strong>：</li>
+</ol>
+<div class="arithmatex">\[A_i=\frac{r_i-\operatorname{mean}(r_1,\dots,r_G)}{\operatorname{std}(r_1,\dots,r_G)}\]</div>
+<ul>
+<li><span class="arithmatex">\(r_i\)</span>：第 <span class="arithmatex">\(i\)</span> 条的奖励；<span class="arithmatex">\(G\)</span>：组大小（这里 16）；平均 = 0.25，标准差 ≈ 0.433；通过的 <span class="arithmatex">\(A\)</span> ≈ <strong>+1.73</strong>，失败的 ≈ <strong>−0.58</strong>；
+4. 用优势加权的损失做梯度下降：提高正优势轨迹里那些选择的概率，降低负优势的。</li>
+</ul>
+<p>GRPO 和 PPO 的区别主要在"拿谁比较"：GRPO 直接比同一问题的多条 rollout，不需要价值模型；PPO 训练一个价值模型估计每一步"通常能做到多好"。</p>
+<p><strong>组里要有好有坏</strong>：16 条全失败或全成功，标准差为 0，优势全是 0，这一组对梯度<strong>没有贡献</strong>。单次成功率 <span class="arithmatex">\(p\)</span> 的任务，一组 <span class="arithmatex">\(G\)</span> 次里既有成功又有失败的概率是</p>
+<div class="arithmatex">\[1-p^G-(1-p)^G\]</div>
+<table>
+<thead>
+<tr>
+<th>单次成功率 <span class="arithmatex">\(p\)</span></th>
+<th>一组 16 次有学习信号的概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.02</td>
+<td>0.28</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.81</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>0.56</td>
+</tr>
+</tbody>
+</table>
+<p>这就是第一步"pass@k 近零先补底座"的原因：成功率太低，绝大多数组全是 0 分，RL 学不动；太高也一样，所以训练任务要挑<strong>有一定难度</strong>的。参考书的门槛说法是"rollout 组内有足够奖励差异"（表 8-4）。</p>
+<p><strong>多轮任务的信用分配</strong>（L564–L583、L624–L633）：Agent 跑了十几轮才拿到最终结果，哪一步功劳大、哪一步犯了错？</p>
+<ul>
+<li><strong>结果奖励</strong>（ORM）：只在结束时判，最简单、探索自由度最大。多轮 LLM RL 常把折扣因子 <span class="arithmatex">\(\gamma\)</span> 设为 1，于是每一轮拿到一样的回报，分不出哪一步好，要靠 PPO 的价值网络或逐轮优势来细分；</li>
+<li><strong>过程奖励</strong>（PRM）：在中间可验证的事件上给反馈（身份核验、工具参数、测试通过数）。参考书建议先用结果奖励建可靠基线，再只给<strong>真正可验证</strong>的中间事件加过程信号。</li>
+</ul>
+<p><strong>例子</strong>（代码对照）：5 轮任务最后成功（+1），第 2 轮调错了工具。只看结果：5 轮都是 1.0；加过程奖励：第 2 轮当场 −0.5。</p>
+<p>参考书的多轮案例 SimpleVLA-RL（L581）：每个机器人任务只用 1 条演示做 SFT 冷启动，再用成功 / 失败的结果奖励做 RL，成功率从 17.3% 升到 91.7%。</p>
+<p><strong>实际写法</strong>：用开源库训练时，奖励函数就是第 14 章的验证器。以 TRL 的 GRPOTrainer 为例（按 TRL 文档：奖励函数收到 <code>completions</code> 等关键字参数、返回每条回答一个浮点数；生成批大小要能被 <code>num_generations</code> 整除）：</p>
+<pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+def tests_pass(completions, **kwargs):           # 奖励函数 = 验证器：每条回答给一个分
+    return [1.0 if run_hidden_tests(c) else 0.0 for c in completions]
+
+trainer = GRPOTrainer(
+    model=&quot;Qwen/Qwen3-8B&quot;,
+    reward_funcs=tests_pass,
+    args=GRPOConfig(output_dir=&quot;grpo-out&quot;, num_generations=16),  # 一组 16 条
+    train_dataset=tasks,                          # 挑&quot;有时做得对&quot;的任务
+)
+trainer.train()
+</code></pre>
+<p><strong>一句话</strong>：GRPO 按组内相对好坏更新，组里全对或全错就学不到东西；多轮先用结果奖励，只给可验证的步骤加过程分。</p>
+<p><img alt="GRPO 一组 16 次：组里有对有错才有学习信号" src="../figures/17-post-training-signal.png" />
+<em>图 17-1 · GRPO 一组 16 次时，有学习信号的概率随单次成功率的变化</em></p>
+<h3 id="2026-11-21">第四步：从问题案例到后训练：评估集就是训练集的原料（2026-11-21）</h3>
+<p><strong>类比：医院的病例库。</strong> 每个误诊病例先查清楚是哪一步出了错：设备、流程还是医生判断。是医生的问题，才变成培训教材。</p>
+<p><strong>评估集 → 训练数据</strong>（参考书表 8-5，L733–L745）：</p>
+<table>
+<thead>
+<tr>
+<th>评估数据（第 14 章）</th>
+<th>训练用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>端到端回归任务（带验证器）</td>
+<td>RL 任务和可验证奖励（RLVR）；拒绝采样（RFT）的采样池</td>
+</tr>
+<tr>
+<td>轨迹前缀回归任务</td>
+<td>DPO 偏好对、决策边界上的 SFT 示范</td>
+</tr>
+<tr>
+<td>失败归因记录（第一处错 + 类别）</td>
+<td>过程监督的负标签、路径惩罚规则</td>
+</tr>
+<tr>
+<td>rubric 多维评分、人工金标</td>
+<td>向量奖励的各维度、生成式奖励模型的训练和校准数据</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三个案例</strong>（L746–L795）：</p>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>先归因</th>
+<th>怎么训</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coding Agent 过早结束（第 11 章的失败）</td>
+<td>测试没跑就说完成、做了两个功能就收尾</td>
+<td>端到端：模型看不到的验收测试当奖励（过 +1、不过 −1）；前缀：在"准备宣称完成"的位置造 DPO 偏好对</td>
+<td>要同时看边界集（该继续时继续了吗）和保留集（正常收尾没被搞坏）</td>
+</tr>
+<tr>
+<td>中文引号</td>
+<td>同一个引号在中文段落、英文、代码、JSON 里规则不同</td>
+<td>作用域规则写成 Skill，Skill 同时生成标签和当质量门禁，再 LoRA SFT</td>
+<td>该改的改、受保护的不动</td>
+</tr>
+<tr>
+<td>编辑文件经常失败（第 9 章）</td>
+<td>沿着"文件字节 → 工具返回 → harness 序列化 → 模型上下文 → 模型输出 → 解码 → JSON 解析"逐层比；只有模型抄写环节出错才归给模型</td>
+<td>精确复制的 LoRA SFT</td>
+<td>留出集逐字节准确率 37.5% → 78.9%</td>
+</tr>
+</tbody>
+</table>
+<p>第三个案例最能说明本章主题：<strong>先排除工具、harness、tokenizer 的问题，剩下的才是模型的问题</strong>。如果是序列化或转义改坏了内容，改 harness 就好，训练只会掩盖 bug。</p>
+<p>和第 16 章的关系：Harness-Zero 是另一条把 harness 的本事写进参数的路，用专用 harness 生成示范再微调。两条路的判断标准一样：这个能力是不是在所有部署环境里都需要、而且 harness 层面已经没法再便宜地解决。</p>
+<p><strong>一句话</strong>：失败先归因到具体环节，是模型的问题才变成训练数据；评估集、验证器、归因记录就是后训练的原料。</p>
+<h3 id="grpo-16">动画演示：GRPO 一组 16 次，什么时候有学习信号</h3>
+<p><img alt="GRPO 组内优势" src="../animations/17-grpo-signal.gif" /></p>
+<p>可交互版：<a href="../animations/17-grpo-signal.html">animations/17-grpo-signal.html</a>（可拖单次成功率 <span class="arithmatex">\(p\)</span>；每一步重新抽一组 16 次）</p>
+<p><strong>怎么看</strong>：
+1. 左边 16 格是一组 rollout（绿 = 通过，红 = 失败），下面的条是每条的组内优势：通过的往上、失败的往下。
+2. 全绿或全红时优势全是 0，标"这组学不到东西"。
+3. 右边曲线是 <span class="arithmatex">\(1-p^{16}-(1-p)^{16}\)</span>：一组有信号的概率；圆点是当前 <span class="arithmatex">\(p\)</span>。把 <span class="arithmatex">\(p\)</span> 拖到 0.02 或 0.98，大部分组都是空的。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：你的客服 Agent 有三个问题：（a）新上线的会员规则它不知道；（b）退款时 JSON 字段名偶尔写错；（c）复杂投诉时总是过早给出补偿方案。按本章的诊断顺序，各先用什么办法？哪个最可能最后需要 RL？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步）：一个任务单次成功率 0.3，GRPO 一组 8 次。手算这一组有学习信号的概率；再算组里恰好 2 次成功时，成功那条的优势是多少。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：模型编辑文件时 <code>old_string</code> 经常对不上。列出你会按什么顺序排查，哪些情况下根本不该去训练模型。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>先改 harness，再谈训练；<br />
+底座不会补底座，会做不守规矩 SFT，有可靠奖励才 RL；<br />
+SFT 照地图，RL 拿指南针，奖励不准会迷路；<br />
+一组里有好有坏才学得动，结果奖励打底、可验证的步骤加过程分；<br />
+失败先归因，是模型的错才变成训练数据。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H33、H34（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 8 章</td>
+<td><code>book/chapter8.md</code> L26–L121（四阶段、SFT vs RL）、L386–L409（何时选择）、L482–L503（GRPO）、L564–L669（多轮、奖励设计）、L733–L795（三个案例）</td>
+<td>本章主线</td>
+</tr>
+<tr>
+<td>★ 本仓库《从零学强化学习》</td>
+<td><a href="https://wikieden.github.io/rl-from-scratch/lessons/20-policy-gradient.html">第 20 章 策略梯度</a>、<a href="https://wikieden.github.io/rl-from-scratch/lessons/22-actor-critic-gae.html">第 22 章 Actor-Critic 与 GAE</a>、<a href="https://wikieden.github.io/rl-from-scratch/lessons/23-ppo.html">第 23 章 PPO</a></td>
+<td>优势函数、价值模型、PPO 的推导</td>
+</tr>
+<tr>
+<td>参考书第 8 章「蒸馏」</td>
+<td><code>book/chapter8.md</code> L670–L732</td>
+<td>在轨蒸馏、On-Policy 自蒸馏</td>
+</tr>
+<tr>
+<td>参考书配套实验 <code>chapter8/</code></td>
+<td><code>materials/ai-agent-book/chapter8/*/README.md</code></td>
+<td>实验 8-17 过早结束 DPO、8-18 中文引号、8-19 精确复制</td>
+</tr>
+<tr>
+<td>DeepSeekMath（Shao et al., 2024，arXiv 2402.03300）</td>
+<td>未归档</td>
+<td>GRPO 的原始论文</td>
+</tr>
+<tr>
+<td>Let's Verify Step by Step（Lightman et al., 2023，arXiv 2305.20050）</td>
+<td>未归档</td>
+<td>过程奖励</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>极大似然</strong>：SFT 最小化示范的负对数似然 <span class="arithmatex">\(-\log\pi_\theta(y^*\mid x)\)</span>，梯度只来自示范里出现的 token。</li>
+<li><strong>策略梯度</strong>：<span class="arithmatex">\(\nabla_\theta\mathbb{E}[R]=\mathbb{E}\big[R\,\nabla_\theta\log\pi_\theta(y\mid x)\big]\)</span>；减去基线（组内平均）不改变期望、只降方差，这就是 GRPO 里减平均的原因。</li>
+<li><strong>组内有信号的概率</strong>：组里全成功 <span class="arithmatex">\(p^G\)</span>、全失败 <span class="arithmatex">\((1-p)^G\)</span>，两者都没有方差；剩下的才有信号。</li>
+<li><strong>折扣回报</strong>：<span class="arithmatex">\(G_t=\sum_{k\ge t}\gamma^{k-t}r_k\)</span>；<span class="arithmatex">\(\gamma=1\)</span> 且只有最后一步有奖励时，每一步的回报都一样。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFT：<span class="arithmatex">\(\max\ \mathbb{E}[\log\pi_\theta(y^*\mid x)]\)</span>；RL：<span class="arithmatex">\(\max\ \mathbb{E}_{y\sim\pi_\theta}[R(x,y)]\)</span></td>
+<td>两者的优化目标</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A_i=(r_i-\text{mean})/\text{std}\)</span></td>
+<td>GRPO 组内相对优势</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1-p^G-(1-p)^G\)</span></td>
+<td>一组有学习信号的概率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(G_t=\sum_{k\ge t}\gamma^{k-t}r_k\)</span></td>
+<td>多轮折扣回报</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch17_post_training.py</code>，配套测试 <code>tests/test_ch16_18.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch17_post_training.py  
+uv run pytest tests/test_ch16_18.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>诊断顺序</td>
+<td><code>diagnose(harness_can_fix, pass_at_k, format_stable, reliable_reward)</code></td>
+<td>4 个例子分别到 harness / Mid-training / SFT / RL</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>组内优势</td>
+<td><code>group_advantages([1]*4 + [0]*12)</code></td>
+<td>+1.732 / −0.577；全 0 组全是 0</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>有信号的概率</td>
+<td><code>signal_fraction(p, 16)</code></td>
+<td>0.28 / 0.81 / 1.0 / 0.56</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>信用分配</td>
+<td><code>outcome_credit()</code>、<code>process_credit()</code></td>
+<td>5 轮全 1.0；加过程分后第 2 轮 −0.5</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>评估集 → 训练</td>
+<td><code>EVAL_TO_TRAIN</code></td>
+<td>表 8-5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def group_advantages(rewards):
+    mu, sd = mean(rewards), pstdev(rewards)
+    if sd == 0:                                   # 全对或全错：没有可比较的，优势全 0
+        return [0.0] * len(rewards)
+    return [round((r - mu) / sd, 3) for r in rewards]
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li>组内优势加起来是 0（四舍五入后差一点点）：GRPO 不是"成功就加分"，而是"比同组平均好才加分"，所以一组里总是有升有降。</li>
+<li><code>diagnose</code> 的第一个判断是 <code>harness_can_fix</code>：顺序本身就是本章的结论。把它挪到最后，同一组例子会全被诊断成需要训练。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>signal_fraction</code> 的组大小从 16 改成 64，看 <span class="arithmatex">\(p=0.02\)</span> 时有信号的概率变成多少；想想代价是什么。</li>
+<li>给 <code>outcome_credit</code> 传 <code>gamma=0.9</code>，看前几轮的回报怎么变小。</li>
+</ul><nav class="pager"><a href="16-self-evolution.html">← 第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="18-wrap-up.html">第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

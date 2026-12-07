@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>压缩与缓存</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 5 章 · 压缩会打碎缓存吗：前缀不动，中间可换，攒着一起换</h1>
+<p class="sub">配套讲义：<a href="../lessons/05-compaction-isolation.html">第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a> 第三步。静态前缀 3700（系统 1500 + 工具 2000 + 任务 200），每轮新增动作 100 + 工具结果 3000，存根 50，最近 2 轮原样保留，窗口 32000，都是编的整数；单价同第 2 章。<br>缩写：USD = 美元。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 470"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已跑轮数</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">本轮长度 / 没命中</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">压缩次数</div><div class="v" id="s3">0</div></div>
+<div class="stat"><div class="l">累计费用（USD）</div><div class="v" id="s2">0</div></div>
+</div>
+<div class="row"><label>做法</label><select id="sc">
+<option value="threshold">到 80% 才批量省略</option>
+<option value="every_turn">每轮都省略（最近 2 轮之前的全换存根）</option>
+<option value="none">不管理</option>
+</select></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 每一行是一轮请求，带黑框的是静态前缀，宽块是原样的工具结果，细条是存根；红线是窗口上限 32000，虚线是 80% 软阈值。② 蓝色 = 命中缓存，橙色 = 没命中。③ "不管理"：第 11 轮越过红线，任务失败。④ "每轮都省略"：行都很短，但每行尾部固定有 6250 橙色，20 轮约 0.377 USD。⑤ "批量省略"：行一直变长，过了虚线那一轮（第 9、14、19 轮）大半变橙、长度缩回，20 轮约 0.295 USD。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const PREFIX=[['system',1500],['tools',2000],['task',200]];
+const ACT=100,OBS=3000,STUB=50,WIN=32000,KEEP=2,TURNS=20,SOFT=0.8*WIN;
+const X0=40,W=560,TOP=34,RH=20;
+const turnBlocks=(i,el_)=>[['act'+i,ACT],el_?['obs'+i+':stub',STUB]:['obs'+i,OBS]];
+const sum=b=>b.reduce((s,x)=>s+x[1],0);
+function hits(prev,cur){const out=[];let ok=true;cur.forEach((c,i)=>{if(ok&&prev[i]&&prev[i][0]===c[0])out.push(true);else{ok=false;out.push(false)}});return out}
+let sc,k,usd,rows,elided,prev,comp,dead;
+$('sc').onchange=()=>{ANIM.stop();ANIM.reset(0)};
+function reset(){sc=$('sc').value;k=0;usd=0;rows=[];elided=new Set();prev=[];comp=0;dead=false;draw()}
+function next(){if(k>=TURNS||dead)return false;k++;
+  const hist=[];for(let i=1;i<k;i++)hist.push(i);
+  const todo=hist.filter(i=>i<k-KEEP&&!elided.has(i));
+  const size=sum(PREFIX)+hist.reduce((s,i)=>s+sum(turnBlocks(i,elided.has(i))),0);
+  let compacted=false;
+  if(todo.length&&(sc==='every_turn'||(sc==='threshold'&&size>=SOFT))){todo.forEach(i=>elided.add(i));comp++;compacted=true}
+  const cur=PREFIX.concat(...hist.map(i=>turnBlocks(i,elided.has(i))));const total=sum(cur);
+  if(total>WIN){dead=true;rows.push({cur,h:cur.map(()=>false),miss:total,total,over:true});draw();return false}
+  const h=hits(prev,cur);let hit=0,miss=0;cur.forEach((c,i)=>h[i]?hit+=c[1]:miss+=c[1]);
+  usd+=(hit*0.3+miss*3)/1e6;rows.push({cur,h,miss,total,compacted});prev=cur;draw();return true}
+function draw(){clear(sv);const sx=W/35000;
+  txt('每行一轮请求：前缀 │ 动作 + 工具结果 …',{x:X0,y:16,class:'m'},sv);
+  el('rect',{x:X0+300,y:6,width:12,height:12,fill:'var(--accent)'},sv);txt('命中',{x:X0+316,y:16,class:'m'},sv);
+  el('rect',{x:X0+360,y:6,width:12,height:12,fill:'var(--amber)'},sv);txt('没命中',{x:X0+376,y:16,class:'m'},sv);
+  const yEnd=TOP+TURNS*RH;
+  el('line',{x1:X0+WIN*sx,y1:TOP-6,x2:X0+WIN*sx,y2:yEnd,stroke:'var(--bad)','stroke-width':1.5},sv);
+  el('line',{x1:X0+SOFT*sx,y1:TOP-6,x2:X0+SOFT*sx,y2:yEnd,stroke:'var(--muted)','stroke-dasharray':'4 3'},sv);
+  txt('窗口',{x:X0+WIN*sx-2,y:TOP-9,'text-anchor':'end',class:'m'},sv);txt('80%',{x:X0+SOFT*sx-2,y:TOP-9,'text-anchor':'end',class:'m'},sv);
+  rows.forEach((r,j)=>{const y=TOP+j*RH;let x=X0;txt(j+1,{x:X0-8,y:y+13,'text-anchor':'end',class:'m'},sv);
+    r.cur.forEach((b,i)=>{const w=b[1]*sx;const stub=b[0].endsWith(':stub');
+      el('rect',{x,y:stub?y+4:y,width:Math.max(0.8,w-0.5),height:stub?RH-13:RH-5,fill:r.over?'var(--bad)':(r.h[i]?'var(--accent)':'var(--amber)'),opacity:r.over?0.5:1},sv);
+      if(i<PREFIX.length)el('rect',{x,y,width:Math.max(0.8,w-0.5),height:RH-5,fill:'none',stroke:'var(--text)','stroke-width':0.6},sv);
+      x+=w});
+    txt(r.over?'溢出，任务失败':(r.compacted&&sc==='threshold'?r.miss+' ← 压缩':r.miss),Object.assign({x:X0+W+6,y:y+13,class:'m'},r.over?{fill:'var(--bad)'}:{}),sv)});
+  txt('没命中',{x:X0+W+6,y:TOP-9,class:'m'},sv);
+  const last=rows[rows.length-1];
+  $('s0').textContent=k;$('s1').textContent=last?(last.over?last.total+' / 溢出':last.total+' / '+last.miss):'–';
+  $('s3').textContent=comp;$('s2').textContent=dead?'失败':usd.toFixed(4)}
+setupPlayer({captureSeed:1,reset,next},380);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

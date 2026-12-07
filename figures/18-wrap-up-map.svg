@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">harness 的七个子系统，以及本书在哪几章讲它</text>
+<text x="16.0" y="410.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">中间一列是 mini-swe-agent 的最小形态（大约 190 行）。除了这些，每多一项都是为了解决某种具体的失败。</text>
+<text x="150.0" y="60.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">子系统</text>
+<text x="440.0" y="60.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">mini-swe-agent 怎么做</text>
+<text x="760.0" y="60.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">本书章节</text>
+<rect x="60.0" y="72.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="94.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Agent 循环</text>
+<rect x="250.0" y="72.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="94.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">线性 while 循环，单一 bash 工具</text>
+<rect x="640.0" y="72.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="94.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1、2、8、11 章</text>
+<rect x="60.0" y="116.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="138.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">LLM 接入</text>
+<rect x="250.0" y="116.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="138.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">一次 LiteLLM 调用，一个模板</text>
+<rect x="640.0" y="116.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="138.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2、4 章</text>
+<rect x="60.0" y="160.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="182.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">工具与动作</text>
+<rect x="250.0" y="160.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="182.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">只有 bash</text>
+<rect x="640.0" y="160.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="182.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3、7、9 章</text>
+<rect x="60.0" y="204.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="226.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">记忆与上下文</text>
+<rect x="250.0" y="204.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="226.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">不设上限的线性历史</text>
+<rect x="640.0" y="204.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="226.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 4、5、6 章</text>
+<rect x="60.0" y="248.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="270.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">安全与权限</text>
+<rect x="250.0" y="248.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="270.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">花费和步数上限</text>
+<rect x="640.0" y="248.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="270.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 10 章</text>
+<rect x="60.0" y="292.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">编排</text>
+<rect x="250.0" y="292.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="314.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">没有</text>
+<rect x="640.0" y="292.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="314.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 8、13 章</text>
+<rect x="60.0" y="336.0" width="180.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.3"/>
+<text x="150.0" y="358.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">可扩展性</text>
+<rect x="250.0" y="336.0" width="380.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.15"/>
+<text x="440.0" y="358.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Python protocol 结构化类型</text>
+<rect x="640.0" y="336.0" width="240.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="760.0" y="358.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 7、12 章</text>
+</svg>

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 章 · 工具设计：给模型用的接口，要像给人用的接口一样下功夫 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html" class="cur"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="3">第 3 章 · 工具设计：给模型用的接口，要像给人用的接口一样下功夫</h1><div class="run"><a class="btn" href="../animations/03-tool-budget.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch03_tool_design.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch03_tool_design.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch03_tool_design.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：一个工具在模型眼里是什么样？为什么同一个模型，换一套工具接口成绩能差一倍？工具返回太多东西会怎样？报错该怎么写？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/02-messages-loop-cost.html">第 2 章 消息、循环与账单</a> · 下一章：<a href="../lessons/04-context-engineering.html">第 4 章 上下文工程</a><br />
+对应原文：SWE-agent 论文 §2、§5（<code>materials/text/papers/swe-agent-2405.15793.txt</code> L75–L89、L161–L164、L365–L372、L530–L535）；Anthropic《Writing effective tools for agents》（<code>materials/text/articles/anthropic-writing-tools-for-agents.txt</code> L111–L146）；Anthropic《Building effective agents》附录 2（<code>anthropic-building-effective-agents.txt</code> L183–L191）；参考书第 4 章「工具设计的通用原则」（<code>materials/ai-agent-book/book/chapter4.md</code> L34–L100）。<br />
+本章缩写：ACI = Agent-Computer Interface（智能体 / 计算机 / 接口：模型和计算机之间那层命令与反馈格式）；HCI = Human-Computer Interaction（人 / 计算机 / 交互）；SWE = Software Engineering（软件工程）；MCP = Model Context Protocol（模型 / 上下文 / 协议：把工具接给模型的开放协议）；LM = Language Model（语言模型）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="schema2026-11-20">第一步：工具 = 名字 + 描述 + 参数 schema（2026-11-20）</h3>
+<p><strong>类比：给新同事交接一台机器。</strong> 他看不到你脑子里的经验，只能读机器上的标签（名字）、说明书（描述）和每个旋钮旁的刻度（参数）。标签写得含糊，他就会按错。</p>
+<p>模型看到的工具只有三样，而且这三样都是<strong>提示词</strong>的一部分（每轮都在上下文里，第 2 章）：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>例子</th>
+<th>写不好会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名字</td>
+<td><code>search_code</code></td>
+<td>和别的工具名字太像，模型选错</td>
+</tr>
+<tr>
+<td>描述</td>
+<td>"按正则搜代码，返回 文件:行号: 内容；一次最多 limit 条，更多时提示翻页"</td>
+<td>不知道什么时候该用、会返回什么</td>
+</tr>
+<tr>
+<td>参数 schema</td>
+<td><code>pattern</code>（必填，例 'def run_agent'）、<code>path</code>（相对目录）、<code>limit</code>（默认 20，最大 100）、<code>page</code></td>
+<td>参数格式猜错</td>
+</tr>
+</tbody>
+</table>
+<p>schema 是一段 JSON Schema（描述"参数长什么样"的格式），Harness 在执行前用它校验参数。代码对照里，<code>{"pattern": "x", "limit": 500}</code> 会被拦下：<code>'limit' 最大 100，收到 500</code>。</p>
+<p>Anthropic 的工具文章还提到<strong>命名空间</strong>（L111–L114）：工具多了以后按服务、按资源加前缀（<code>asana_search</code>、<code>jira_search</code>），帮模型分清边界；用前缀还是后缀，对评测结果有不小的影响，要自己测。</p>
+<p><strong>一句话</strong>：名字、描述、参数就是工具的全部说明书，写给模型看，按提示词的标准写。</p>
+<h3 id="aci2026-11-20">第二步：ACI：同一个模型，换一套接口成绩差很多（2026-11-20）</h3>
+<p><strong>类比：同一个木匠，给他一套趁手的工具还是一把瑞士军刀。</strong> 人用的 IDE（集成开发环境）花了几十年打磨；模型用的接口也值得同样的功夫。Anthropic 的说法（L183）：在 ACI 上投入的精力，应该和在 HCI 上的一样多。</p>
+<p>SWE-agent 论文把这件事做成了对照实验。它的 ACI 只给少量简单命令（看文件、搜索、编辑），带<strong>护栏</strong>防常见错误，每轮给<strong>简洁具体</strong>的反馈（L80–L82）。在 SWE-bench Lite 的 300 道题上逐项消融（Table 3，L365–L372，数字是解决率 %）：</p>
+<table>
+<thead>
+<tr>
+<th>组</th>
+<th>默认设置</th>
+<th>换成</th>
+<th>掉了</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编辑器</td>
+<td>edit + linting 18.0</td>
+<td>不带 linting 15.0 / 没有 edit 命令 10.3</td>
+<td>3.0 / <strong>7.7</strong></td>
+</tr>
+<tr>
+<td>搜索</td>
+<td>汇总式搜索 18.0</td>
+<td>逐条翻看式 12.0 / 没有搜索 15.7</td>
+<td><strong>6.0</strong> / 2.3</td>
+</tr>
+<tr>
+<td>文件窗口</td>
+<td>一次看 100 行 18.0</td>
+<td>30 行 14.3 / 整个文件 12.7</td>
+<td>3.7 / 5.3</td>
+</tr>
+<tr>
+<td>历史</td>
+<td>只留最近 5 条观察 18.0</td>
+<td>完整历史 15.0</td>
+<td>3.0</td>
+</tr>
+</tbody>
+</table>
+<p>三个值得记住的反直觉结果：</p>
+<ol>
+<li><strong>逐条翻看式搜索比没有搜索还差</strong>（12.0 &lt; 15.7）：一条一条翻，翻完预算和上下文就耗光了（L380–L382）。</li>
+<li><strong>看整个文件比只看 100 行差</strong>：信息多不等于好，塞满上下文反而分散注意力。</li>
+<li><strong>linting 护栏</strong>：编辑后先跑语法检查，有错就不应用、把错误告诉模型（L530–L535）。没有它，模型常因一个缩进错误反复改同一段代码。</li>
+</ol>
+<p>Anthropic 管这叫 <strong>poka-yoke</strong>（日语"防呆"，L191）：改参数设计，让错误很难犯。它自己的例子（L192）：模型离开根目录后用相对路径老出错，把工具改成只收绝对路径，这类错误就没了。</p>
+<p><strong>一句话</strong>：接口是变量，不是常量；搜索要汇总、窗口要适中、编辑要带护栏，能从设计上防的错就别靠模型自觉。</p>
+<p><img alt="SWE-agent 消融：同一个模型，换一处接口，成绩掉几个百分点" src="../figures/03-tool-design-ablation.png" />
+<em>图 3-1 · SWE-agent 消融：换掉一处接口后成绩掉几个百分点</em></p>
+<h3 id="2026-11-20">第三步：返回值要有预算：截断、分页、过滤（2026-11-20）</h3>
+<p><strong>类比：问同事"项目里哪里用了这个函数"。</strong> 好同事说"20 处，主要在 src/agent/，要全部的话我发你清单"；差同事把 400 处一口气念完。</p>
+<p>Anthropic 的建议（L139–L140）：可能很大的返回值，都加上分页、范围选择、过滤或截断，并给合理的默认值。Claude Code 默认把单次工具返回限制在 <strong>25,000 token</strong>。截断时要<strong>告诉模型怎么办</strong>：比如"结果太多，请缩小 pattern 或用 page 翻页"，引导它改成多次小而准的搜索。</p>
+<p><strong>例子</strong>（数字是编的）：一次宽泛搜索命中 400 条，每条约 60 token；上下文窗口 200000，已用 30000。</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>单次返回</th>
+<th>连搜 3 次后窗口还剩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不限条数</td>
+<td>400 × 60 = 24000 token</td>
+<td>146000 → 122000 → <strong>98000</strong></td>
+</tr>
+<tr>
+<td>limit = 20，再加一行约 30 token 的翻页提示</td>
+<td>20 × 60 + 30 = 1230 token</td>
+<td>168770 → 167540 → <strong>166310</strong></td>
+</tr>
+</tbody>
+</table>
+<p>不限条数时，三次搜索吃掉 72000 token，超过窗口的三分之一；而且第 2 章说过，这些 token 之后<strong>每一轮都要重发</strong>。</p>
+<p><strong>一句话</strong>：工具返回的每个 token 都要在后面每一轮再付一次钱；默认就要小，要更多让模型自己翻页。</p>
+<h3 id="2026-11-20_1">第四步：报错要能照着改（2026-11-20）</h3>
+<p><strong>类比：自动售货机。</strong> 屏幕只显示"错误 E3"，你只能干着急；显示"请投 1 元或 5 角硬币，不收 1 角"，你马上知道怎么办。</p>
+<p>Anthropic（L140、L146）：参数校验失败时，返回<strong>具体、可操作</strong>的改进建议，别只给不透明的错误码或一整段调用栈；可以顺带给一个格式正确的输入示例。</p>
+<p><strong>例子</strong>：模型发来 <code>{"query": "run_agent", "limit": "20"}</code>（参数名错、类型错、漏了必填）：</p>
+<table>
+<thead>
+<tr>
+<th>报法</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不透明</td>
+<td><code>Error 400</code></td>
+</tr>
+<tr>
+<td>可操作</td>
+<td>缺少必填参数 'pattern'（正则，例如 'def run_agent'）；没有参数 'query'，可用参数：limit、page、path、pattern；'limit' 应是整数，收到 '20'。示例：{"pattern": "def run_agent", "path": "src/"}</td>
+</tr>
+</tbody>
+</table>
+<p>第一种，模型只能瞎猜重试；第二种，下一轮基本就能改对。这也是第 1 章 Harness 五功能里"纠正"最便宜的一种：<strong>把错误变成有用的观察</strong>。</p>
+<p><strong>一句话</strong>：错误也是观察；写清楚哪错了、该怎么改、正确长什么样。</p>
+<h3 id="_2">动画演示：工具返回值怎样吃掉上下文窗口</h3>
+<p><img alt="工具返回预算" src="../animations/03-tool-budget.gif" /></p>
+<p>可交互版：<a href="../animations/03-tool-budget.html">animations/03-tool-budget.html</a>（滑块：每次命中条数、limit；开关：分页 / 不限条数）</p>
+<p><strong>怎么看</strong>：
+1. 横条是 200000 token 的上下文窗口，灰色是已用的 30000（系统提示词、历史）。
+2. 每播一拍，Agent 做一次搜索，结果作为一段彩色块进窗口（第三步）。
+3. 不限条数时几拍就逼近红线；切成 limit = 20，每次只进一小块，旁边多一行翻页提示。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 工具三件套）：有个工具叫 <code>get</code>，描述是"获取数据"，参数只有一个 <code>id</code>（字符串）。指出至少三处会让模型用错的地方，并各给一个改法。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 ACI 消融）：SWE-agent 里"逐条翻看式搜索"（12.0）比"完全没有搜索命令"（15.7）还低。用第 2 章学的"每轮重发历史"解释为什么多一个工具反而更差。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步 返回值预算）：沿用本章例子（窗口 200000、已用 30000、每条 60 token），如果每次 limit = 50（加 30 token 翻页提示），连搜 3 次后窗口还剩多少？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>名字描述加参数，说明书要写给模型；<br />
+汇总搜索百行窗，带上护栏防手抖；<br />
+返回默认往小给，要多自己去翻页；<br />
+报错说清怎么改，错误也能当观察。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>H05、H06（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ SWE-agent（Yang et al., NeurIPS 2024，arXiv 2405.15793）</td>
+<td>§2 ACI 设计原则 L148–L166；Table 3 L365–L372；§5 L374–L540；附录 edit 护栏 L1192–L1301</td>
+<td>ACI 的四条原则和逐项消融</td>
+</tr>
+<tr>
+<td>★ Anthropic《Writing effective tools for agents》（2025-09）</td>
+<td><code>text/articles/anthropic-writing-tools-for-agents.txt</code> 全文，尤其 L92–L152</td>
+<td>选哪些工具、命名空间、返回有意义的上下文、token 效率、描述的写法；用评测迭代工具</td>
+</tr>
+<tr>
+<td>Anthropic《Building effective agents》附录 2</td>
+<td>L183–L192</td>
+<td>ACI 与 poka-yoke</td>
+</tr>
+<tr>
+<td>参考书第 4 章「工具设计的通用原则」「工具生态：MCP 与 Skill Hub」</td>
+<td><code>book/chapter4.md</code> L34–L133</td>
+<td>专用工具 vs 通用执行器 vs Skill；参数传递的保真性</td>
+</tr>
+<tr>
+<td>CodeAct（Wang et al., ICML 2024，arXiv 2402.01030）</td>
+<td>摘要与 §2</td>
+<td>用代码当统一的动作空间（第 7、9 章）</td>
+</tr>
+<tr>
+<td>Anthropic《Advanced tool use》（2025-11）</td>
+<td><code>text/articles/anthropic-advanced-tool-use.txt</code></td>
+<td>工具搜索、程序化调用：工具多到放不下时怎么办（第 7 章）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>消融（ablation）</strong>：一次只改一个设计、其他不动，看指标变化，用来判断这个设计值多少。本章每一行都是"默认 − 换掉后"的差。</li>
+<li><strong>预算的复利</strong>：一次返回 <span class="arithmatex">\(t\)</span> 个 token，如果之后还要跑 <span class="arithmatex">\(m\)</span> 轮，它总共要被付费 <span class="arithmatex">\(m+1\)</span> 次输入（第 2 章的重发），所以工具返回值的真实成本约是 <span class="arithmatex">\(t(m+1)\)</span>。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单次返回 = min(命中, limit) × 每条 token (+ 翻页提示)</td>
+<td>返回值预算</td>
+</tr>
+<tr>
+<td>剩余窗口 = 窗口 − 已用 − Σ 工具返回</td>
+<td>连续调用后还剩多少空间</td>
+</tr>
+<tr>
+<td>掉的百分点 = 默认解决率 − 消融后解决率</td>
+<td>SWE-agent Table 3 的读法</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch03_tool_design.py</code>，配套测试 <code>tests/test_ch01_03.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch03_tool_design.py  
+uv run pytest tests/test_ch01_03.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>工具定义 + 校验</td>
+<td><code>SEARCH_TOOL</code>、<code>validate_args()</code></td>
+<td>limit 500 → "'limit' 最大 100，收到 500"</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>SWE-agent 消融</td>
+<td><code>ablation_drops()</code></td>
+<td>没有 edit 掉 7.7；逐条搜索掉 6.0；整个文件掉 5.3；完整历史掉 3.0</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>返回值预算</td>
+<td><code>search_result_tokens(400, 60, limit)</code></td>
+<td>24000 / 1230 token</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>剩余窗口</td>
+<td><code>context_left(200000, 30000, ...)</code></td>
+<td>98000 vs 166310</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>两种报错</td>
+<td><code>opaque_error()</code>、<code>actionable_error()</code></td>
+<td>"Error 400" vs 三条具体建议 + 示例</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">for k in schema.get(&quot;required&quot;, []):          # 漏了必填
+    if k not in args:
+        problems.append(f&quot;缺少必填参数 {k!r}（{props[k]['description']}）&quot;)  # 顺带给描述
+for k, v in args.items():
+    if k not in props:                          # 参数名写错：列出可用的
+        problems.append(f&quot;没有参数 {k!r}；可用参数：{sorted(props)}&quot;)
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li>报错时把参数的 <code>description</code> 再贴一遍：模型这轮可能已经"忘了"工具说明（说明在上下文很前面，注意力被稀释）。</li>
+<li>翻页提示也占 token（这里按 30 算）：截断不是免费的，但比塞满便宜两个数量级。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>tokens_per_match</code> 从 60 改成 200（每条带上下文行），看不限条数时几次搜索就撑爆窗口。</li>
+<li>给 <code>validate_args</code> 加一条规则：<code>path</code> 不能以 <code>/</code> 开头（防呆：只接受仓库内相对路径）。</li>
+</ul><nav class="pager"><a href="02-messages-loop-cost.html">← 第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="04-context-engineering.html">第 4 章 · 上下文工程：注意力是有限预算，静的放前面，动的放末尾 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

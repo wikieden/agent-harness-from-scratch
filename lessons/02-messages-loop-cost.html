@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html" class="cur"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="2">第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史</h1><div class="run"><a class="btn" href="../animations/02-context-cost.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch02_messages_cost.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch02_messages_cost.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch02_messages_cost.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：Agent 调模型 API 时，请求里到底装了什么？为什么轮数一多，费用涨得比轮数快？前缀缓存为什么能省好几倍、又为什么一个时间戳就能把它废掉？循环该在什么时候停？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/01-agent-and-harness.html">第 1 章 Agent = Model + Harness</a> · 下一章：<a href="../lessons/03-tool-design.html">第 3 章 工具设计</a><br />
+对应原文：参考书第 2 章（<code>materials/ai-agent-book/book/chapter2.md</code> L41–L60「消息的四种角色」、L95–L250「带工具调用的多轮交互」、L526–L560「KV Cache 的原理与约束」、L969 工具调用计数器）；Manus《Context Engineering for AI Agents》（<code>materials/text/articles/manus-context-engineering.txt</code> L23–L37）。<br />
+本章缩写：KV = Key–Value（键 / 值：注意力里每个 token 算出的两组向量）；MTok = Million Tokens（百万 token，计价单位）；USD = United States Dollar（美元）；TTFT = Time To First Token（首个 token 出来要等多久）；JSON = JavaScript Object Notation（一种文本数据格式）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-20">第一步：消息的四种角色（2026-11-20）</h3>
+<p><strong>类比：一场有书记员的会议。</strong> 主持人开场定规矩（system），客户提需求（user），顾问发言或者说"我去查一下"（assistant），助理把查到的东西交回来（tool）。书记员把每句话都记在同一本会议记录上。</p>
+<p>参考书 L45–L55：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>谁写的</th>
+<th>放什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>system</td>
+<td>开发者</td>
+<td>身份、规则、约束；通常只有一条，放最前面</td>
+</tr>
+<tr>
+<td>user</td>
+<td>终端用户</td>
+<td>请求</td>
+</tr>
+<tr>
+<td>assistant</td>
+<td>模型</td>
+<td>文本回复，或者工具调用请求</td>
+</tr>
+<tr>
+<td>tool</td>
+<td>Harness（执行完工具）</td>
+<td>工具结果，用 <code>tool_call_id</code> 和对应的调用配对</td>
+</tr>
+</tbody>
+</table>
+<p>另外，<strong>工具定义</strong>不是消息，是请求里单独的 <code>tools</code> 字段（第 3 章细讲）。不同厂商字段名不同（Anthropic 把工具结果放在 user 消息里的 <code>tool_result</code> 块），结构是一样的。</p>
+<p><strong>一句话</strong>：四种角色，一本记录；工具定义单独放一格。</p>
+<h3 id="2026-11-20_1">第二步：一次带工具的往返要调两次模型（2026-11-20）</h3>
+<p><strong>类比：打电话问路。</strong> 第一通电话：对方说"我查一下地图再打给你"。第二通电话：对方<strong>不记得</strong>上一通说了什么，你得把"我是谁、要去哪、你刚才说要查地图、地图上写着……"从头再念一遍，他才能回答。</p>
+<p>API 是<strong>无状态</strong>的（参考书 L229）：模型不会记住上一次请求，Harness 每次都要把完整历史送回去。</p>
+<p><strong>例子</strong>："1000 欧元是多少美元？"</p>
+<table>
+<thead>
+<tr>
+<th>请求</th>
+<th>消息列表</th>
+<th>模型返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 次</td>
+<td>system、user</td>
+<td>assistant：调用 get_rate(EUR)，id = call_1</td>
+</tr>
+<tr>
+<td>第 2 次</td>
+<td>system、user、assistant(call_1)、tool(call_1 → 1.08)</td>
+<td>assistant："约 1080 美元"</td>
+</tr>
+</tbody>
+</table>
+<p>第 2 次请求的前两条和第 1 次<strong>一字不差</strong>（代码对照里 <code>r2[:2] == r1</code> 为 True）。这一点是下面算账和缓存的基础。</p>
+<p><strong>一句话</strong>：一次工具调用 = 两次模型调用；第二次把第一次的全部内容原样带上。</p>
+<h3 id="2026-11-20_2">第三步：输入随轮数平方增长，前缀缓存把它打下来（2026-11-20）</h3>
+<p><strong>类比：每次开会都把之前所有会议记录从头念一遍。</strong> 第 20 次开会要念 19 次的记录。好在会议室有个"已经念过的部分可以快进"按钮（缓存），但前提是记录前面<strong>一个字都没改</strong>。</p>
+<p>设固定前缀（system + 工具定义）<span class="arithmatex">\(S\)</span> 个 token，每轮新增（assistant + tool 结果）<span class="arithmatex">\(a\)</span> 个 token，共 <span class="arithmatex">\(N\)</span> 轮。第 <span class="arithmatex">\(k\)</span> 轮（从 1 数）的输入：</p>
+<div class="arithmatex">\[x_k = S + (k-1)\,a\]</div>
+<p><span class="arithmatex">\(N\)</span> 轮输入合计：</p>
+<div class="arithmatex">\[\sum_{k=1}^{N} x_k = N S + a\,\frac{N(N-1)}{2}\]</div>
+<ul>
+<li><span class="arithmatex">\(\sum\)</span>（读 "sigma"）：把 <span class="arithmatex">\(k = 1\)</span> 到 <span class="arithmatex">\(N\)</span> 的项加起来。</li>
+<li>第二项里有 <span class="arithmatex">\(N^2\)</span>：轮数翻倍，这一项约变 4 倍，这就是"平方增长"。</li>
+</ul>
+<p><strong>例子</strong>（数字是编的）：<span class="arithmatex">\(S = 2000\)</span>，<span class="arithmatex">\(a = 500\)</span>，<span class="arithmatex">\(N = 20\)</span>。</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>算式</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 / 2 / 10 / 20 轮输入</td>
+<td>2000 + (k−1)×500</td>
+<td>2000 / 2500 / 6500 / 11500</td>
+</tr>
+<tr>
+<td>20 轮合计</td>
+<td>20×2000 + 500×20×19/2</td>
+<td><strong>135000</strong> token</td>
+</tr>
+</tbody>
+</table>
+<p>Agent 的输出往往只是一个短短的工具调用，输入远大于输出：Manus 报告的平均输入:输出约 <strong>100:1</strong>（L27）。所以<strong>输入</strong>才是账单的大头。</p>
+<p><strong>前缀缓存</strong>：第 <span class="arithmatex">\(k+1\)</span> 轮的前面一大段，正好就是第 <span class="arithmatex">\(k\)</span> 轮的整段输入，服务端可以复用算好的 KV，按便宜得多的价格收费。Manus 博客举的价格（L29）：没命中 3 USD / MTok，命中 0.30 USD / MTok，差 10 倍。</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>命中缓存</th>
+<th>没命中</th>
+<th>费用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不用缓存</td>
+<td>0</td>
+<td>135000</td>
+<td>135000 × 3 / 10⁶ = <strong>0.405 USD</strong></td>
+</tr>
+<tr>
+<td>前缀缓存</td>
+<td>123500（每轮复用上一轮整段）</td>
+<td>11500（首轮 2000 + 19 轮 × 500）</td>
+<td>0.0371 + 0.0345 = <strong>0.0716 USD</strong></td>
+</tr>
+</tbody>
+</table>
+<p>省了约 <strong>5.7 倍</strong>（这里忽略了"写入缓存"的加价，各家不同）。</p>
+<p><strong>一个时间戳毁掉缓存</strong>：缓存按前缀匹配，从第一个不同的 token 起往后全部失效（参考书 L526 一节、Manus L35）。系统提示词开头放"当前时间：12:03:17"，每轮都变 → 命中数变成 0 → 又回到 0.405 USD。Manus 的规矩（L35–L37）：</p>
+<ol>
+<li>前缀保持稳定，别在开头放秒级时间戳；</li>
+<li>上下文只追加不修改，别回头改以前的动作和观察；</li>
+<li>序列化要确定（JSON 的键顺序要固定），不然悄悄破坏缓存。</li>
+</ol>
+<p><strong>一句话</strong>：历史每轮重发，输入按轮数平方涨；前缀不动才能吃到缓存，省下五六倍。</p>
+<p><img alt="20 轮任务：每轮都重发全部历史，前缀缓存把大部分变成“命中”" src="../figures/02-messages-loop-cost-cache.png" />
+<em>图 2-1 · 20 轮任务每轮的输入 token，分成缓存命中和未命中两部分</em></p>
+<h3 id="2026-11-20_3">第四步：循环什么时候停（2026-11-20）</h3>
+<p><strong>类比：自动续杯的咖啡机要有"满了就停"和"总量上限"两个开关。</strong> 只靠杯子满了才停，传感器一坏就会溢一地。</p>
+<p>模型可能一直不给最终回答：反复读同一个文件、无休止地换关键词搜。参考书第 2 章的样例代码特意留了注释：生产代码要加 <code>max_iterations</code> 上限（L306）。常见的三道闸：</p>
+<table>
+<thead>
+<tr>
+<th>闸</th>
+<th>条件</th>
+<th>停下后做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常结束</td>
+<td>模型这一轮没有工具调用</td>
+<td>返回回答</td>
+</tr>
+<tr>
+<td>重复检测</td>
+<td>同一个工具 + 同样参数出现第 3 次</td>
+<td>停下，或者往上下文里提醒"你已经第 3 次调这个了"</td>
+</tr>
+<tr>
+<td>次数上限</td>
+<td>循环到 max_iterations</td>
+<td>停下，报告"没完成"和进度</td>
+</tr>
+</tbody>
+</table>
+<p>参考书 L969 的<strong>工具调用计数器</strong>是重复检测的温和版：在工具结果里标"这是第 3 次调用 read_file"，让模型自己意识到该换办法。</p>
+<p><strong>例子</strong>（代码对照，上限 8、重复阈值 3）：</p>
+<table>
+<thead>
+<tr>
+<th>模型的行为</th>
+<th>在哪停</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一个 read_file(a.py) 连发 5 次</td>
+<td>第 3 次，重复检测</td>
+</tr>
+<tr>
+<td>每次换一个关键词搜，从不回答</td>
+<td>第 8 次，次数上限</td>
+</tr>
+<tr>
+<td>搜一次就回答</td>
+<td>第 2 次，正常结束</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：停靠模型，兜底靠 Harness：没调用就停、重复就停、到上限就停。</p>
+<h3 id="_2">动画演示：每一轮的输入有多长、多少吃到了缓存</h3>
+<p><img alt="上下文账单" src="../animations/02-context-cost.gif" /></p>
+<p>可交互版：<a href="../animations/02-context-cost.html">animations/02-context-cost.html</a>（滑块：固定前缀 S、每轮新增 a、轮数 N；开关：前缀缓存、系统提示词里的时间戳）</p>
+<p><strong>怎么看</strong>：
+1. 每根柱子是一轮的输入长度 <span class="arithmatex">\(S + (k-1)a\)</span>，一轮比一轮高（第三步）。
+2. 开缓存后，柱子下面深色的部分是"和上一轮相同、命中缓存"的，浅色顶上那一截是新增的 <span class="arithmatex">\(a\)</span>。
+3. 打开"时间戳"开关，整根柱子都变回没命中，右边费用跳回不用缓存的数。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第二步 无状态）：一次任务里模型先后调了 3 次工具（每次一个，串行），最后给出回答。这次任务一共调了几次模型？最后一次请求里有几条消息（system 和 user 各一条）？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 平方增长）：沿用 <span class="arithmatex">\(S = 2000\)</span>、<span class="arithmatex">\(a = 500\)</span>，轮数从 20 变成 40。不用缓存时输入合计是多少？是 20 轮时的几倍？为什么不是 2 倍？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步 缓存）：下面哪些做法会破坏前缀缓存？（a）在对话末尾追加一条带当前时间的 user 消息；（b）每轮把工具列表按字母重新排序（工具可能增减）；（c）压缩时把第 3 轮的工具结果改写成摘要；（d）只在末尾追加新消息。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>系统用户助手工具，四个角色一本账；<br />
+模型不记上一通，每次历史全念上；<br />
+轮数翻倍输入翻四，前缀不动缓存省；<br />
+没调用停、重复停，上限一到也得停。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>H03、H04（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 2 章「Agent 如何调用大模型」「KV Cache 友好的上下文设计」</td>
+<td><code>book/chapter2.md</code> L41–L435、L435–L600</td>
+<td>完整的请求结构、Chat Template、缓存是架构约束</td>
+</tr>
+<tr>
+<td>★ Manus《Context Engineering for AI Agents》（2025-07）</td>
+<td><code>text/articles/manus-context-engineering.txt</code> L23–L65</td>
+<td>KV 缓存命中率是头号指标；前缀稳定、只追加、"遮住而不是删掉"工具</td>
+</tr>
+<tr>
+<td>参考书配套实验 <code>chapter2/kv-cache</code></td>
+<td><code>materials/ai-agent-book/chapter2/kv-cache/README.md</code></td>
+<td>动手测几种破坏缓存的写法</td>
+</tr>
+<tr>
+<td>Transformer 讲义里的注意力与 KV</td>
+<td><a href="https://wikieden.github.io/transformer-visual/lessons/index.html">transformer-deep-dive</a></td>
+<td>KV 是什么、为什么前缀一改后面全要重算</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>等差数列求和</strong>：<span class="arithmatex">\(x_k = S + (k-1)a\)</span> 是首项 <span class="arithmatex">\(S\)</span>、公差 <span class="arithmatex">\(a\)</span> 的等差数列，前 <span class="arithmatex">\(N\)</span> 项和 <span class="arithmatex">\(= N S + a\,N(N-1)/2\)</span>。</li>
+<li><strong>前缀匹配</strong>：缓存命中的长度 = 两次输入从头开始最长的相同部分；一旦有一个 token 不同，后面即使相同也不算。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_k = S + (k-1)a\)</span></td>
+<td>第 k 轮的输入 token 数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sum_k x_k = NS + aN(N-1)/2\)</span></td>
+<td>N 轮输入合计，随 N 平方增长</td>
+</tr>
+<tr>
+<td>费用 = (命中 × 0.30 + 没命中 × 3) / 10⁶ USD</td>
+<td>本章举例的单价</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch02_messages_cost.py</code>，配套测试 <code>tests/test_ch01_03.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch02_messages_cost.py  
+uv run pytest tests/test_ch01_03.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步</td>
+<td>第 2 次请求包含第 1 次</td>
+<td><code>build_two_requests()</code></td>
+<td><code>r2[:2] == r1</code> → True</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td><span class="arithmatex">\(x_k\)</span></td>
+<td><code>input_tokens_per_turn(2000, 500, 20)</code></td>
+<td>2000、2500、…、11500</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>合计</td>
+<td><code>total_input_tokens(2000, 500, 20)</code></td>
+<td>135000</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>有无缓存的费用</td>
+<td><code>cost_usd(..., cached=True/False)</code></td>
+<td>0.07155 / 0.405 USD</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>时间戳</td>
+<td><code>cost_with_timestamp_in_system(...)</code></td>
+<td>命中 0</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>三道闸</td>
+<td><code>loop_with_guards(decisions)</code></td>
+<td>repeat@3 / max_iterations@8 / answer@2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">xs = [prefix + (k - 1) * per_turn for k in range(1, turns + 1)]   # 每轮输入
+hit = sum(xs[k - 1] for k in range(1, turns))   # 第 k+1 轮命中 = 第 k 轮整段
+miss = sum(xs) - hit                             # 首轮全部 + 之后每轮新增
+usd = (hit * 0.30 + miss * 3.0) / 1e6
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li>"命中 = 上一轮整段输入"是理想情况：真实服务的缓存有存活时间（几分钟），任务中途停太久会过期。</li>
+<li>重复检测的键是"工具名 + 排好序的参数"：不排序的话，同样的参数换个顺序就被当成不同调用（和第三步 JSON 键顺序是同一个坑）。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>PRICE_CACHED</code> 改成 0.6（假设缓存只便宜 5 倍），看省的倍数变成多少。</li>
+<li>把 <code>max_repeats</code> 改成 2，看哪些正常的"读两次同一个文件"会被误杀。</li>
+</ul><nav class="pager"><a href="01-agent-and-harness.html">← 第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="03-tool-design.html">第 3 章 · 工具设计：给模型用的接口，要像给人用的接口一样下功夫 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

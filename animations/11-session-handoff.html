@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨会话交接</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 11 章 · 跨会话做同一个项目：一口气做完 vs 每次一个特性</h1>
+<p class="sub">配套讲义：<a href="../lessons/11-long-running.html">第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里</a> 第一、三步。12 个特性各要 20–45 千 token，每个会话窗口 100 千；没有交接物时先花 25 猜进度，有进度文件时 5 + 冒烟测试 5。数字是编的。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 330"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">会话</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">一口气做完：完成 / 坏交接</div><div class="v" id="s1">0 / 0</div></div>
+<div class="stat"><div class="l">每次一个：完成</div><div class="v" id="s2">0 / 12</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 每一列是一个会话（窗口 100 千），从下往上：猜进度 / 读进度（灰）、冒烟测试（浅蓝）、做完的特性（蓝）、做了一半的特性（红）。② 上面一行每个会话都塞满，顶上一段红色是做了一半就没窗口了的特性；第 4 个会话开头看到 6 / 12，就宣布完成。③ 下面一行每列只做一个特性，永远不满，12 个会话后全部通过。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const W=100,F=[30,45,20,35,25,40,30,20,35,25,30,45];
+let s,nDone,nCols,nStop,sDone,sCols;
+function reset(){s=0;nDone=0;nCols=[];nStop=false;sDone=0;sCols=[];draw()}
+function next(){if(sDone>=F.length)return false;s++;
+  if(!nStop){if(nDone/F.length>=0.5){nStop=true;nCols.push({victory:true})}
+    else{let b=W-25;const segs=[{v:25,c:'var(--muted)'}];let broken=false;
+      while(nDone<F.length){if(F[nDone]>b){broken=true;break}b-=F[nDone];segs.push({v:F[nDone],c:'var(--accent)',id:nDone});nDone++}
+      if(broken)segs.push({v:Math.max(b,4),c:'var(--bad)',half:true});nCols.push({segs,broken})}}
+  sCols.push({segs:[{v:5,c:'var(--muted)'},{v:5,c:'var(--teal)'},{v:F[sDone],c:'var(--accent)',id:sDone}]});sDone++;
+  draw();return true}
+function row(cols,y0,label){txt(label,{x:10,y:y0-118,class:'m'},sv);const H=100;
+  el('line',{x1:40,y1:y0-H,x2:670,y2:y0-H,stroke:'var(--line)','stroke-dasharray':'3 3'},sv);
+  txt('窗口',{x:36,y:y0-H+4,'text-anchor':'end',class:'m'},sv);
+  cols.forEach((c,j)=>{const x=46+j*52;
+    if(c.victory){el('rect',{x,y:y0-60,width:44,height:60,rx:4,fill:'none',stroke:'var(--bad)','stroke-dasharray':'4 3'},sv);
+      txt('宣布',{x:x+22,y:y0-36,'text-anchor':'middle',class:'m',fill:'var(--bad)'},sv);txt('完成',{x:x+22,y:y0-20,'text-anchor':'middle',class:'m',fill:'var(--bad)'},sv);return}
+    let y=y0;c.segs.forEach(g=>{y-=g.v;el('rect',{x,y,width:44,height:g.v-0.8,fill:g.c,opacity:g.half?0.6:0.85},sv);
+      if(g.id!==undefined&&g.v>=18)txt('F'+(g.id+1),{x:x+22,y:y+g.v/2+4,'text-anchor':'middle',class:'m',fill:'#fff'},sv)});
+    txt('#'+(j+1),{x:x+22,y:y0+14,'text-anchor':'middle',class:'m'},sv)})}
+function draw(){clear(sv);row(nCols,140,'一口气做完（没有交接物，到 50% 就以为做完）');row(sCols,312,'每次一个特性（读进度 + 冒烟测试 + 一个特性）');
+  $('s0').textContent=s;$('s1').textContent=nDone+' / '+nCols.filter(c=>c.broken).length+(nStop?'（已宣布完成）':'');$('s2').textContent=sDone+' / 12'}
+setupPlayer({captureSeed:1,reset,next},600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

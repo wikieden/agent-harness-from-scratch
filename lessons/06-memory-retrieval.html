@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 · 记忆与知识：存在哪、怎么存、怎么找回来 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html" class="cur"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="6">第 6 章 · 记忆与知识：存在哪、怎么存、怎么找回来</h1><div class="run"><a class="btn" href="../animations/06-hybrid-retrieval.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch06_memory_retrieval.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch06_memory_retrieval.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch06_memory_retrieval.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：Agent 跨会话"记住你"，记忆该放哪、用什么格式存？知识库怎么检索：稠密、稀疏、混合各擅长什么？为什么 RAG 要交给 Agent 自己多轮去查？MemGPT 怎么像操作系统一样给上下文"分页"？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/05-compaction-isolation.html">第 5 章 压缩与隔离</a> · 下一章：<a href="../lessons/07-skills-mcp-code.html">第 7 章 Skills、MCP 与代码执行</a><br />
+对应原文：参考书第 3 章（<code>materials/ai-agent-book/book/chapter3.md</code> L15–L111「用户记忆」、L243–L422「RAG 基础」、L424–L440「超越扁平文本」、L542–L636「智能体化 RAG、上下文感知检索」）；MemGPT（arXiv 2310.08560，<code>materials/text/papers/memgpt-2310.08560.txt</code> L150–L252）。<br />
+本章缩写：RAG = Retrieval-Augmented Generation（检索 / 增强 / 生成）；BM25 = Best Matching 25（最佳 / 匹配，第 25 个变体）；TF-IDF = Term Frequency–Inverse Document Frequency（词 / 频率 – 逆 / 文档 / 频率）；RRF = Reciprocal Rank Fusion（倒数 / 排名 / 融合）；MRR = Mean Reciprocal Rank（平均 / 倒数 / 排名）；FIFO = First In, First Out（先进先出）；OS = Operating System（操作系统）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-20">第一步：记忆分层：流水账和档案（2026-11-20）</h3>
+<p><strong>类比：医院的病历。</strong> 这次门诊的问诊记录是流水账，一字不改地按时间记；你的过敏史、长期用药是档案，每次就诊都会翻、会被医生改写更新。</p>
+<p>参考书 L72–L86 把记忆分成两层（加一个可选的业务状态）：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>是什么</th>
+<th>怎么变</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轨迹（trajectory）</td>
+<td>一次运行的完整原始记录：用户消息、模型回复、工具结果</td>
+<td>只追加、不修改（流水账）</td>
+</tr>
+<tr>
+<td>用户长期记忆</td>
+<td>跨会话提炼出的稳定信息：偏好、身份、关系</td>
+<td>反复改写、合并、淘汰（档案）</td>
+</tr>
+<tr>
+<td>业务状态（可选）</td>
+<td>任务所处阶段："待澄清""等待付款"…</td>
+<td>由开发者定义</td>
+</tr>
+</tbody>
+</table>
+<p><strong>怎么存</strong>（L88–L111）：四种格式，粒度和结构逐级变复杂。</p>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>样子</th>
+<th>好处</th>
+<th>毛病</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple Notes</td>
+<td>一条一个原子事实："用户邮箱：…"</td>
+<td>便宜</td>
+<td>关联丢了："在 TechCorp 当高级工程师、负责推荐系统"被拆成三条</td>
+</tr>
+<tr>
+<td>Enhanced Notes</td>
+<td>一段完整叙述</td>
+<td>语义完整</td>
+<td>冗余，更新麻烦</td>
+</tr>
+<tr>
+<td>JSON Cards</td>
+<td>类别 → 子类别 → 键值，如 <code>work.position.title</code></td>
+<td>能按路径部分更新</td>
+<td>结构僵硬，跨类信息难放</td>
+</tr>
+<tr>
+<td>Advanced JSON Cards</td>
+<td>再加来源背景（backstory）、主体（person）、关系（relationship）、时间</td>
+<td>能消歧："张医生"是你的牙医还是你妈的主治？</td>
+<td>维护贵</td>
+</tr>
+</tbody>
+</table>
+<p>选法（L105）：<strong>关键且少量</strong>（偏好、关键人物关系）用 Advanced JSON Cards；<strong>大量且不关键</strong>的对话事实用 Simple Notes；生产系统多数混用。</p>
+<p><strong>怎么评估</strong>（L43–L70）：参考书的三层框架，后面所有检索技术都拿它衡量：</p>
+<ol>
+<li>基础回忆："我的会员号是 12345"，以后能准确取回；</li>
+<li>多会话检索：用户有两辆车，说"给我的车约保养"，要把两辆都找出来再问清楚；</li>
+<li>主动服务：订国际机票时，想起几个月前存过的护照快过期了，主动提醒。</li>
+</ol>
+<p><strong>一句话</strong>：轨迹是流水账只追加，长期记忆是档案常改写；关键的结构化存，大量的简单存。</p>
+<h3 id="2026-11-20_1">第二步：检索的两条路：稠密懂意思，稀疏认字面（2026-11-20）</h3>
+<p><strong>类比：图书馆找书的两种人。</strong> 一种馆员懂内容，你说"养小猫"，他把"猫咪饲养指南"也拿来；另一种馆员只认书名里的字，你说"HTTP 403"，他一本不差地找出带"403"的书，但你说"kitty"他就不知道 cat。</p>
+<p>RAG（L243–L268）= 先从知识库检索相关片段 → 放进上下文 → 模型据此回答。入库前先<strong>分块</strong>（chunking，L270–L284）：块太小脱离上下文（"该公司收入涨了 3%"，哪家？），块太大主题混杂、向量被稀释。</p>
+<p><strong>稠密检索</strong>（L286–L330）：把文本变成向量，语义相近的方向相近，用<strong>余弦相似度</strong>比较：</p>
+<div class="arithmatex">\[\cos\theta = \frac{A\cdot B}{|A|\,|B|}\]</div>
+<ul>
+<li><span class="arithmatex">\(A\cdot B\)</span>：点积，对应分量相乘再相加；<span class="arithmatex">\(|A|\)</span>：向量长度。只看方向、不看长度，所以长短不同的同内容文档也算相似。</li>
+</ul>
+<p>例子（L296）：养猫 A = (0.9, 0.5, 0.1)、猫咪饲养指南 B = (0.8, 0.6, 0.1)、股票投资 C = (0.1, 0.1, 0.9)。cos(A, B) ≈ <strong>0.99</strong>，cos(A, C) = 0.23 / (1.034 × 0.911) ≈ <strong>0.24</strong>（参考书把长度先四舍五入成 1.03、0.91，写的是 0.25）。</p>
+<p><strong>稀疏检索</strong>（L332–L384）：BM25，关键词精确匹配。</p>
+<div class="arithmatex">\[\text{Score}(Q,D)=\sum_i \text{IDF}(q_i)\cdot\frac{\text{TF}(q_i,D)\,(k_1+1)}{\text{TF}(q_i,D)+k_1\left(1-b+b\,\frac{|D|}{\text{avgdl}}\right)},\qquad \text{IDF}(t)=\ln\frac{N-\text{DF}(t)+0.5}{\text{DF}(t)+0.5}\]</div>
+<ul>
+<li>TF：词在这篇文档里出现几次；DF：多少篇文档含这个词；<span class="arithmatex">\(N\)</span>：文档总数；<span class="arithmatex">\(|D|\)</span>：这篇长度；avgdl（average document length）：平均长度。</li>
+<li><span class="arithmatex">\(k_1\)</span>（常取 1.2–2）：词频饱和速度，出现 10 次不会是 5 次的两倍；<span class="arithmatex">\(b\)</span>（常取 0.75）：长度归一化强度。</li>
+</ul>
+<p>例子（L360–L378 的 df）：<span class="arithmatex">\(N = 10\)</span>，"模型"出现在 3 篇 → IDF = ln(7.5 / 3.5) = <strong>0.76</strong>；"蒸馏"出现在 2 篇 → ln(8.5 / 2.5) = <strong>1.22</strong>，越稀有权重越大。代码里搭一个 10 篇的小语料：只含 1 个"模型"的文档得 0.76，含 3 个"模型"的只得 1.27，远不到 3 倍，这就是<strong>词频饱和</strong>。</p>
+<p><strong>一句话</strong>：稠密懂同义词但会漏掉"403"这种字面词；稀疏精确但不懂同义词。</p>
+<h3 id="agent-2026-11-20">第三步：混合检索与 Agent 自己查（2026-11-20）</h3>
+<p><strong>类比：两位馆员各交一份书单，你按"两份都排得靠前的优先"合成一份；再请专家逐本翻一遍重排。</strong> 而且你拿到书后发现还缺一块，会再去问，而不是只查一次就交报告。</p>
+<p><strong>混合检索</strong>三段（L385–L422）：</p>
+<ol>
+<li>稠密、稀疏两路并行召回；</li>
+<li><strong>融合</strong>：两路分数尺度不同（余弦 0–1，BM25 可能几十），RRF 干脆只看排名：<span class="arithmatex">\(\text{score}(d)=\sum_{\text{每一路}} \frac{1}{k+\text{rank}}\)</span>，<span class="arithmatex">\(k\)</span> 常取 60（L396）；</li>
+<li><strong>重排序</strong>：用跨编码器（cross-encoder）把查询和候选逐个"面对面"精打分，比各自编码再比向量准得多（L398）。</li>
+</ol>
+<p><strong>例子</strong>（代码对照）：查"HTTP 403 怎么解决"。</p>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>稠密排名</th>
+<th>稀疏排名</th>
+<th>RRF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP 403 报错排查</td>
+<td>2</td>
+<td>1</td>
+<td>1/62 + 1/61 = <strong>0.03252</strong></td>
+</tr>
+<tr>
+<td>服务器错误综述</td>
+<td>1</td>
+<td>4</td>
+<td>0.03202</td>
+</tr>
+<tr>
+<td>nginx 403 配置</td>
+<td>4</td>
+<td>2</td>
+<td>0.03175</td>
+</tr>
+<tr>
+<td>权限被拒绝怎么办</td>
+<td>3</td>
+<td>—</td>
+<td>0.01587</td>
+</tr>
+</tbody>
+</table>
+<p>两路都排得靠前的赢；只在一路里排第一的泛泛文章被挤到第二。</p>
+<p>衡量检索好坏看表 3-3（L404）：recall@k（该找的进前 k 了吗）、MRR（第一个对的排多靠前）、nDCG（normalized Discounted Cumulative Gain：归一化 / 折损 / 累积 / 增益，整份列表的质量）。</p>
+<p><strong>光有好检索还不够</strong>（L432–L440）：</p>
+<ul>
+<li>100 条记录里数黑猫（第 5 章），RAG 只取回 top-k 条，更数不对；预先生成"90 只黑猫、10 只白猫"的摘要并索引，一次检索就准。</li>
+<li>客服工单里"医生能打折、教师不能"，问"护士能不能"：最相近的是医生那条，模型顺势说能；"仅限……其他一律不适用"这种边界不在任何一条工单里。</li>
+</ul>
+<p><strong>智能体化 RAG</strong>（Agentic RAG，L542–L592）：把检索做成一个工具，让 Agent 在循环里自己决定查什么、查几次。参考书实验 3-8：简单问题一次检索就够，普通 RAG 更快；复杂问题（醉酒、过失伤人、还有盗窃前科怎么判）Agent 先拆成三个子查询，发现缺"前科怎么纳入考量"，再精确查"累犯""数罪并罚"。同样用在用户记忆上（实验 3-9）：第一次只搜到本田车，从记录里发现还有辆特斯拉，再搜一次。</p>
+<p>还有两条补充：</p>
+<ul>
+<li><strong>上下文感知检索</strong>（Contextual Retrieval，L594–L636）：入库前用 LLM 给每个块加一句"这块出自哪份文档、讲的是谁"的前缀，稀疏和稠密都受益。</li>
+<li><strong>安全</strong>（L556）：检索回来的文档是间接提示注入最典型的载体（第 10 章）。</li>
+</ul>
+<p><strong>一句话</strong>：两路召回、按排名融合、再精排；复杂问题让 Agent 多轮自己查。</p>
+<p><img alt="混合检索：稠密、稀疏两路各排一次名，按排名融合（RRF，k = 60）" src="../figures/06-memory-retrieval-rrf.png" />
+<em>图 6-1 · RRF 融合后五篇文档的分数：两路都靠前的排第一</em></p>
+<h3 id="memgpt2026-11-20">第四步：MemGPT：像操作系统一样给上下文分页（2026-11-20）</h3>
+<p><strong>类比：电脑内存和硬盘。</strong> 内存小而快，硬盘大而慢；内存满了，操作系统把暂时不用的页换到硬盘，要用时再换回来（缺页）。</p>
+<p>MemGPT（L150–L252）把这个思路搬到 LLM 上：</p>
+<table>
+<thead>
+<tr>
+<th>操作系统</th>
+<th>MemGPT</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内存</td>
+<td>主上下文（main context）</td>
+<td>系统指令 + 工作上下文（working context，模型可改写的要点）+ FIFO 消息队列</td>
+</tr>
+<tr>
+<td>硬盘</td>
+<td>外部上下文（external context）</td>
+<td>recall storage（全部历史消息）+ archival storage（任意长的文本库）</td>
+</tr>
+<tr>
+<td>缺页 / 换页</td>
+<td>函数调用</td>
+<td>模型自己调函数把东西搬进搬出</td>
+</tr>
+</tbody>
+</table>
+<p>队列管理器的规则（L228–L250）：</p>
+<ol>
+<li>提示 token 到窗口的 <strong>70%</strong>：插一条"内存压力"（memory pressure）系统消息，提醒模型赶紧把重要信息存进工作上下文或 archival；</li>
+<li>到 <strong>100%</strong>：把约 <strong>50%</strong> 窗口的旧消息挤出去，和原有的递归摘要合成新摘要；被挤出去的消息存在 recall storage，随时能用函数查回。</li>
+</ol>
+<p><strong>例子</strong>（代码对照）：窗口 1000，每条消息 120 token。第 6 条到 720（72%），开始发警告；第 9 条到 1080 越过 100%，挤出 5 条旧消息（600），剩 480；之后第 11 条又到 720，再次警告。</p>
+<p>和第 5 章对照：MemGPT 的"挤出 + 递归摘要 + 可查回"就是"压缩 + 可恢复"，只是<strong>让模型自己决定</strong>什么该存进档案。</p>
+<p><strong>一句话</strong>：主上下文是内存，外部存储是硬盘；快满了先警告，满了换出去，要用再查回。</p>
+<h3 id="_2">动画演示：两路检索怎么融合</h3>
+<p><img alt="混合检索" src="../animations/06-hybrid-retrieval.gif" /></p>
+<p>可交互版：<a href="../animations/06-hybrid-retrieval.html">animations/06-hybrid-retrieval.html</a>（可拖 RRF 的平滑常数 <span class="arithmatex">\(k\)</span>；GIF 录的是 <span class="arithmatex">\(k = 60\)</span>）</p>
+<p><strong>怎么看</strong>：
+1. 左边两列是稠密、稀疏两路各自的排名；
+2. 一步一步给每份文档加上 <span class="arithmatex">\(1/(k+\text{rank})\)</span>，右边的条越长分越高，最后按总分排序；
+3. 把 <span class="arithmatex">\(k\)</span> 拖小（例如 1），前几名之间的分差被放大：第 1 名拿 0.5、第 4 名只拿 0.2；<span class="arithmatex">\(k\)</span> 拖大，每个名次的分越来越接近，结果更像"在几路里出现过"的计数。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 存储格式）：一个出行助理要记住：用户的护照号和过期日、他父母的护照信息、他提过的 200 条零碎偏好（靠窗、不吃香菜……）。各用哪种格式存？说理由。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 两条路）：分别举一个"只用稠密会失败"和"只用稀疏会失败"的查询例子（不能用本章已有的 403 和 kitty）。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 MemGPT）：沿用代码对照（窗口 1000、警告 70%、满了挤出 50%），如果每条消息 300 token，第几条第一次发警告、第几条第一次挤出、挤出后剩多少？先手算，再改参数跑代码核对。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>轨迹只追加，档案常改写；<br />
+稠密懂意思，稀疏认字面；<br />
+两路按名次融，精排再挑一遍，难题让它自己多查几遍；<br />
+七成先警告，满了往外换，要用再查回。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>H11、H12（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 3 章</td>
+<td><code>book/chapter3.md</code> L15–L111（记忆）、L243–L422（RAG 基础）、L542–L636（智能体化 RAG、上下文感知检索）</td>
+<td>本章主线</td>
+</tr>
+<tr>
+<td>★ MemGPT（arXiv 2310.08560）</td>
+<td><code>text/papers/memgpt-2310.08560.txt</code> L150–L252（§2 内存层次与队列管理）</td>
+<td>第四步</td>
+</tr>
+<tr>
+<td>参考书第 3 章「结构化索引」「知识应该如何更新」</td>
+<td><code>book/chapter3.md</code> L445–L541（RAPTOR、GraphRAG、文件系统范式）</td>
+<td>知识怎么组织，比扁平切块更进一步</td>
+</tr>
+<tr>
+<td>参考书配套实验 <code>chapter3/</code></td>
+<td><code>materials/ai-agent-book/chapter3/*/README.md</code>（user-memory、sparse-embedding、retrieval-pipeline、agentic-rag）</td>
+<td>实验 3-1 到 3-11 的代码</td>
+</tr>
+<tr>
+<td>Generative Agents（arXiv 2304.03442）</td>
+<td><code>text/papers/generative-agents-2304.03442.txt</code></td>
+<td>记忆流 + 按时近性、重要性、相关性打分检索</td>
+</tr>
+<tr>
+<td>Anthropic, Contextual Retrieval（2024）</td>
+<td>未归档，参考书 L600 脚注</td>
+<td>上下文感知检索原文</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>余弦相似度</strong>：点积除以两个长度，等于夹角的余弦；方向相同为 1，垂直为 0。</li>
+<li><strong>IDF 的对数</strong>：<span class="arithmatex">\(\ln\)</span> 把"含这个词的文档少多少倍"压成加性的分，罕见词权重大但不会无限大。</li>
+<li><strong>词频饱和</strong>：<span class="arithmatex">\(\frac{\text{TF}(k_1+1)}{\text{TF}+k_1}\)</span> 在 TF 趋于无穷时趋于 <span class="arithmatex">\(k_1+1\)</span>，有上限。</li>
+<li><strong>RRF</strong>：<span class="arithmatex">\(\frac{1}{k+r}\)</span> 随名次 <span class="arithmatex">\(r\)</span> 递减；<span class="arithmatex">\(k\)</span> 越大，名次之间差得越少。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\cos\theta = \frac{A\cdot B}{\lvert A\rvert\lvert B\rvert}\)</span></td>
+<td>稠密检索的相似度</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{IDF}(t)=\ln\frac{N-\text{DF}+0.5}{\text{DF}+0.5}\)</span></td>
+<td>BM25 的稀有度权重</td>
+</tr>
+<tr>
+<td>BM25 分 <span class="arithmatex">\(=\sum \text{IDF}\cdot\frac{\text{TF}(k_1+1)}{\text{TF}+k_1(1-b+b\lvert D\rvert/\text{avgdl})}\)</span></td>
+<td>稀疏检索的打分</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{RRF}(d)=\sum \frac{1}{k+\text{rank}}\)</span></td>
+<td>混合检索的融合</td>
+</tr>
+<tr>
+<td>70% 警告、100% 挤出约 50%</td>
+<td>MemGPT 队列管理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch06_memory_retrieval.py</code>，配套测试 <code>tests/test_ch04_06.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch06_memory_retrieval.py  
+uv run pytest tests/test_ch04_06.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>JSON 卡片按路径部分更新</td>
+<td><code>update_card(card, "work.position.title", …)</code></td>
+<td>只改 title，company 不动</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>余弦相似度</td>
+<td><code>cosine(a, b)</code></td>
+<td>0.99 / 0.24</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>BM25 的 IDF、打分</td>
+<td><code>idf_bm25(10, 3)</code>、<code>bm25(query, CORPUS)</code></td>
+<td>0.76 / 1.22；1 个"模型" 0.762，3 个只有 1.27</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>RRF 融合</td>
+<td><code>rrf([DENSE, SPARSE])</code></td>
+<td>HTTP 403 报错排查 0.03252 排第一</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>MemGPT 队列</td>
+<td><code>memgpt_queue([120] * 12, 1000)</code></td>
+<td>第 6 条警告，第 9 条挤出 5 条、剩 480</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def rrf(rankings, k=60):
+    score = {}
+    for ranking in rankings:
+        for r, doc in enumerate(ranking, start=1):
+            score[doc] = score.get(doc, 0.0) + 1 / (k + r)   # 只看名次，不看原始分
+    return sorted(score.items(), key=lambda x: -x[1])
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li>BM25 的 IDF 在 DF 超过一半文档时会变成<strong>负数</strong>（<span class="arithmatex">\(N-\text{DF}&lt;\text{DF}\)</span>）：在 3 篇文档的小语料里，出现在 2 篇的词反而扣分。所以小语料实验要么够大，要么像很多实现那样把 IDF 截到 0 以上。</li>
+<li><code>memgpt_queue</code> 先判断"到 100% 了吗"再判断"到 70% 了吗"：同一条消息只触发一种事件；挤出是按条挤，直到腾出至少 50% 窗口。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>rrf</code> 换 <code>k=1</code>，看前三名的分差怎么变；再想想：要让"服务器错误综述"翻到第一，它在稀疏那一路至少得排第几？</li>
+<li>给 <code>CORPUS</code> 加 5 篇都含"模型"的文档，看"模型"的 IDF 怎么变、会不会变负。</li>
+</ul><nav class="pager"><a href="05-compaction-isolation.html">← 第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="07-skills-mcp-code.html">第 7 章 · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

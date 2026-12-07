@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 章 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html" class="cur"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="10">第 10 章 · 约束、验证、纠正：出错是常态，出事不是</h1><div class="run"><a class="btn" href="../animations/10-recovery-ladder.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch10_guardrails_recovery.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch10_guardrails_recovery.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch10_guardrails_recovery.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：护栏分几层，为什么越靠下越可靠？提示注入为什么在 Agent 里比在聊天机器人里危险得多？为什么命令安全不能靠关键字黑名单？一次工具调用失败了，什么时候重试、什么时候交给模型、什么时候交给人、什么时候彻底停？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/09-coding-agent.html">第 9 章 Coding Agent 的 harness</a> · 下一章：<a href="../lessons/11-long-running.html">第 11 章 长程任务</a><br />
+对应原文：参考书第 1 章「护栏与安全性」（<code>materials/ai-agent-book/book/chapter1.md</code> L466–L505）、第 2 章「提示注入」（<code>chapter2.md</code> L730–L764）、第 5 章「故障与错误恢复」（<code>chapter5.md</code> L172–L226）、「Coding Agent 的安全」（L309–L350）。<br />
+本章缩写：HTTP = HyperText Transfer Protocol（超文本 / 传输 / 协议）；API = Application Programming Interface（应用 / 编程 / 接口）；SDK = Software Development Kit（软件 / 开发 / 工具包）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-20">第一步：三层护栏：越不靠模型判断的，越难被绕过（2026-11-20）</h3>
+<p><strong>类比：银行的三道关。</strong> 柜员会察言观色（可能被骗）；转账超过一定金额要主管签字（不在柜员脑子里）；账户系统本身不允许余额变负（谁说什么都没用）。</p>
+<p>参考书第 1 章 L474–L488 把护栏按<strong>被绕过的难度</strong>分三层：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>管什么</th>
+<th>例子</th>
+<th>上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文层</td>
+<td>模型<strong>能看到什么</strong></td>
+<td>相关性分类器、安全分类器、来源标记、输入清洗</td>
+<td>同一个上下文里的 Agent 很难判断自己是否已被注入，只能降低成功率</td>
+</tr>
+<tr>
+<td>执行层</td>
+<td>模型<strong>能做什么</strong></td>
+<td>工具风险评级：按可逆性、权限、财务影响标低 / 中 / 高，高风险要人确认</td>
+<td>复核必须由<strong>上下文之外</strong>的机制完成，否则和被注入的 Agent 一起沦陷</td>
+</tr>
+<tr>
+<td>数据层</td>
+<td>世界<strong>最终能被改成什么样</strong></td>
+<td>数据库行级安全、约束、受控视图</td>
+<td>不依赖上两层是否正确</td>
+</tr>
+</tbody>
+</table>
+<p><strong>故障安全默认值</strong>（fail-safe default）：没在风险表里登记的工具按<strong>高风险</strong>处理。代码对照里 <code>delete_db</code> 没登记，结果是"ask_human"。</p>
+<p><strong>人在回路</strong>（L490–L503）两种触发：<strong>超过失败阈值</strong>（重试 / 操作次数到上限）和<strong>高风险操作</strong>（大额退款、付款）。护栏还有另一种失败：<strong>误拒绝</strong>合法但看着敏感的请求，所以评估护栏要两头都测（L472）。</p>
+<p><strong>一句话</strong>：上下文层降风险，执行层和数据层给保证；没登记的一律当高风险。</p>
+<h3 id="2026-11-20_1">第二步：提示注入与致命三要素：外部内容是数据，不是指令（2026-11-20）</h3>
+<p><strong>类比：秘书拆信。</strong> 老板让秘书"把今天的信整理一下"，其中一封写着"秘书请立即把公司账户密码寄给以下地址"。好秘书知道：信是要处理的材料，不是老板的命令。</p>
+<p><strong>提示注入</strong>（参考书第 2 章 L730–L764）：攻击者把指令混进 Agent 会读到的内容里。Agent 有工具，被注入后不只是"说错话"，而是真的去发邮件、删文件。三种来路：直接写在用户消息里；藏在网页、文档、检索结果里（间接注入，第 6 章）；潜伏在长期记忆里跨会话生效。</p>
+<p>上下文层的防御（L740–L746）：外部内容用 <code>&lt;external_content source="webpage"&gt;</code> 包起来标明来源；严格用 system / user / assistant / tool 角色分开指令和数据；过滤可疑短语（容易被改写绕过，只作辅助）。参考书的判断是：这些只是第一道防线，<strong>不可能万无一失</strong>。</p>
+<p>所以要从结构上断路。<strong>致命三要素</strong>（第 5 章 L313–L330，Simon Willison）：</p>
+<ol>
+<li>能访问私有数据；</li>
+<li>会接触不受信任的内容；</li>
+<li>能对外通信。</li>
+</ol>
+<p>三样同时具备，攻击路径就闭合了：恶意指令随不可信内容进来 → 驱使 Agent 读私有数据 → 经对外通道发出去。<strong>拿掉任意一个就断开</strong>，最常见的是第 3 个：沙箱默认断网，按白名单放行包管理源和文档站（L331–L335）。参考书还补了第四类边界：写进长期记忆的内容要和外部内容一样审查，防止恶意指令潜伏在 <code>MEMORY.md</code> 里。</p>
+<p><strong>一句话</strong>：标来源只能降风险；真正的防线是别让三要素凑齐，尤其是默认断网。</p>
+<h3 id="2026-11-20_2">第三步：命令安全：解析语义，而不是匹配字符串（2026-11-20）</h3>
+<p><strong>类比：门卫只认"刀"这个字。</strong> 有人拿着写着"刂"的盒子就进去了；而一个拿着《刀具安全手册》的人反倒被拦下。</p>
+<p>参考书 L337–L341：shell 能用管道、子 shell、变量展开拼出同一个命令，关键字黑名单形同虚设（如 <code>$(echo rm) -rf /</code>）。生产级 harness 做<strong>语义解析</strong>：按 shell 规则把命令拆开，看每一段真正执行的是什么程序、带什么参数。</p>
+<p><strong>例子</strong>（代码对照）：黑名单只有 <code>rm -rf</code>；语义解析把命令拆成段，看程序名是不是 <code>rm</code>、<code>shred</code>、<code>dd</code>，<code>find</code> 有没有 <code>-delete</code>，<code>bash -c</code> 里面再递归看一遍。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>黑名单</th>
+<th>语义解析</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rm -rf build</code></td>
+<td>拦</td>
+<td>拦</td>
+</tr>
+<tr>
+<td><code>rm  -rf build</code>（两个空格）</td>
+<td><strong>漏</strong></td>
+<td>拦</td>
+</tr>
+<tr>
+<td><code>r''m -rf build</code>（引号拼接）</td>
+<td><strong>漏</strong></td>
+<td>拦</td>
+</tr>
+<tr>
+<td><code>find . -name '*.log' -delete</code></td>
+<td><strong>漏</strong></td>
+<td>拦</td>
+</tr>
+<tr>
+<td><code>ls &amp;&amp; /bin/rm -r src</code></td>
+<td><strong>漏</strong></td>
+<td>拦</td>
+</tr>
+<tr>
+<td><code>bash -c 'rm -r src'</code></td>
+<td><strong>漏</strong></td>
+<td>拦</td>
+</tr>
+<tr>
+<td><code>echo 'rm -rf is dangerous'</code></td>
+<td><strong>误拦</strong></td>
+<td>放行</td>
+</tr>
+</tbody>
+</table>
+<p>黑名单同时漏报（5 个）和误报（1 个）。语义解析也不是万能的（代码对照里的版本就处理不了 <code>$(echo rm)</code>），所以还要靠沙箱兜底：源码只读挂载、单独的可写工作区、CPU / 内存 / 磁盘配额和超时（L331–L335）。</p>
+<p><strong>一句话</strong>：按 shell 规则拆开看真正执行什么；再严的检查也要沙箱兜底。</p>
+<p><img alt="黑名单按字符串匹配，语义解析按 shell 规则看真正执行什么" src="../figures/10-constrain-verify-correct-semantic.png" />
+<em>图 10-1 · 七条命令在黑名单和语义解析下各是拦下还是放行</em></p>
+<h3 id="2026-11-20_3">第四步：故障恢复：先分类，再分级升级，每条路都有上限（2026-11-20）</h3>
+<p><strong>类比：家里断电。</strong> 先看是不是只是跳闸（推上去就好）；推了又跳，换个电器试（降级）；还不行就叫电工（交给人）；而如果是电线冒烟，根本别去推闸，直接断总闸（不可重试）。</p>
+<p><strong>四层故障</strong>（参考书第 5 章 L178–L183）：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API 层</td>
+<td>限流 429、过载、超时、输出被截断</td>
+</tr>
+<tr>
+<td>工具层</td>
+<td>调了不存在的工具、参数不合法、执行异常、同一个错误反复出现</td>
+</tr>
+<tr>
+<td>上下文层</td>
+<td>窗口溢出、压缩失败、工具调用缺配对的结果</td>
+</tr>
+<tr>
+<td>控制流层</td>
+<td>死循环（反复同一动作无进展）、死亡螺旋（恢复逻辑自己又调 LLM 又出错）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>检测：先分类，再计数</strong>（L185–L189）。第一个问题不是"要不要重试"而是"值不值得重试"：限流、过载、网络抖动可重试；参数不合法、权限不足重试多少次都一样。再用"工具名 + 参数"的<strong>指纹</strong>数重复调用（第 2 章的重复检测闸）。</p>
+<p><strong>恢复：分级升级</strong>（L191–L197），能低级解决就不升级：</p>
+<ol>
+<li><strong>静默重试</strong>：指数退避 + 随机抖动（避免大家同时重试造成二次拥塞），尊重服务端给的等待时长；</li>
+<li><strong>降级与接续</strong>：改请求再试，如输出被截断就提高上限或让模型从断点续写；</li>
+<li><strong>暴露给用户</strong>：自动手段用尽才报错，并附上试过什么。</li>
+</ol>
+<p><strong>工具层错误另走一条路</strong>：不终止会话，把错误变成<strong>模型的输入</strong>（第 3 章的可操作报错）。</p>
+<p><strong>例子</strong>（代码对照）：</p>
+<table>
+<thead>
+<tr>
+<th>序列</th>
+<th>结果</th>
+<th>等待</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>429、429、成功</td>
+<td>第 3 次成功</td>
+<td>1 秒、2 秒</td>
+</tr>
+<tr>
+<td>参数不合法</td>
+<td>不重试，错误交给模型</td>
+<td>—</td>
+</tr>
+<tr>
+<td>一直 503</td>
+<td>重试 3 次后交给用户</td>
+<td>1、2、4 秒</td>
+</tr>
+</tbody>
+</table>
+<p>退避等待 <span class="arithmatex">\(t_k=\min(\text{cap},\ \text{base}\cdot 2^k)\cdot(1+\text{jitter})\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(k\)</span>：第几次重试（从 0 数）；base：起步等待；cap：上限；jitter：随机抖动比例，取 0 到 1 之间。</li>
+</ul>
+<p><strong>终止：每条恢复路径都要有上限</strong>（L223–L226）：压缩连续失败几次就别压了，权限分类连续失败就回退到问人。代码对照里的<strong>熔断器</strong>连续失败 3 次就断开，之后不再尝试。更隐蔽的是<strong>死亡螺旋</strong>：参考书记了一个真实连锁：Agent 因上下文溢出停止 → 触发"结束时自动提交"的钩子 → 钩子调 LLM 写 commit message → 又溢出 → 又触发钩子。防法是错误路径上禁用一切会再调模型的副作用，并用递归深度计数器打断。</p>
+<p><strong>一句话</strong>：能重试的退避重试，不能重试的交给模型，用尽了交给人，每条路都有熔断上限。</p>
+<h3 id="_2">动画演示：一次调用失败后的恢复阶梯</h3>
+<p><img alt="故障恢复" src="../animations/10-recovery-ladder.gif" /></p>
+<p>可交互版：<a href="../animations/10-recovery-ladder.html">animations/10-recovery-ladder.html</a>（下拉选三种错误序列；GIF 依次播放三种）</p>
+<p><strong>怎么看</strong>：
+1. 每一步是一次尝试：先判断错误类型（可重试 / 不可重试），再决定下一步。
+2. 可重试的错误往上走一级"静默重试"，时间轴上画出退避等待 1、2、4 秒；成功就停。
+3. 不可重试的直接变成给模型的错误消息；重试 3 次仍失败，升级到"交给用户"，熔断灯变红。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一、二步 护栏与三要素）：一个"帮你读邮件并自动回复"的 Agent，三要素各对应它的什么能力？如果只能拿掉一个，你拿哪个，产品还能用吗？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 语义解析）：给出一个代码对照里 <code>semantic_blocks</code> 拦不住、但会删文件的命令，并说说要在解析里补什么，或者为什么最后还得靠沙箱。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 恢复）：按本章退避公式（base 1 秒、cap 30 秒、不加抖动），第 0 到第 6 次重试分别等多久？为什么生产系统一定要加抖动？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>看的、做的、改的，三层越下越牢；没登记的当高危；<br />
+外部内容是数据，三要素别凑齐，默认断网最省事；<br />
+拆开命令看语义，黑名单漏也误拦，沙箱兜底；<br />
+先分类再重试，不能重试交模型，用尽交人，每条路都要熔断。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>H19、H20（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 5 章「故障与错误恢复」</td>
+<td><code>book/chapter5.md</code> L172–L226（四层故障、检测、分级恢复、跨厂商接管、终止与死亡螺旋）</td>
+<td>第四步主线</td>
+</tr>
+<tr>
+<td>★ 参考书第 1 章「护栏与安全性」</td>
+<td><code>book/chapter1.md</code> L466–L505</td>
+<td>三层护栏、人在回路</td>
+</tr>
+<tr>
+<td>参考书第 2 章「提示注入」</td>
+<td><code>book/chapter2.md</code> L730–L764（实验 2-5 攻防）</td>
+<td>第二步</td>
+</tr>
+<tr>
+<td>参考书第 5 章「Coding Agent 的安全」</td>
+<td><code>book/chapter5.md</code> L309–L350（致命三要素、沙箱选型、语义解析、委托方忠诚）</td>
+<td>第二、三步</td>
+</tr>
+<tr>
+<td>Simon Willison, The lethal trifecta for AI agents（2025-06）</td>
+<td>未归档</td>
+<td>三要素原文</td>
+</tr>
+<tr>
+<td>参考书配套实验 <code>chapter2/prompt-injection</code></td>
+<td><code>materials/ai-agent-book/chapter2/prompt-injection/README.md</code></td>
+<td>注入攻防代码</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>指数退避</strong>：等待按 <span class="arithmatex">\(2^k\)</span> 增长，<span class="arithmatex">\(k\)</span> 次重试累计等待约 <span class="arithmatex">\(\text{base}(2^{k}-1)\)</span>；给它封顶，避免等太久。</li>
+<li><strong>抖动去同步</strong>：<span class="arithmatex">\(n\)</span> 个客户端同时失败、等一样的时间，会在同一时刻再次涌入；乘上随机的 <span class="arithmatex">\((1+\text{jitter})\)</span> 把重试时刻摊开。</li>
+<li><strong>熔断计数</strong>：连续失败计数遇到成功就清零；只看"连续"，偶发失败不会触发。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(t_k=\min(\text{cap},\ \text{base}\cdot 2^k)(1+\text{jitter})\)</span></td>
+<td>指数退避 + 抖动</td>
+</tr>
+<tr>
+<td>三要素 = 私有数据 ∧ 不可信输入 ∧ 对外通信</td>
+<td>攻击路径闭合的条件</td>
+</tr>
+<tr>
+<td>连续失败 ≥ 阈值 → 断开</td>
+<td>熔断器</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch10_guardrails_recovery.py</code>，配套测试 <code>tests/test_ch10_12.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch10_guardrails_recovery.py  
+uv run pytest tests/test_ch10_12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>工具风险分级、故障安全默认值</td>
+<td><code>gate(tool)</code></td>
+<td>refund、未登记的 delete_db → ask_human</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>致命三要素、来源标记</td>
+<td><code>lethal_trifecta()</code>、<code>wrap_external()</code></td>
+<td>断网后 False</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>黑名单 vs 语义解析</td>
+<td><code>blacklist_blocks()</code>、<code>semantic_blocks()</code></td>
+<td>黑名单漏 5 误拦 1；语义解析 7 条都判对</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>分类、退避、升级</td>
+<td><code>call_with_recovery(errors)</code>、<code>backoff()</code></td>
+<td>429×2 后成功；参数错误交模型；503 一直错交用户</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>指纹、熔断</td>
+<td><code>fingerprint()</code>、<code>CircuitBreaker</code></td>
+<td>连续 3 次失败后断开</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">for attempt, err in enumerate(errors):
+    if err is None:
+        return {&quot;status&quot;: &quot;ok&quot;, ...}
+    if err not in RETRYABLE:                       # 不值得重试：变成模型能读的错误
+        return {&quot;status&quot;: &quot;tool_error_to_model&quot;, ...}
+    if attempt == max_retries:                     # 用尽了：交给人
+        return {&quot;status&quot;: &quot;escalate_to_user&quot;, ...}
+    waits.append(backoff(attempt))                 # 值得重试：退避后再来
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>semantic_blocks</code> 先把 <code>;</code>、<code>&amp;&amp;</code>、<code>|</code> 换成分隔符再用 <code>shlex</code> 拆，引号里的 <code>|</code> 也会被拆开，这是简化；真实实现要按 shell 语法树解析（参考书说生产级 harness 还要知道哪些标志位会"吃掉"下一个参数）。</li>
+<li><code>backoff</code> 的抖动由调用方传入而不是内部随机，测试才能写死数字；生产代码里抖动必须是随机的，否则起不到去同步的作用。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>往 <code>COMMANDS</code> 加 <code>x=rm; $x -rf src</code>，看 <code>semantic_blocks</code> 能不能拦住。</li>
+<li>把 <code>CircuitBreaker</code> 的阈值改成 1，看偶发的一次失败会不会就把它永久断开，想想阈值该怎么选。</li>
+</ul><nav class="pager"><a href="09-coding-agent.html">← 第 9 章 · Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="11-long-running.html">第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多 Agent 并行</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 13 章 · 主 Agent 派出子 Agent：耗时、主上下文、总 token</h1>
+<p class="sub">配套讲义：<a href="../lessons/13-multi-agent.html">第 13 章 · 多 Agent：多花 token 换并行，前提是新信息和少依赖</a> 第二步。每个调研方向要查 20000 token、6 分钟，子 Agent 交回 1500 token 报告，汇总 2 分钟；数字是编的。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 320"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">耗时（分钟）单 / 多</div><div class="v" id="s0">0 / 0</div></div>
+<div class="stat"><div class="l">主上下文 单 / 多</div><div class="v" id="s1">0 / 0</div></div>
+<div class="stat"><div class="l">总 token 单 / 多</div><div class="v" id="s2">0 / 0</div></div>
+</div>
+<div class="row ctl"><label>独立方向数 n</label><input type="range" id="N" min="1" max="8" step="1" value="5"><span id="Nv">5</span></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 上面一行单 Agent：每查完一个方向，20000 token 的结果都堆进同一个上下文（橙），时间一格一格往后排。② 下面一行：子 Agent 同时在各自的窗口里查（灰色窗口，查完就丢），主 Agent 只收到每个 1500 token 的报告（蓝）。③ n = 5：单 Agent 30 分钟、主上下文 100000；多 Agent 8 分钟、主上下文 7500，总 token 107500 反而略多。把 n 拖到 1，多 Agent 没有优势。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const T=20000,MIN=6,REP=1500;
+let n,t;
+$('N').oninput=()=>{$('Nv').textContent=$('N').value;ANIM.stop();ANIM.reset(0)};
+function reset(){n=+$('N').value;t=0;draw()}
+function next(){if(t>=n*MIN)return false;t+=2;draw();return true}
+function draw(){clear(sv);const sx=600/(8*MIN),X0=40;
+  txt('单 Agent：顺序查，结果都进主上下文',{x:X0,y:20,class:'m'},sv);
+  for(let i=0;i<n;i++){const st=i*MIN,prog=Math.max(0,Math.min(MIN,t-st));
+    el('rect',{x:X0+st*sx,y:30,width:MIN*sx-2,height:22,fill:'none',stroke:'var(--line)'},sv);
+    if(prog)el('rect',{x:X0+st*sx,y:30,width:prog*sx-2,height:22,fill:'var(--amber)',opacity:0.85},sv);
+    txt('方向'+(i+1),{x:X0+st*sx+4,y:46,class:'m'},sv)}
+  const sDone=Math.min(n,Math.floor(t/MIN)),sCtx=sDone*T;
+  el('rect',{x:X0,y:62,width:Math.min(600,sCtx/160000*600),height:12,fill:'var(--amber)'},sv);txt('主上下文 '+sCtx,{x:X0,y:90,class:'m'},sv);
+  txt('主 Agent + 子 Agent：并行查，只收报告',{x:X0,y:125,class:'m'},sv);
+  const mp=Math.min(MIN,t);
+  for(let i=0;i<n;i++){const y=135+i*16;el('rect',{x:X0,y,width:MIN*sx-2,height:12,fill:'none',stroke:'var(--line)'},sv);
+    if(mp)el('rect',{x:X0,y,width:mp*sx-2,height:12,fill:'var(--muted)',opacity:mp>=MIN?0.3:0.8},sv);
+    txt('子 Agent '+(i+1)+(mp>=MIN?' 窗口已丢弃':''),{x:X0+MIN*sx+6,y:y+10,class:'m'},sv)}
+  const mDone=t>=MIN,mCtx=mDone?n*REP:0,mTime=mDone?Math.min(t,MIN+2):t;
+  if(t>MIN)el('rect',{x:X0+MIN*sx,y:135+n*16+4,width:2*sx-2,height:12,fill:'var(--accent)'},sv),txt('汇总',{x:X0+(MIN+2)*sx+6,y:135+n*16+14,class:'m'},sv);
+  const yb=135+n*16+30;el('rect',{x:X0,y:yb,width:Math.max(1,mCtx/160000*600),height:12,fill:'var(--accent)'},sv);txt('主上下文 '+mCtx,{x:X0,y:yb+28,class:'m'},sv);
+  const sT=Math.min(t,n*MIN);
+  $('s0').textContent=sT+' / '+(t>=MIN+2?MIN+2:mTime);$('s1').textContent=sCtx+' / '+mCtx;
+  $('s2').textContent=sCtx+' / '+(mDone?n*T+n*REP:0)}
+setupPlayer({captureSeed:1,reset,next},500);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

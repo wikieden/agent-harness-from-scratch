@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniHarness</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 18 章 · MiniHarness 跑剧本：每道闸什么时候起作用</h1>
+<p class="sub">配套讲义：<a href="../lessons/18-wrap-up.html">第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的</a> 第三步。剧本写死了模型每一步发出的工具调用；token 数是编的（系统提示词 500、读文件 1500、跑测试 200），窗口 4000，到 80% 批量省略。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 330"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">调用次数</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">上下文 token</div><div class="v" id="s1">500</div></div>
+<div class="stat"><div class="l">退出状态</div><div class="v" id="s2">–</div></div>
+</div>
+<div class="row"><label>剧本</label><select id="sc">
+<option value="notest">没测就交</option><option value="rm">想删目录</option><option value="ok">正常</option>
+<option value="fmt">格式一直错</option><option value="rep">反复读同一个文件</option><option value="big">读三个大文件</option>
+</select></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 左边是剧本（模型每一步的调用），当前这步高亮。② 中间七道闸，本步起作用的那道亮起来：步数、schema、重复、破坏性命令、只追加、压缩、提交前验证。③ 右边是消息列表，条的长短是 token 数；被省略的工具结果变成细条。④ 拒绝提交、拦下删除命令时不退出，而是把原因交给模型；只有熔断、重复、步数上限、成功提交才结束。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const R={tool:'read_file',args:{path:'a.py'}},T={tool:'run_tests',pass:true},S={tool:'submit'},B={tool:'bash',args:{cmd:'ls && rm -rf src'}};
+const rd=x=>({tool:'read_file',args:{path:x+'.py'}});
+const SC={ok:[R,T,S],notest:[R,S,T,S],fmt:[null,null,null,null,null],rep:[R,R,R,R,R],big:[rd('a'),rd('b'),rd('c'),T,S],rm:[B,T,S]};
+const REQ={read_file:['path'],run_tests:[],bash:['cmd'],submit:[]};
+const GATES=['步数上限','schema 校验','重复检测','破坏性命令','只追加','批量压缩','提交前验证'];
+let sc,script,i,msgs,fmt,fps,passed,status,lit,log,W=4000,win;
+$('sc').onchange=()=>{ANIM.stop();ANIM.reset(0)};
+function reset(){sc=$('sc').value;script=SC[sc];i=0;msgs=[{role:'system',t:500,label:'系统提示词'}];fmt=0;fps={};passed=false;status=null;lit=[];log='';win=sc==='rep'?6000:4000;draw()}
+const ctx=()=>msgs.reduce((a,m)=>a+m.t,0);
+function next(){if(status){if(CAPTURE&&sc==='notest'){$('sc').value='rm';reset();return true}return false}
+  lit=[];if(i>=10){status='LimitsExceeded';lit=[0];draw();return true}
+  const c=script[Math.min(i,script.length-1)];i++;lit.push(0);
+  if(!c||!(c.tool in REQ)||REQ[c.tool].some(k=>!(c.args||{})[k])){fmt++;lit.push(1);msgs.push({role:'tool',t:30,label:'格式错误：请按 schema 调用'});
+    if(fmt>=3)status='RepeatedFormatError';draw();return true}
+  fmt=0;const fp=JSON.stringify(c);fps[fp]=(fps[fp]||0)+1;if(fps[fp]>=3){lit.push(2);status='RepeatedAction';draw();return true}
+  let out,t;
+  if(c.tool==='bash'&&/(^|[;&|]\s*)(\S*\/)?(rm|shred|dd|mkfs)\b/.test(c.args.cmd)){lit.push(3);out='拒绝：破坏性命令需人工批准';t=30}
+  else if(c.tool==='read_file'){out='读 '+c.args.path;t=1500}
+  else if(c.tool==='run_tests'){passed=c.pass;out=passed?'测试全部通过':'2 个测试失败';t=200}
+  else if(c.tool==='submit'){lit.push(6);if(!passed){out='拒绝提交：先跑通测试';t=30}else{status='Submitted';draw();return true}}
+  else{out='ok';t=100}
+  msgs.push({role:'tool',t,label:out});lit.push(4);
+  if(ctx()>=0.8*win){let ch=false;msgs.slice(1,-2).forEach(m=>{if(m.role==='tool'&&m.t>50){m.t=20;m.label='[已省略，可读回]';ch=true}});if(ch)lit.push(5)}
+  draw();return true}
+function draw(){clear(sv);
+  txt('剧本',{x:10,y:18,class:'m'},sv);
+  script.forEach((c,j)=>{const y=28+j*30;const cur=j===i-1;el('rect',{x:10,y,width:170,height:24,rx:4,fill:cur?'var(--amber)':'var(--card)',stroke:'var(--line)',opacity:cur?0.85:1},sv);
+    txt(c?(c.tool+(c.args?' '+Object.values(c.args)[0]:'')+(c.tool==='run_tests'?'（过）':'')):'（格式错误）',{x:16,y:y+16,class:'m'},sv)});
+  txt('闸',{x:200,y:18,class:'m'},sv);
+  GATES.forEach((g,j)=>{const y=28+j*30,on=lit.includes(j);el('rect',{x:200,y,width:120,height:24,rx:4,fill:on?'var(--accent)':'var(--card)',stroke:'var(--line)',opacity:on?0.9:1},sv);
+    txt(g,{x:206,y:y+16,class:'m',fill:on?'#fff':'var(--text)'},sv)});
+  txt('消息（条长 = token）',{x:340,y:18,class:'m'},sv);
+  msgs.slice(-9).forEach((m,j)=>{const y=28+j*30;el('rect',{x:340,y:y+2,width:Math.max(4,m.t/1500*120),height:m.t<=30?8:20,fill:m.role==='system'?'var(--muted)':'var(--teal)'},sv);
+    txt(m.label,{x:470,y:y+16,class:'m'},sv)});
+  const c=ctx();el('rect',{x:340,y:300,width:300,height:12,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:340,y:300,width:Math.min(300,c/win*300),height:12,fill:c>=0.8*win?'var(--bad)':'var(--accent)'},sv);
+  el('line',{x1:340+0.8*300,y1:296,x2:340+0.8*300,y2:316,stroke:'var(--muted)','stroke-dasharray':'3 3'},sv);
+  txt('上下文 / 窗口（虚线 80%）',{x:340,y:292,class:'m'},sv);
+  $('s0').textContent=i;$('s1').textContent=c;$('s2').textContent=status||'运行中'}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

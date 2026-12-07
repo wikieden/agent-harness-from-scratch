@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>混合检索融合</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 6 章 · 混合检索：两路排名按 1/(k + rank) 融合</h1>
+<p class="sub">配套讲义：<a href="../lessons/06-memory-retrieval.html">第 6 章 · 记忆与知识：存在哪、怎么存、怎么找回来</a> 第三步。查询"HTTP 403 怎么解决"，两路排名是编的。<br>缩写：RRF = Reciprocal Rank Fusion（倒数 / 排名 / 融合）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 260"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已加的贡献</div><div class="v" id="s0">0 / 8</div></div>
+<div class="stat"><div class="l">本步</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">当前第一</div><div class="v" id="s2">–</div></div>
+</div>
+<div class="row ctl"><label>平滑常数 k</label><input type="range" id="K" min="1" max="120" step="1" value="60"><span id="Kv">60</span></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 左边两列是稠密、稀疏两路各自的排名。② 每一步把某一路里某个名次的 1/(k + rank) 加到对应文档上，右边条形是总分。③ k = 60 时，两路都排得靠前的"HTTP 403 报错排查"0.03252 第一；只在一路里第一的"服务器错误综述"0.03202 第二。④ 把 k 拖到 1：第 1 名拿 0.5、第 4 名只拿 0.2，名次差被放大；拖大：各名次的分越来越接近。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const DENSE=['服务器错误综述','HTTP 403 报错排查','权限被拒绝怎么办','nginx 403 配置'];
+const SPARSE=['HTTP 403 报错排查','nginx 403 配置','403 状态码列表','服务器错误综述'];
+const DOCS=['HTTP 403 报错排查','服务器错误综述','nginx 403 配置','权限被拒绝怎么办','403 状态码列表'];
+const STEPS=[];for(let r=0;r<4;r++){STEPS.push(['稠密',r]);STEPS.push(['稀疏',r])}
+let i,score,last;
+$('K').oninput=()=>{$('Kv').textContent=$('K').value;ANIM.stop();ANIM.reset(0)};
+function reset(){i=0;score={};DOCS.forEach(d=>score[d]=0);last=null;draw()}
+function next(){if(i>=STEPS.length)return false;const k=+$('K').value;const [route,r]=STEPS[i];
+  const doc=(route==='稠密'?DENSE:SPARSE)[r];const add=1/(k+r+1);score[doc]+=add;last={route,r,doc,add};i++;draw();return true}
+function draw(){clear(sv);const k=+$('K').value;
+  const col=(x,title,list,route)=>{txt(title,{x,y:24,class:'m'},sv);
+    list.forEach((d,r)=>{const y=40+r*44;const on=last&&last.route===route&&last.r===r;
+      el('rect',{x,y,width:170,height:34,rx:5,fill:on?'var(--amber)':'var(--card)',stroke:'var(--line)'},sv);
+      txt((r+1)+'. '+d,{x:x+8,y:y+15,class:'m'},sv);txt('+'+(1/(k+r+1)).toFixed(4),{x:x+8,y:y+29,class:'m',fill:'var(--muted)'},sv)})};
+  col(10,'稠密（懂语义）',DENSE,'稠密');col(195,'稀疏（认字面）',SPARSE,'稀疏');
+  txt('RRF 总分（排序后）',{x:395,y:24,class:'m'},sv);
+  const sorted=DOCS.slice().sort((a,b)=>score[b]-score[a]);const mx=2/(k+1);
+  sorted.forEach((d,j)=>{const y=40+j*44;const w=score[d]/mx*240;
+    txt(d,{x:395,y:y+13,class:'m'},sv);
+    el('rect',{x:395,y:y+18,width:Math.max(1,w),height:12,fill:last&&last.doc===d?'var(--amber)':'var(--accent)'},sv);
+    txt(score[d].toFixed(5),{x:400+Math.max(1,w),y:y+28,class:'m'},sv)});
+  $('s0').textContent=i+' / 8';$('s1').textContent=last?`${last.route}第 ${last.r+1} 名 → ${last.doc}`:'–';
+  $('s2').textContent=i?sorted[0]:'–'}
+setupPlayer({captureSeed:1,reset,next},700);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

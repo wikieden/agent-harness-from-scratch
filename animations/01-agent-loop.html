@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReAct 循环与轨迹</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 1 章 · Agent 循环：模型出一步，Harness 执行，结果写回轨迹</h1>
+<p class="sub">配套讲义：<a href="../lessons/01-agent-and-harness.html">第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness</a> 第二至四步。多币种汇总题，汇率是编的（EUR 1.08、GBP 1.27、JPY 0.0067）。<br>缩写：LLM = Large Language Model（大语言模型）；ReAct = Reasoning + Acting（推理 + 行动）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 470"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">模型调用</div><div class="v" id="s1">0</div></div>
+<div class="stat"><div class="l">工具调用</div><div class="v" id="s2">0</div></div>
+<div class="stat"><div class="l">轨迹消息数</div><div class="v" id="s3">0</div></div>
+</div>
+<div class="row"><label><input type="checkbox" id="rate" checked> 工具表里有 get_rate</label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 上方三个框，高亮的是这一拍谁在干活：Model 只出"下一步"，Harness 查工具表、执行、把结果写回，Environment 是被查询的汇率服务和计算器（第二步）。② 下方轨迹每拍追加一条，右侧灰条是这条消息加进来后轨迹的总长度，只增不减（第三步）。③ 去掉勾选 get_rate 再播放：模型照样想查汇率，但这个动作不存在，观察变成错误，只能回答"无法完成"（第四步）。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const BOX=[{k:'model',x:30,label:'Model（LLM）',sub:'看上下文，决定下一步'},{k:'harness',x:250,label:'Harness',sub:'校验、执行、写回'},{k:'env',x:470,label:'Environment',sub:'汇率服务 · 计算器'}];
+const boxes={};
+BOX.forEach(b=>{const g=el('g',{},sv);const r=el('rect',{x:b.x,y:14,width:180,height:62,rx:10,fill:'var(--bg)',stroke:'var(--line)','stroke-width':1.5},g);
+  txt(b.label,{x:b.x+90,y:40,'text-anchor':'middle'},g);txt(b.sub,{x:b.x+90,y:60,'text-anchor':'middle',class:'m'},g);boxes[b.k]=r});
+el('line',{x1:210,y1:45,x2:250,y2:45,stroke:'var(--muted)'},sv);el('line',{x1:430,y1:45,x2:470,y2:45,stroke:'var(--muted)'},sv);
+const cap=txt('',{x:340,y:100,'text-anchor':'middle',class:'m'},sv);
+txt('轨迹（每次调模型时整段送进去）',{x:30,y:126},sv);txt('累计长度',{x:560,y:126,class:'m'},sv);
+const rows=el('g',{},sv);
+const COL={user:'var(--purple)',assistant:'var(--accent)',tool:'var(--teal)',error:'var(--bad)'};
+let ev,f;
+function script(hasRate){
+  const E=[];const add=(who,role,text,cap)=>E.push({who,role,text,cap});
+  add('harness','user','用户：算 Q1–Q4（USD/EUR/GBP/JPY）年度总收入和季度平均','Harness 把用户请求放进轨迹');
+  add('model','assistant','思考：三个汇率互不依赖，一起查 → get_rate × 3','Model 第 1 次调用：一次发 3 个工具调用');
+  const cur=[['EUR',1.08],['GBP',1.27],['JPY',0.0067]];
+  if(hasRate){
+    cur.forEach(([c,v])=>add('env','tool',`观察：get_rate(${c}) → ${v}`,`Harness 执行 get_rate(${c})，环境返回汇率`));
+    add('model','assistant','思考：汇率齐了 → calculate("2.5+2.1*1.08+1.8*1.27+380*0.0067")','Model 第 2 次调用：交给计算器');
+    add('env','tool','观察：calculate → 9.6','Harness 执行 calculate，环境返回 9.6');
+    add('model','assistant','回答：年度总收入 9.6 百万美元，季度平均 2.4（无工具调用 → 结束）','Model 第 3 次调用：没有工具调用，循环结束');
+  }else{
+    cur.forEach(([c])=>add('harness','error',`观察：tool 'get_rate' does not exist`,`工具表里没有 get_rate：Harness 返回错误观察，不让程序崩`));
+    add('model','assistant','回答：无法完成，没有可用的汇率工具（无工具调用 → 结束）','Model 第 2 次调用：动作空间里没有它要的动作，只能如实说');
+  }
+  let acc=0;E.forEach(e=>{acc+=e.text.length*3+20;e.acc=acc});return E}
+function reset(){ev=script($('rate').checked);f=0;draw()}
+function next(){if(f>=ev.length)return false;f++;draw();return true}
+$('rate').onchange=()=>{ANIM.stop();ANIM.reset(0)};
+function draw(){clear(rows);const shown=ev.slice(0,f);const maxAcc=ev[ev.length-1].acc;
+  Object.values(boxes).forEach(r=>{r.setAttribute('stroke','var(--line)');r.setAttribute('fill','var(--bg)')});
+  if(f>0){const e=ev[f-1];const r=boxes[e.who];r.setAttribute('stroke',e.role==='error'?'var(--bad)':'var(--accent)');r.setAttribute('fill','var(--accent-bg)');cap.textContent=e.cap}else cap.textContent='按 ▶ 播放或 → 单步';
+  shown.forEach((e,i)=>{const y=140+i*36;
+    el('rect',{x:30,y,width:6,height:26,fill:COL[e.role]},rows);
+    txt(e.role==='error'?'tool':e.role,{x:44,y:y+17,class:'m'},rows);
+    const t=e.text.length>40?e.text.slice(0,40)+'…':e.text;txt(t,{x:112,y:y+17},rows);
+    el('rect',{x:560,y:y+6,width:100*e.acc/maxAcc,height:14,rx:3,fill:'var(--line)'},rows)});
+  $('s1').textContent=shown.filter(e=>e.role==='assistant').length;
+  $('s2').textContent=shown.filter(e=>e.role==='tool'||e.role==='error').length;
+  $('s3').textContent=shown.length}
+setupPlayer({captureSeed:1,reset,next},1100);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>附录 · 缩写与术语表 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
+<h1 id="_1">附录 · 缩写与术语表</h1>
+<blockquote>
+<p>《从零造 Agent Harness》全书的缩写、术语和论文名。每章开头的"本章缩写"行里出现过的都收在这里，按字母排。新章节写完时同步补。</p>
+</blockquote>
+<h2 id="_2">缩写</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A2A</td>
+<td>Agent-to-Agent (Protocol)</td>
+<td>智能体 / 到 / 智能体：跨组织 Agent 之间通信的协议</td>
+<td><a href="../lessons/13-multi-agent.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>ACI</td>
+<td>Agent-Computer Interface</td>
+<td>智能体 / 计算机 / 接口：模型和计算机之间的命令与反馈格式</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>ACP</td>
+<td>Agent Client Protocol</td>
+<td>智能体 / 客户端 / 协议：让编辑器或其他程序驱动 coding agent 的协议</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>API</td>
+<td>Application Programming Interface</td>
+<td>应用 / 编程 / 接口：程序调用另一个程序的约定</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>BGPD</td>
+<td>Behavior-Guided Progressive Disclosure</td>
+<td>行为 / 引导 / 渐进 / 披露：Harness Handbook 里从行为描述一层层找到实现代码的方法</td>
+<td><a href="../lessons/12-harness-engineering.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>BM25</td>
+<td>Best Matching 25</td>
+<td>最佳 / 匹配，第 25 个变体：稀疏检索的打分公式</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>CI</td>
+<td>Continuous Integration</td>
+<td>持续 / 集成：代码一提交就自动跑测试和检查的流水线</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>CLI</td>
+<td>Command-Line Interface</td>
+<td>命令行 / 界面</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>DPO</td>
+<td>Direct Preference Optimization</td>
+<td>直接 / 偏好 / 优化：用"选中 vs 被拒"的偏好对直接训练</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>DSL</td>
+<td>Domain-Specific Language</td>
+<td>领域 / 专用 / 语言：如 Codex 的补丁格式</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>ETCSOVG</td>
+<td>Execution, Tool, Context, Scheduling, Observability, Verification, Governance</td>
+<td>执行 / 工具 / 上下文 / 调度 / 可观测 / 验证 / 治理：Harness Card 的七层</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>FIFO</td>
+<td>First In, First Out</td>
+<td>先进 / 先出：MemGPT 主上下文里的消息队列</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>GAN</td>
+<td>Generative Adversarial Network</td>
+<td>生成 / 对抗 / 网络：generator / evaluator 分工的灵感来源</td>
+<td><a href="../lessons/11-long-running.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>GRPO</td>
+<td>Group Relative Policy Optimization</td>
+<td>组 / 相对 / 策略 / 优化：同一任务跑一组，按组内相对好坏更新</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>HCI</td>
+<td>Human-Computer Interaction</td>
+<td>人 / 计算机 / 交互</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>HyperText Transfer Protocol</td>
+<td>超文本 / 传输 / 协议：429 限流、503 服务不可用都是它的状态码</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>HV</td>
+<td>Harness-induced Variance</td>
+<td>harness / 引起的 / 方差：固定模型、换 harness 时分数的方差</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>IDE</td>
+<td>Integrated Development Environment</td>
+<td>集成 / 开发 / 环境：写代码用的编辑器 + 工具套件</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>IPC</td>
+<td>Inter-Process Communication</td>
+<td>进程 / 间 / 通信：共享内存和消息传递两大范式</td>
+<td><a href="../lessons/13-multi-agent.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>JIT</td>
+<td>Just-In-Time</td>
+<td>刚好 / 及时：用到时才取；JIT 检索 = 只留路径等指针，需要时再用工具读</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>JavaScript Object Notation</td>
+<td>JavaScript 对象写法：一种文本数据格式</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>KL</td>
+<td>Kullback–Leibler divergence</td>
+<td>KL 散度：两个分布差多远</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>KV</td>
+<td>Key–Value</td>
+<td>键 / 值：注意力里每个 token 算出的两组向量，可缓存复用</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Large Language Model</td>
+<td>大 / 语言 / 模型</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>LM</td>
+<td>Language Model</td>
+<td>语言模型</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>Low-Rank Adaptation</td>
+<td>低秩 / 适配：只训练少量低秩矩阵的微调方法</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>LSP</td>
+<td>Language Server Protocol</td>
+<td>语言 / 服务器 / 协议：编辑器查定义、报错用的协议</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>M1–M3</td>
+<td>Mechanism 1–3</td>
+<td>机制 1–3：论文 2609.20804 里的省略 / 召回 / 摘要三种上下文管理手法</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>MCE</td>
+<td>Meta Context Engineering</td>
+<td>元 / 上下文 / 工程：外层循环优化"上下文怎么构造"的方法</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Model Context Protocol</td>
+<td>模型 / 上下文 / 协议：把工具和数据源接给模型的开放协议</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>MRR</td>
+<td>Mean Reciprocal Rank</td>
+<td>平均 / 倒数 / 排名：第一个对的结果排多靠前</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>MTok</td>
+<td>Million Tokens</td>
+<td>百万 token，API 计价单位</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>MV</td>
+<td>Model-induced Variance</td>
+<td>模型 / 引起的 / 方差：固定 harness、换模型时分数的方差</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>nDCG</td>
+<td>normalized Discounted Cumulative Gain</td>
+<td>归一化 / 折损 / 累积 / 增益：整份检索结果列表的质量</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>NLAH</td>
+<td>Natural-Language Agent Harnesses</td>
+<td>自然语言 / 智能体 / 驾驭层：论文 arXiv 2603.25723 的简称，做了 harness 部件消融</td>
+<td><a href="../lessons/12-harness-engineering.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>OOD</td>
+<td>Out-Of-Distribution</td>
+<td>分布 / 外：训练时没见过的输入</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>Outcome Reward Model</td>
+<td>结果 / 奖励 / 模型：只在结束时判成败</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>OS</td>
+<td>Operating System</td>
+<td>操作系统</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>pp</td>
+<td>percentage points</td>
+<td>百分 / 点：两个百分比之差（10% → 45% 是提高 35 pp）</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>PPO</td>
+<td>Proximal Policy Optimization</td>
+<td>近端 / 策略 / 优化：带价值模型、每次更新别改太多</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>PR</td>
+<td>Pull Request</td>
+<td>拉取 / 请求：提交代码、申请合并</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>PRM</td>
+<td>Process Reward Model</td>
+<td>过程 / 奖励 / 模型：对中间步骤给反馈</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>PTC</td>
+<td>Programmatic Tool Calling</td>
+<td>程序化 / 工具 / 调用：模型写代码在沙箱里调工具，只把结论带回上下文</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>QA</td>
+<td>Quality Assurance</td>
+<td>质量 / 保证：测试验收</td>
+<td><a href="../lessons/11-long-running.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Retrieval-Augmented Generation</td>
+<td>检索 / 增强 / 生成：先查资料再回答</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>ReAct</td>
+<td>Reasoning + Acting</td>
+<td>推理 + 行动：思考和工具调用交替的循环</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>RFT</td>
+<td>Rejection-sampling Fine-Tuning</td>
+<td>拒绝采样 / 微调：多采样、留下验证通过的再 SFT</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>RL</td>
+<td>Reinforcement Learning</td>
+<td>强化 / 学习</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>RLEF</td>
+<td>Reinforcement Learning from Execution Feedback</td>
+<td>基于执行反馈的强化学习</td>
+<td><a href="../lessons/13-multi-agent.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>RLVR</td>
+<td>Reinforcement Learning with Verifiable Rewards</td>
+<td>可验证奖励的强化学习</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>RRF</td>
+<td>Reciprocal Rank Fusion</td>
+<td>倒数 / 排名 / 融合：按 1/(k + rank) 合并多路检索结果</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>RSI</td>
+<td>Recursive Self-Improvement</td>
+<td>递归 / 自我 / 改进</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>SDK</td>
+<td>Software Development Kit</td>
+<td>软件 / 开发 / 工具包</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>SE</td>
+<td>Standard Error</td>
+<td>标准 / 误差：同样的实验重做一次，成功率大概会差多少</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>SFT</td>
+<td>Supervised Fine-Tuning</td>
+<td>监督 / 微调：用示范对做极大似然训练</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>SOP</td>
+<td>Standard Operating Procedure</td>
+<td>标准 / 操作 / 流程：一步一步的操作手册</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>SOTA</td>
+<td>State Of The Art</td>
+<td>当前最好水平</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>Structured Query Language</td>
+<td>结构化 / 查询 / 语言：数据库查询语言</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure Shell</td>
+<td>安全 / 外壳：远程登录协议</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>stdio</td>
+<td>standard input/output</td>
+<td>标准 / 输入输出：MCP 本地传输方式</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>SWE</td>
+<td>Software Engineering</td>
+<td>软件工程（SWE-bench、SWE-agent 的 SWE）</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>T0–T4</td>
+<td>Tier 0–4</td>
+<td>档位 0–4：论文 2609.20804 的五档上下文管理（不管理 / 省略 / 省略 + 召回 / 摘要 / 分阶段全用）</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>Term Frequency–Inverse Document Frequency</td>
+<td>词 / 频率 – 逆 / 文档 / 频率：词越常见于本文、越少见于语料，权重越大</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>TODO</td>
+<td>to do</td>
+<td>待办（todo.md：Agent 自己维护的待办清单）</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>TTFT</td>
+<td>Time To First Token</td>
+<td>首个 token 出来要等多久</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>USD</td>
+<td>United States Dollar</td>
+<td>美元</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>XML</td>
+<td>eXtensible Markup Language</td>
+<td>可扩展 / 标记 / 语言：<code>&lt;tag&gt;…&lt;/tag&gt;</code> 这种写法，提示词里用来分节</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>YAML</td>
+<td>YAML Ain't Markup Language</td>
+<td>"YAML 不是标记语言"：SKILL.md 开头元数据用的配置格式</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">术语</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent</td>
+<td>—</td>
+<td>LLM 自己决定用哪个工具、下一步做什么、何时停的系统</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>工作流（workflow）</td>
+<td>—</td>
+<td>步骤写死在代码路径里，LLM 只是其中一环</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>—</td>
+<td>Agent 边界内、模型之外的运行与治理层：上下文管理 + 工具接口 + 约束 + 验证 + 纠正</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>Environment（环境）</td>
+<td>—</td>
+<td>被 Agent 观察和改变的东西：文件、网页、数据库、用户、其他 Agent</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>轨迹（trajectory）</td>
+<td>—</td>
+<td>一次任务里累积的消息序列：用户请求、模型决定、工具结果</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>观察空间 / 动作空间</td>
+<td>—</td>
+<td>模型能看到的信息 / 能发出的动作；由上下文和工具划定</td>
+<td><a href="../lessons/01-agent-and-harness.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>无状态（stateless）</td>
+<td>—</td>
+<td>API 不记得上一次请求，历史要每次重发</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>前缀缓存（prompt cache）</td>
+<td>—</td>
+<td>和上一次请求开头相同的部分复用已算好的 KV，按低价计费</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>重复检测 / 次数上限</td>
+<td>—</td>
+<td>循环的两道兜底闸：同一调用重复 N 次就停 / 到 max_iterations 就停</td>
+<td><a href="../lessons/02-messages-loop-cost.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>工具 schema</td>
+<td>—</td>
+<td>用 JSON Schema 写的参数说明：名字、类型、必填、取值范围</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>命名空间（namespacing）</td>
+<td>—</td>
+<td>按服务 / 资源给工具名加前缀，帮模型分清边界</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>护栏（guardrail）</td>
+<td>—</td>
+<td>在动作生效前拦住常见错误，例如编辑后先跑 linter</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>poka-yoke（防呆）</td>
+<td>—</td>
+<td>改设计让错误很难犯，例如只收绝对路径</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>消融（ablation）</td>
+<td>—</td>
+<td>一次只改一个设计，看指标变化</td>
+<td><a href="../lessons/03-tool-design.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>context rot（上下文腐烂）</td>
+<td>—</td>
+<td>上下文越长，模型准确回忆其中信息的能力越差</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>注意力预算（attention budget）</td>
+<td>—</td>
+<td>把上下文当有限资源：每个 token 都在摊薄注意力</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>提示词高度（altitude）</td>
+<td>—</td>
+<td>系统提示词的具体程度：太低是硬编码 if-else，太高是空泛指导</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>遮住而不是删掉（mask, don't remove）</td>
+<td>—</td>
+<td>工具定义不变，用解码掩码 / 回复预填限制本轮能选的动作</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>回复预填（prefill）</td>
+<td>—</td>
+<td>替模型写好回复的开头（如工具名前缀），约束它接着生成什么</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>Agent 状态栏</td>
+<td>—</td>
+<td>Harness 把进度、计数、时间等运行时状态提炼成一条消息，追加在上下文末尾</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>复述（recitation）</td>
+<td>—</td>
+<td>不断改写 todo 清单，把总目标反复写到上下文末尾</td>
+<td><a href="../lessons/04-context-engineering.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>上下文焦虑（context anxiety）</td>
+<td>—</td>
+<td>模型觉得窗口快用完了，在任务没做完时提前收尾</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>压缩（compaction）</td>
+<td>—</td>
+<td>把接近窗口上限的历史总结掉，用摘要开一个新上下文接着干</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>省略（elision）</td>
+<td>—</td>
+<td>把陈旧工具结果的正文换成一行存根</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>召回（recall）</td>
+<td>—</td>
+<td>省略前把原文存进文件，需要时用工具读回，使省略可逆</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>软阈值 / 硬阈值（<span class="arithmatex">\(B_1\)</span> / <span class="arithmatex">\(B_2\)</span>）</td>
+<td>—</td>
+<td>上下文过 <span class="arithmatex">\(B_1\)</span> 先省略，过 <span class="arithmatex">\(B_2\)</span> 再摘要</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>可恢复压缩（restorable compression）</td>
+<td>—</td>
+<td>拿掉正文但留下 URL 或路径，随时能读回来（Manus）</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>子 Agent 隔离</td>
+<td>—</td>
+<td>把会产生大量中间内容的任务交给子 Agent，只收回一段结论</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>结构化笔记（structured note-taking）</td>
+<td>—</td>
+<td>Agent 定期把进度写进上下文外的文件（todo、NOTES.md），以后读回</td>
+<td><a href="../lessons/05-compaction-isolation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>轨迹 vs 长期记忆</td>
+<td>—</td>
+<td>轨迹是一次运行的原始记录，只追加；长期记忆跨会话提炼，常改写</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>Advanced JSON Cards</td>
+<td>—</td>
+<td>带来源背景、主体、关系、时间的结构化记忆卡片，能消歧</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>稠密检索 / 稀疏检索</td>
+<td>—</td>
+<td>向量 + 余弦相似度，懂语义 / 关键词精确匹配（BM25），认字面</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>混合检索</td>
+<td>—</td>
+<td>两路召回 → RRF 融合 → 跨编码器重排</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>智能体化 RAG（Agentic RAG）</td>
+<td>—</td>
+<td>检索做成工具，Agent 自己决定查什么、查几次</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>上下文感知检索（Contextual Retrieval）</td>
+<td>—</td>
+<td>入库前给每个块加一句出处前缀</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>内存压力（memory pressure）</td>
+<td>—</td>
+<td>MemGPT 在上下文到 70% 时插入的警告</td>
+<td><a href="../lessons/06-memory-retrieval.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>—</td>
+<td>一个装着 SKILL.md 的文件夹：元数据 + 正文 + 附带文件，按需加载</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>渐进披露（progressive disclosure）</td>
+<td>—</td>
+<td>目录常驻，正文和细节用到再读</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>工具搜索（Tool Search Tool）</td>
+<td>—</td>
+<td>工具定义标 defer_loading，搜到才展开进上下文</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>工具描述投毒 / 同名工具遮蔽</td>
+<td>—</td>
+<td>MCP 的两类风险：description 夹带指令 / 恶意服务器提供同名工具</td>
+<td><a href="../lessons/07-skills-mcp-code.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>增强的 LLM（augmented LLM）</td>
+<td>—</td>
+<td>LLM + 检索 + 工具 + 记忆，所有编排模式的积木</td>
+<td><a href="../lessons/08-orchestration.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>提示链、路由、并行、编排者–执行者、评估者–优化者</td>
+<td>—</td>
+<td>Anthropic 的五种工作流模式</td>
+<td><a href="../lessons/08-orchestration.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>复合错误（compounding errors）</td>
+<td>—</td>
+<td>每步成功率 p，n 步全对只有 pⁿ</td>
+<td><a href="../lessons/08-orchestration.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>唯一匹配契约</td>
+<td>—</td>
+<td>编辑工具要求 old_string 在文件里恰好出现一次</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>Agentless</td>
+<td>—</td>
+<td>定位 → 修复 → 验证的固定三阶段流程，不让 LLM 决定下一步</td>
+<td><a href="../lessons/09-coding-agent.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>故障安全默认值（fail-safe default）</td>
+<td>—</td>
+<td>没登记的工具按最高风险处理</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>致命三要素（lethal trifecta）</td>
+<td>—</td>
+<td>私有数据 + 不可信输入 + 对外通信，三者齐备攻击路径闭合</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>指数退避 + 抖动</td>
+<td>—</td>
+<td>重试等待按 2^k 增长并乘随机系数，避免同时重试</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>熔断器（circuit breaker）</td>
+<td>—</td>
+<td>连续失败 N 次就不再尝试这条路径</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>死亡螺旋</td>
+<td>—</td>
+<td>错误处理逻辑自己又调 LLM、又出错的连锁</td>
+<td><a href="../lessons/10-constrain-verify-correct.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>initializer agent / 特性清单</td>
+<td>—</td>
+<td>第一个会话只搭环境；全部特性先标 passes: false，只许改这个字段</td>
+<td><a href="../lessons/11-long-running.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>上下文重置（context reset）</td>
+<td>—</td>
+<td>清空窗口开新 Agent + 结构化交接，区别于原地压缩</td>
+<td><a href="../lessons/11-long-running.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>planner / generator / evaluator</td>
+<td>—</td>
+<td>规格扩写、一次一个特性实现、像用户一样验收的三个角色</td>
+<td><a href="../lessons/11-long-running.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>Harness 工程</td>
+<td>—</td>
+<td>每发现 Agent 犯一个错，就改环境让它再也不犯</td>
+<td><a href="../lessons/12-harness-engineering.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>守卫（guard）</td>
+<td>—</td>
+<td>在动作生效前执行的脚本 / hook / linter，强制规则</td>
+<td><a href="../lessons/12-harness-engineering.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>共享上下文 / 不共享上下文</td>
+<td>—</td>
+<td>后一个 Agent 接完整轨迹 / 各自独立、靠显式通信</td>
+<td><a href="../lessons/13-multi-agent.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>拜占庭故障</td>
+<td>—</td>
+<td>部件还在工作但给出错误信息；Agent 的故障天生是这种</td>
+<td><a href="../lessons/13-multi-agent.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>乐观锁（optimistic locking）</td>
+<td>—</td>
+<td>写时带读时的版本号，版本变了就拒绝</td>
+<td><a href="../lessons/13-multi-agent.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>任务 / 尝试 / 评分器 / 轨迹 / 终态</td>
+<td>—</td>
+<td>评估的五个词：一道题、跑一次、打分逻辑、完整记录、环境最终状态</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>pass@k / pass^k</td>
+<td>—</td>
+<td>k 次独立尝试至少一次成功 / 全部成功</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>FAIL_TO_PASS / PASS_TO_PASS</td>
+<td>—</td>
+<td>SWE-bench Verified 的两组测试：问题解决了 / 没弄坏别的</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>rubric 与一票否决</td>
+<td>—</td>
+<td>LLM 评判用的加权评分标准，踩中否决项直接 0 分</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>失败归因</td>
+<td>—</td>
+<td>在失败轨迹里定位第一个出错的步骤</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>能力评估 / 回归评估</td>
+<td>—</td>
+<td>起点低、给团队爬坡 / 应接近 100%、掉分就是坏了</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>配对比较（McNemar）</td>
+<td>—</td>
+<td>两个配置跑同一批题，只看结果不同的题</td>
+<td><a href="../lessons/14-evaluation.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>约束瓶颈论点（Binding Constraint Thesis）</td>
+<td>—</td>
+<td>能力相近的前沿模型之间，长程任务成绩更多由 harness 决定</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>排名反转</td>
+<td>—</td>
+<td>一对模型在两个 harness 下谁高谁低颠倒</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>翻转率（flip rate）</td>
+<td>—</td>
+<td>两次运行里一次过、一次挂的题占比；重跑的翻转率是噪声的尺子</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>失败指纹</td>
+<td>—</td>
+<td>某个 harness 特有、换模型也不变的失败类型分布</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>空转轮 / 等待税</td>
+<td>—</td>
+<td>既不改文件也不发新命令的轮次；人在旁边要多等的时间</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>Harness Card</td>
+<td>—</td>
+<td>按七层（ETCSOVG）披露 harness 配置的卡片</td>
+<td><a href="../lessons/15-harness-hidden-variable.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>四种进化载体</td>
+<td>—</td>
+<td>经验写进知识库 / Prompt 与 Skill / 程序与 harness / 模型参数</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>语言反思（Reflexion）</td>
+<td>—</td>
+<td>把失败原因写成文字存进记忆，下次尝试带上，不改权重</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>技能库（skill library）</td>
+<td>—</td>
+<td>只收验证过的可执行代码，按描述检索复用（Voyager）</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>提议者（proposer）</td>
+<td>—</td>
+<td>外层循环里负责写新 harness 候选的 Agent（Meta-Harness）</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>harness 蒸馏</td>
+<td>—</td>
+<td>把专用 harness 诱导的行为微调进模型，部署时拿掉 harness（Harness-Zero）</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>待验证区</td>
+<td>—</td>
+<td>新知识、Skill、程序、参数上线前先放的、不服务真实流量的地方</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>睡眠学习</td>
+<td>—</td>
+<td>后台空闲时整合、验证、修剪经验的离线过程</td>
+<td><a href="../lessons/16-self-evolution.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>Mid-training</td>
+<td>—</td>
+<td>在目标分布上继续预训练，补底座没有的知识和基础能力</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>协变量漂移（covariate shift）</td>
+<td>—</td>
+<td>模型一走出示范覆盖的状态，就缺少恢复信号</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>组内相对优势</td>
+<td>—</td>
+<td>(奖励 − 组平均) / 组标准差；全组一样时为 0</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>信用分配（credit assignment）</td>
+<td>—</td>
+<td>多轮任务里把最终结果的功过分给每一步</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+<tr>
+<td>结果奖励 / 过程奖励</td>
+<td>—</td>
+<td>只在结束时判 / 对中间可验证事件给反馈</td>
+<td><a href="../lessons/17-post-training.html">第 17 章</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_4">论文与文章</h2>
+<table>
+<thead>
+<tr>
+<th>简称</th>
+<th>全名</th>
+<th>本地文本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ReAct</td>
+<td>ReAct: Synergizing Reasoning and Acting in Language Models（arXiv 2210.03629）</td>
+<td><code>materials/text/papers/react-2210.03629.txt</code></td>
+</tr>
+<tr>
+<td>SWE-agent</td>
+<td>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering（arXiv 2405.15793）</td>
+<td><code>materials/text/papers/swe-agent-2405.15793.txt</code></td>
+</tr>
+<tr>
+<td>BEA</td>
+<td>Anthropic, Building effective agents（2024-12）</td>
+<td><code>materials/text/articles/anthropic-building-effective-agents.txt</code></td>
+</tr>
+<tr>
+<td>工具文章</td>
+<td>Anthropic, Writing effective tools for agents（2025-09）</td>
+<td><code>materials/text/articles/anthropic-writing-tools-for-agents.txt</code></td>
+</tr>
+<tr>
+<td>Manus</td>
+<td>Context Engineering for AI Agents: Lessons from Building Manus（2025-07）</td>
+<td><code>materials/text/articles/manus-context-engineering.txt</code></td>
+</tr>
+<tr>
+<td>Context engineering</td>
+<td>Anthropic, Effective context engineering for AI agents（2025-09）</td>
+<td><code>materials/text/articles/anthropic-context-engineering.txt</code></td>
+</tr>
+<tr>
+<td>Empirical harness design</td>
+<td>An Empirical Study of Harness Design for Coding Agents：上下文管理、规划、动作空间的对照实验（arXiv 2609.20804）</td>
+<td><code>materials/text/papers/harness-design-empirical-2609.20804.txt</code></td>
+</tr>
+<tr>
+<td>MemGPT</td>
+<td>MemGPT: Towards LLMs as Operating Systems（arXiv 2310.08560）</td>
+<td><code>materials/text/papers/memgpt-2310.08560.txt</code></td>
+</tr>
+<tr>
+<td>Agent Skills</td>
+<td>Anthropic, Equipping agents for the real world with Agent Skills（2025-10）</td>
+<td><code>materials/text/articles/anthropic-agent-skills.txt</code></td>
+</tr>
+<tr>
+<td>Code execution with MCP</td>
+<td>Anthropic, Code execution with MCP（2025-11）</td>
+<td><code>materials/text/articles/anthropic-code-execution-mcp.txt</code></td>
+</tr>
+<tr>
+<td>Advanced tool use</td>
+<td>Anthropic, Introducing advanced tool use（2025-11）</td>
+<td><code>materials/text/articles/anthropic-advanced-tool-use.txt</code></td>
+</tr>
+<tr>
+<td>CodeAct</td>
+<td>Executable Code Actions Elicit Better LLM Agents（arXiv 2402.01030）</td>
+<td><code>materials/text/papers/codeact-2402.01030.txt</code></td>
+</tr>
+<tr>
+<td>Harnessing Agent Skills</td>
+<td>Harnessing Agent Skills: Architectural Patterns and a Reference Architecture for Skill-Mediated LLM Agents（arXiv 2606.20631）</td>
+<td><code>materials/text/papers/harnessing-agent-skills-2606.20631.txt</code></td>
+</tr>
+<tr>
+<td>11 系统源码研究</td>
+<td>Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents — A Source-Code Study of Eleven Systems（arXiv 2609.00006）</td>
+<td><code>materials/text/papers/harness-engineering-11-systems-2609.00006.txt</code></td>
+</tr>
+<tr>
+<td>Agentless</td>
+<td>Agentless: Demystifying LLM-based Software Engineering Agents（arXiv 2407.01489）</td>
+<td><code>materials/text/papers/agentless-2407.01489.txt</code></td>
+</tr>
+<tr>
+<td>长程 harness</td>
+<td>Anthropic, Effective harnesses for long-running agents（2025-11）</td>
+<td><code>materials/text/articles/anthropic-harnesses-long-running.txt</code></td>
+</tr>
+<tr>
+<td>长程应用 harness</td>
+<td>Anthropic, Harness design for long-running application development（2026-03）</td>
+<td><code>materials/text/articles/anthropic-harness-design-long-running-apps.txt</code></td>
+</tr>
+<tr>
+<td>Hashimoto</td>
+<td>Mitchell Hashimoto, My AI Adoption Journey（2026-02）</td>
+<td><code>materials/text/articles/hashimoto-ai-adoption-journey.txt</code></td>
+</tr>
+<tr>
+<td>marmelab</td>
+<td>marmelab, The State Of AI Harness Engineering 2026（2026-09）</td>
+<td><code>materials/text/articles/marmelab-state-of-harness-2026.txt</code></td>
+</tr>
+<tr>
+<td>Harness Handbook</td>
+<td>Harness Handbook: Making Evolving Agent Harnesses Readable, Navigable, and Editable（arXiv 2607.13285）</td>
+<td><code>materials/text/papers/harness-handbook-2607.13285.txt</code></td>
+</tr>
+<tr>
+<td>多 Agent 研究系统</td>
+<td>Anthropic, How we built our multi-agent research system（2025-06）</td>
+<td><code>materials/text/articles/anthropic-multi-agent-research.txt</code></td>
+</tr>
+<tr>
+<td>Cognition</td>
+<td>Cognition, Don't Build Multi-Agents（2025-06）</td>
+<td><code>materials/text/articles/cognition-dont-build-multi-agents.txt</code></td>
+</tr>
+<tr>
+<td>Demystifying evals</td>
+<td>Anthropic, Demystifying evals for AI agents（2026-01）</td>
+<td><code>materials/text/articles/anthropic-demystifying-evals.txt</code></td>
+</tr>
+<tr>
+<td>τ-bench</td>
+<td>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains（arXiv 2406.12045）</td>
+<td><code>materials/text/papers/tau-bench-2406.12045.txt</code></td>
+</tr>
+<tr>
+<td>Scaffold effect</td>
+<td>The Scaffold Effect in Coding Agents: Harness Choice as a Hidden Variable in Coding-Agent Evaluation（arXiv 2607.22585）</td>
+<td><code>materials/text/papers/scaffold-effect-2607.22585.txt</code></td>
+</tr>
+<tr>
+<td>Disclose the harness</td>
+<td>Stop Comparing LLM Agents Without Disclosing the Harness（arXiv 2605.23950）</td>
+<td><code>materials/text/papers/disclose-the-harness-2605.23950.txt</code></td>
+</tr>
+<tr>
+<td>What does a harness buy</td>
+<td>What Does a Harness Buy? Tokens, Mostly.（arXiv 2610.04433）</td>
+<td><code>materials/text/papers/what-does-a-harness-buy-2610.04433.txt</code></td>
+</tr>
+<tr>
+<td>Reflexion</td>
+<td>Reflexion: Language Agents with Verbal Reinforcement Learning（arXiv 2303.11366）</td>
+<td><code>materials/text/papers/reflexion-2303.11366.txt</code></td>
+</tr>
+<tr>
+<td>Voyager</td>
+<td>Voyager: An Open-Ended Embodied Agent with Large Language Models（arXiv 2305.16291）</td>
+<td><code>materials/text/papers/voyager-2305.16291.txt</code></td>
+</tr>
+<tr>
+<td>Meta-Harness</td>
+<td>Meta-Harness: End-to-End Optimization of Model Harnesses（arXiv 2603.28052）</td>
+<td><code>materials/text/papers/meta-harness-2603.28052.txt</code></td>
+</tr>
+<tr>
+<td>Harness-Zero</td>
+<td>Harness-Zero: Harness Distillation via Agent-as-Harness（arXiv 2609.24974）</td>
+<td><code>materials/text/papers/harness-zero-2609.24974.txt</code></td>
+</tr>
+<tr>
+<td>参考书</td>
+<td>李博杰《深入理解 AI Agent：设计原理与工程实践》</td>
+<td><code>materials/ai-agent-book/book/</code></td>
+</tr>
+</tbody>
+</table>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

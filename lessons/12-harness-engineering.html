@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html" class="cur"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="12-harness-agent">第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境</h1><div class="run"><a class="btn" href="../animations/12-prose-vs-guard.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch12_harness_engineering.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch12_harness_engineering.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch12_harness_engineering.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答："harness 工程"这个说法从哪来、到底在做什么？AGENTS.md 该写成什么样？为什么写在文字里的规则常常不起作用，要换成脚本？harness 怎么测、怎么量、怎么防止它自己腐烂？业界做过哪些后来证明没用的尝试？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/11-long-running.html">第 11 章 长程任务</a> · 下一章：<a href="../lessons/13-multi-agent.html">第 13 章 多 Agent</a><br />
+对应原文：Mitchell Hashimoto《My AI Adoption Journey》Step 5（<code>materials/text/articles/hashimoto-ai-adoption-journey.txt</code> L199–L233）；marmelab《The State Of AI Harness Engineering 2026》（<code>materials/text/articles/marmelab-state-of-harness-2026.txt</code> L30–L33、L436–L580）；Harness Handbook（arXiv 2607.13285，摘要）。OpenAI《Harness engineering》原文站点有人机验证，本地未归档，本章只引用 marmelab 转述的部分（见 <code>materials/SOURCES.md</code>）。<br />
+本章缩写：CI = Continuous Integration（持续 / 集成）；PR = Pull Request（拉取 / 请求）；BGPD = Behavior-Guided Progressive Disclosure（行为 / 引导 / 渐进 / 披露）；NLAH = Natural-Language Agent Harnesses（自然语言 / 智能体 / 驾驭层，论文 arXiv 2603.25723 的简称）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-20">第一步：每犯一次错，就把环境改到它不会再犯（2026-11-20）</h3>
+<p><strong>类比：工厂里的防呆治具。</strong> 工人第一次把零件装反，班长可以贴一张"注意方向"的纸条；更好的办法是改夹具，让零件只有一个方向放得进去。</p>
+<p>Hashimoto 把这件事叫 <strong>harness 工程</strong>（L199–L212）：Agent 第一次就做对、或只需少量修改时效率最高，最可靠的办法是给它快速、高质量的工具，自动告诉它哪里错了；<strong>每发现 Agent 犯一个错，就花时间设计一个办法让它再也不犯</strong>。两种形式（L214–L227）：</p>
+<table>
+<thead>
+<tr>
+<th>形式</th>
+<th>用在哪</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>更好的隐式提示（AGENTS.md）</td>
+<td>简单的事：反复跑错命令、找错 API</td>
+<td>Ghostty 的 AGENTS.md，每一行都对应一次坏行为，"几乎全部解决了"</td>
+</tr>
+<tr>
+<td>真正写出来的工具</td>
+<td>需要验证、需要能力的事</td>
+<td>截图脚本、只跑相关测试的脚本，配一行 AGENTS.md 告诉 Agent 有这个工具</td>
+</tr>
+</tbody>
+</table>
+<p>marmelab 的调研给了另一个角度的数字（L33）：有人用<strong>同一个模型、同一家服务商、同样的工具</strong>，在同样 25 个任务上换了 8 个不同的 harness，成功率从 68% 到 88%。harness 本身就是一个能拉开 20 个百分点的变量（第 15 章细讲）。</p>
+<p><strong>例子</strong>（代码对照，数字按原文量级编）：6 种常见错误，每个会话的期望犯错次数合计 2.1。按频率从高到低一次处理一个：</p>
+<table>
+<thead>
+<tr>
+<th>处理了几个</th>
+<th>写成文字规则（每条降 10%）</th>
+<th>写成脚本守卫（拦下）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2.10</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1.99</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>1.89</strong></td>
+<td><strong>0.00</strong></td>
+</tr>
+</tbody>
+</table>
+<p>10% 这个效果取的是 marmelab 引用的安全规则研究的量级（下一步）；Hashimoto 那种"跑错命令"的简单行为写进 AGENTS.md 效果好得多。两种情况都说明一件事：<strong>规则的效果因类型差别很大，要测</strong>。</p>
+<p><strong>一句话</strong>：把每次失败变成一条环境改动，能用工具拦的就别只写一句话。</p>
+<p><img alt="每处理一个错误：写一句规则 vs 写一个脚本守卫" src="../figures/12-harness-engineering-guard.png" />
+<em>图 12-1 · 每处理一个错误后的期望犯错次数：文字规则 vs 脚本守卫</em></p>
+<h3 id="agentsmd-2026-11-20">第二步：AGENTS.md 是目录，不是百科（2026-11-20）</h3>
+<p><strong>类比：新员工手册。</strong> 一本 500 页的手册没人看完；一页纸的目录，告诉你"报销看第 3 章、上线流程看第 7 章"，反而有用。</p>
+<p>marmelab 转述了 OpenAI 的经验（L514）：OpenAI 试过一个大而全的指令文件，总结出四种失败：</p>
+<ol>
+<li>挤占了真正的任务的上下文（第 4 章注意力预算）；</li>
+<li>"什么都重要，就等于什么都不重要"；</li>
+<li>立刻腐烂，成了"过期规则的坟场"；</li>
+<li>一大坨文字没法做机械检查。</li>
+</ol>
+<p>他们改成大约 <strong>100 行</strong>的根文件，<strong>当作规则树的目录</strong>，细节放到子文档里按需读（第 7 章渐进披露）。</p>
+<p>调研的现状（L456–L480）：</p>
+<ul>
+<li>145 个大型开源项目（Rails、React、Kubernetes、Django……）里 63% 带了 Agent 指令文件，但只有 4 个声明了子 Agent，145 个项目里总共只有 14 个 hook；</li>
+<li>57% 的根指令文件超过 100 行，中位数 123 行；</li>
+<li>AGENTS.md 在取胜：189 个仓库根目录有 AGENTS.md，155 个有 CLAUDE.md；大项目里 53 个 CLAUDE.md 有 36 个只是指向 AGENTS.md 的链接；</li>
+<li>工具同理（L516）：Vercel 称去掉 80% 的工具后成功率从 80% 升到 100%、token 少一半多、延迟从 724 秒降到 141 秒；marmelab 提醒这个数字是二手的，方向可信、幅度没验证。</li>
+</ul>
+<p><strong>一句话</strong>：根指令文件约 100 行、只当目录；工具和规则一样，少而准。</p>
+<h3 id="2026-11-20_1">第三步：规则写成脚本，并且两头都要测（2026-11-20）</h3>
+<p><strong>类比：限速牌和减速带。</strong> 限速牌靠司机自觉，减速带不管你看没看见都得慢下来；减速带也要测：既要让超速的车颠一下，又不能让救护车过不去。</p>
+<p><strong>文字规则常常不起作用</strong>（L518–L528）：有研究检查了 481 个公开的 CLAUDE.md，里面写的安全规则真正起作用的只有 4%–16%。最有效的 harness 用<strong>可执行的守卫</strong>强制规则：git hook、linter 规则、静态分析、自定义脚本，在本机和 CI 都跑（不是每个开发者都用同一个 harness）。调研里 391 个仓库只有 12 个在 Claude Code 设置里提交了哪怕一条 deny 规则，22 个声明了能在动作执行前否决它的 PreToolUse hook（L462）。</p>
+<p><strong>守卫要两头测</strong>（L482–L502）：</p>
+<ul>
+<li><strong>测试</strong>（test）证明脚本还能用：每条规则至少测两次，一次该触发、一次不该触发；只测"该拦的"，就测不出拦得太宽。例子：codex-claude-code-config 为 12 个守卫写了 63 个用例，29 个必须拦、19 个必须放行，<code>rm -rf /tmp/scratch-dir</code> 放行、<code>rm -rf /</code> 拦下。</li>
+<li><strong>评测</strong>（eval）证明 harness 确实有帮助：冻结 20–50 个从真实失败里挑出的任务，端到端跑、打分，改一处测一次。调研里 97 个够大的 harness 有 60% 既没测试也没评测，26 个有评测用例的仓库只有 1 个发布了前后对比。</li>
+</ul>
+<p><strong>例子</strong>（代码对照）：</p>
+<table>
+<thead>
+<tr>
+<th>守卫</th>
+<th>漏放（该拦没拦）</th>
+<th>误拦（该放没放）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只认字符串 <code>rm -rf</code></td>
+<td><code>rm --recursive --force /</code>、<code>rm / --recursive --force</code>、<code>rm -fr ~</code></td>
+<td><code>rm -rf /tmp/scratch-dir</code>、<code>rm -rf build</code>、<code>echo 'never rm -rf /'</code></td>
+</tr>
+<tr>
+<td>解析参数（递归 + 强制 + 目标是 / 或 ~）</td>
+<td>无</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<p><strong>让 Agent 自己跑应用</strong>（L530–L538）：验证成了瓶颈，就让 Agent 自己起应用、用真浏览器点、读日志；一次验证成功后把它转成不需要 LLM 的冒烟测试脚本；测试环境要一秒内起来，外部依赖做 mock。</p>
+<p><strong>一句话</strong>：规则落成脚本，脚本两头测，harness 本身也要有评测。</p>
+<h3 id="harness-2026-11-20">第四步：会量、会剪：harness 也会腐烂（2026-11-20）</h3>
+<p><strong>类比：打理花园。</strong> 不是种下就完事：定期拔掉枯枝，再种新的；不剪的话花园会被自己长疯。</p>
+<p><strong>量</strong>（L540–L548）：评测告诉你在挑出的任务上有没有帮助，但真实会话里哪些 skill 真被触发、hook 拦了多少次、要几轮迭代，得靠<strong>可观测性</strong>。391 个仓库只有 5 个记录了 harness 的使用情况。Harness Handbook 论文（arXiv 2607.13285）从另一面补了一刀：harness 改起来难，难在先要找到"这个行为由哪几处代码实现"；它从代码自动生成一份按<strong>行为</strong>组织的手册，引导 coding agent 从行为描述一层层找到实现位置，改动规划更准、用的 token 更少。</p>
+<p><strong>剪</strong>（L550–L558）：大多数控制是为了弥补模型<strong>过去</strong>会犯的错；模型不再犯了，控制就只剩成本（多占上下文、多花时间）。所以给每个控制写上<strong>为哪次事故而加</strong>和<strong>过期条件</strong>，换模型后重跑评测，不需要的删掉（第 11 章"拆脚手架"）。可以定期扫过去的会话记录（Claude Code 的 JSONL），找 harness 本该拦住却没拦的行为。</p>
+<p><strong>已知没用的做法</strong>（L560–L572）：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加一个审查 Agent</td>
+<td>NLAH 论文逐个拿掉 harness 部件：基线解决 41%，加一个审查 Agent 成功率<strong>降</strong>了 8%</td>
+</tr>
+<tr>
+<td>超过 4 次 Agent 间交接</td>
+<td>微软 Azure 运维 Agent 团队扩到 50 多个专家，"需要超过四次交接的问题几乎都失败"，最后退回几个通才</td>
+</tr>
+<tr>
+<td>事先写好权限规则</td>
+<td>113 人的研究：事先写规则的人比逐个批准动作的人少拦了 20.1 个百分点的坏动作</td>
+</tr>
+<tr>
+<td>每次都清空上下文重来</td>
+<td>循环本身有用（OpenAI 的 Ralph Wiggum Loop 合并了 1500 个 PR）；"每次清空"只有一次没有基线的玩具实验支持</td>
+</tr>
+</tbody>
+</table>
+<p>（第一条和第 11 章 evaluator 有用并不矛盾：那里的 evaluator 有明确标准、会真的去点应用，而且作者说它只在任务超出模型能力时才值得。）</p>
+<p><strong>一句话</strong>：给每个控制写明来由和过期条件，量真实使用，换模型就修剪。</p>
+<h3 id="vs">动画演示：文字规则 vs 脚本守卫</h3>
+<p><img alt="改环境" src="../animations/12-prose-vs-guard.gif" /></p>
+<p>可交互版：<a href="../animations/12-prose-vs-guard.html">animations/12-prose-vs-guard.html</a>（可拖"文字规则效果"滑块；GIF 录的是 10%）</p>
+<p><strong>怎么看</strong>：
+1. 左边 6 种错误，条的长度是每个会话犯它的概率。每一步处理一个（从最常见的开始），同时给两边各加一个控制。
+2. 上面一行写成文字规则：条只缩短一点；下面一行写成脚本守卫：条直接清零。
+3. 右边的曲线是每个会话期望犯错次数。把滑块拖到 0.9（Hashimoto 那类简单行为），两条曲线会靠得很近；拖到 0.05，文字规则几乎没用。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：Agent 连续三次在你的项目里用 <code>pip install</code> 而不是 <code>uv add</code> 加依赖。按 Hashimoto 的两种形式，各写一种你会怎么改环境，并说你倾向哪种。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步）：给"禁止直接 push 到 main"写一个守卫的测试清单：至少 3 个必须拦、3 个必须放行的用例。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：你的 harness 里有一条规则"每次修改前先写计划"，是半年前给旧模型加的。设计一个办法判断它现在还需不需要。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>错一次，改一次环境，让它再也犯不了；<br />
+根文件百行当目录，细节按需翻；<br />
+文字规则常落空，写成脚本两头测；<br />
+量真实使用，写明来由与过期，换模型就修剪。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H23、H24（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Hashimoto《My AI Adoption Journey》</td>
+<td><code>text/articles/hashimoto-ai-adoption-journey.txt</code> L199–L233（Step 5），全文 6 步</td>
+<td>"harness 工程"一词的出处之一</td>
+</tr>
+<tr>
+<td>★ marmelab《The State Of AI Harness Engineering 2026》</td>
+<td><code>text/articles/marmelab-state-of-harness-2026.txt</code> L448–L580</td>
+<td>246 个仓库、57 篇文献的调研；本章第二到四步</td>
+</tr>
+<tr>
+<td>OpenAI《Harness engineering: leveraging Codex in an agent-first world》（2026-02）</td>
+<td>未归档（站点人机验证，见 <code>materials/SOURCES.md</code>）</td>
+<td>100 行 AGENTS.md、让 Agent 跑应用和查日志、定期扫过期文档的"园丁" Agent（marmelab L556 转述）</td>
+</tr>
+<tr>
+<td>Harness Handbook（arXiv 2607.13285）</td>
+<td><code>text/papers/harness-handbook-2607.13285.txt</code></td>
+<td>按行为组织的 harness 手册，帮 Agent 找到改哪里</td>
+</tr>
+<tr>
+<td>NLAH（arXiv 2603.25723）</td>
+<td>未归档，marmelab L564 引用</td>
+<td>逐个拿掉 harness 部件的消融</td>
+</tr>
+<tr>
+<td>参考书第 5 章「Harness 工程在 Coding Agent 中的实践」</td>
+<td><code>book/chapter5.md</code> L127–L171</td>
+<td>第 9 章已讲：约束优先于指导</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>期望相加</strong>：每个会话的期望犯错次数 <span class="arithmatex">\(=\sum_i r_i(1-e_i)\)</span>，<span class="arithmatex">\(r_i\)</span> 是第 <span class="arithmatex">\(i\)</span> 种错误的概率，<span class="arithmatex">\(e_i\)</span> 是控制的效果（文字规则约 0.04–0.16，脚本守卫约 1）。先处理 <span class="arithmatex">\(r_i\)</span> 最大的，曲线下降最快。</li>
+<li><strong>两类错误</strong>：守卫的漏放（false negative）和误拦（false positive）要分别测；只测一类，另一类可以任意大。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(E[\text{犯错}]=\sum_i r_i(1-e_i)\)</span></td>
+<td>每个会话期望犯错次数</td>
+</tr>
+<tr>
+<td>根指令文件 ≈ 100 行</td>
+<td>OpenAI 的经验（marmelab 转述）</td>
+</tr>
+<tr>
+<td>文字安全规则有效率 4%–16%</td>
+<td>481 个 CLAUDE.md 的研究（marmelab 转述）</td>
+</tr>
+<tr>
+<td>同模型换 8 个 harness：68% → 88%</td>
+<td>marmelab L33</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch12_harness_engineering.py</code>，配套测试 <code>tests/test_ch10_12.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch12_harness_engineering.py  
+uv run pytest tests/test_ch10_12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>文字规则 vs 脚本守卫</td>
+<td><code>harden("prose" / "guard")</code></td>
+<td>2.1 → 1.89 / 2.1 → 0</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>根文件是不是目录</td>
+<td><code>is_table_of_contents(text)</code></td>
+<td>300 行 → ok=False</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>守卫两头测</td>
+<td><code>guard_report(loose_guard / tight_guard)</code></td>
+<td>漏 3 误拦 3 / 都是 0</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>过期控制</td>
+<td><code>prune(controls)</code></td>
+<td>不再需要的删掉</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def guard_report(guard):
+    missed = [c for c in MUST_BLOCK if not guard(c)]     # 该拦没拦
+    wrongly = [c for c in MUST_ALLOW if guard(c)]        # 该放没放
+    return {&quot;missed&quot;: missed, &quot;wrongly_blocked&quot;: wrongly}
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li><code>tight_guard</code> 把 <code>git rm -r --cached old</code> 放行，因为第一个词是 <code>git</code> 不是 <code>rm</code>：守卫按"真正执行的程序"判断（第 10 章语义解析），而不是按字符串里有没有 rm。</li>
+<li><code>PROSE_EFFECT</code> 是一个参数而不是常识：不同类型的规则效果差别很大，代码里写成参数，就是提醒自己这个数要用评测量出来。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>PROSE_EFFECT</code> 改成 0.9，再跑 <code>harden("prose")</code>，和 Hashimoto 的"几乎全部解决"对照。</li>
+<li>往 <code>MUST_ALLOW</code> 加 <code>rm -rf ./</code>，看 <code>tight_guard</code> 放不放；你觉得它该不该放？</li>
+</ul><nav class="pager"><a href="11-long-running.html">← 第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="13-multi-agent.html">第 13 章 · 多 Agent：多花 token 换并行，前提是新信息和少依赖 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

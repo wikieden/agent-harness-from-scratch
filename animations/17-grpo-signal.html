@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRPO 组内信号</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 17 章 · GRPO：一组 16 次里有好有坏，才学得到东西</h1>
+<p class="sub">配套讲义：<a href="../lessons/17-post-training.html">第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a> 第三步。每一步按单次成功率 p 重新抽一组 16 条 rollout，算组内相对优势 (r − 平均) / 标准差。<br>缩写：GRPO = Group Relative Policy Optimization（组 / 相对 / 策略 / 优化）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 300"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已抽组数</div><div class="v" id="s0">0</div></div>
+<div class="stat"><div class="l">本组通过</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">有信号的组 / 理论概率</div><div class="v" id="s2">–</div></div>
+</div>
+<div class="row ctl"><label>单次成功率 p</label><input type="range" id="P" min="0.02" max="0.98" step="0.02" value="0.1"><span id="Pv">0.10</span></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 左边 16 格是一组 rollout（绿 = 通过，红 = 失败），下面的条是组内优势：通过的往上、失败的往下，加起来是 0。② 全绿或全红时优势全是 0，这组对更新没有贡献。③ 右边曲线是 1 − p¹⁶ − (1 − p)¹⁶：一组有信号的概率，圆点是当前 p。p = 0.1 时约 0.81；拖到 0.02 只有 0.28，拖到 0.98 也只有 0.28：太难、太简单都学不动。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const G=16,N=12;let p,g,r,hits;
+$('P').oninput=()=>{$('Pv').textContent=(+$('P').value).toFixed(2);ANIM.stop();ANIM.reset(0)};
+const theory=p=>1-Math.pow(p,G)-Math.pow(1-p,G);
+function reset(s){seed(s||7);p=+$('P').value;g=0;r=null;hits=0;draw()}
+function next(){if(g>=N)return false;r=[];for(let i=0;i<G;i++)r.push(rnd()<p?1:0);g++;const k=r.reduce((a,b)=>a+b,0);if(k>0&&k<G)hits++;draw();return true}
+function draw(){clear(sv);
+  if(r){const m=r.reduce((a,b)=>a+b,0)/G,sd=Math.sqrt(r.reduce((a,x)=>a+(x-m)**2,0)/G);
+    r.forEach((x,i)=>{const X=20+i*24;el('rect',{x:X,y:30,width:20,height:28,rx:3,fill:x?'var(--good)':'var(--bad)',opacity:0.8},sv);
+      const a=sd?(x-m)/sd:0,h=clamp(a,-2.5,2.5)*28;el('rect',{x:X+2,y:h>0?160-h:160,width:16,height:Math.max(1,Math.abs(h)),fill:a>0?'var(--accent)':'var(--amber)'},sv)});
+    el('line',{x1:16,y1:160,x2:404,y2:160,stroke:'var(--line)'},sv);txt('组内优势（超过 ±2.5 的截断显示）',{x:20,y:250,class:'m'},sv);
+    if(!sd)txt('全部一样：优势全 0，这组学不到东西',{x:20,y:275,class:'m',fill:'var(--bad)'},sv);
+    else txt('通过的 +'+((1-m)/sd).toFixed(2)+'，失败的 '+((0-m)/sd).toFixed(2),{x:20,y:275,class:'m'},sv)}
+  const X0=440,Y0=260,W=220,H=200;el('line',{x1:X0,y1:Y0,x2:X0+W,y2:Y0,stroke:'var(--line)'},sv);el('line',{x1:X0,y1:Y0,x2:X0,y2:Y0-H,stroke:'var(--line)'},sv);
+  let d='';for(let i=0;i<=100;i++){const q=i/100;d+=(i?'L':'M')+(X0+q*W)+' '+(Y0-theory(q)*H)}el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2},sv);
+  el('circle',{cx:X0+p*W,cy:Y0-theory(p)*H,r:5,fill:'var(--amber)'},sv);
+  txt('有信号的概率',{x:X0,y:Y0-H-8,class:'m'},sv);txt('p →',{x:X0+W,y:Y0+16,'text-anchor':'end',class:'m'},sv);[0,1].forEach(v=>txt(v,{x:X0-6,y:Y0-v*H+4,'text-anchor':'end',class:'m'},sv));
+  $('s0').textContent=g+' / '+N;$('s1').textContent=r?r.reduce((a,b)=>a+b,0)+' / 16':'–';$('s2').textContent=g?hits+' / '+g+'（理论 '+theory(p).toFixed(2)+'）':'理论 '+theory(p).toFixed(2)}
+setupPlayer({captureSeed:3,reset,next},700);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html" class="cur"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="1-agent-model-harness-harness">第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness</h1><div class="run"><a class="btn" href="../animations/01-agent-loop.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch01_agent_loop.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch01_agent_loop.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch01_agent_loop.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：Agent 和"调一次大模型 API"差在哪？Harness 这个词到底指什么？一个最小的 Agent 循环长什么样？<br />
+讲解日期：2026-11-20 · 上一章：无（本书第一章）· 下一章：<a href="../lessons/02-messages-loop-cost.html">第 2 章 消息、循环与账单</a><br />
+对应原文：参考书《深入理解 AI Agent》第 1 章（<code>materials/ai-agent-book/book/chapter1.md</code> L11–L60「现代 Agent = LLM + 上下文 + 工具」、L161–L200「ReAct 循环」、L263–L320「Harness 工程」）；Anthropic《Building effective agents》（<code>materials/text/articles/anthropic-building-effective-agents.txt</code> L19–L25）；ReAct 论文 §2（<code>materials/text/papers/react-2210.03629.txt</code> L211–L226）。<br />
+本章缩写：LLM = Large Language Model（大 / 语言 / 模型）；API = Application Programming Interface（应用 / 编程 / 接口：程序调用另一个程序的约定）；ReAct = Reasoning + Acting（推理 + 行动）；RL = Reinforcement Learning（强化 / 学习）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="agent2026-11-20">第一步：工作流和 Agent，谁来决定下一步（2026-11-20）</h3>
+<p><strong>类比：做菜。</strong> 照菜谱做菜是<strong>工作流</strong>：第几步放什么，菜谱早写好了，你只负责执行。请一位厨师来做是 <strong>Agent</strong>：你只说"做个番茄炒蛋"，先切什么、火候多大、盐少了要不要补，厨师自己看着锅决定。</p>
+<p>Anthropic 的定义（L19–L21）就是按"谁决定下一步"来分的：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>谁决定步骤</th>
+<th>好处</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作流（workflow）</td>
+<td>写死在代码里的路径，LLM 只是其中一环</td>
+<td>可预测、便宜、好调试</td>
+<td>遇到没想到的情况就卡住</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>LLM 自己决定用哪个工具、下一步做什么、什么时候停</td>
+<td>能处理开放、步数不定的任务</td>
+<td>慢、贵、可能走偏</td>
+</tr>
+</tbody>
+</table>
+<p>原文的建议是先找最简单的方案，必要时才加复杂度，"甚至可能根本不需要 Agent"（L25）。</p>
+<p><strong>例子</strong>：四个季度的收入，Q1 2.5 百万美元、Q2 2.1 百万欧元、Q3 1.8 百万英镑、Q4 380 百万日元，求年度总收入。汇率是编的：1 EUR = 1.08 USD，1 GBP = 1.27 USD，1 JPY = 0.0067 USD。</p>
+<table>
+<thead>
+<tr>
+<th>季度</th>
+<th>金额 × 汇率</th>
+<th>美元（百万）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>2.5 × 1</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>2.1 × 1.08</td>
+<td>2.268</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>1.8 × 1.27</td>
+<td>2.286</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>380 × 0.0067</td>
+<td>2.546</td>
+</tr>
+<tr>
+<td>合计</td>
+<td></td>
+<td><strong>9.6</strong>（平均 2.4）</td>
+</tr>
+</tbody>
+</table>
+<p>这道题步骤固定，写成工作流就够了。要是换成"帮我把这个季度的报表理清楚"（要查什么、查几次都不知道），才轮到 Agent。</p>
+<p><strong>一句话</strong>：步骤能提前写死就用工作流；步骤要边看边定，才用 Agent。</p>
+<h3 id="agent-model-harness2026-11-20">第二步：Agent = Model + Harness（2026-11-20）</h3>
+<p><strong>类比：赛车。</strong> 发动机是模型；方向盘、刹车、仪表盘、安全带、维修站都是 harness（这个词本来是"马具、挽具"，套在马身上让马的力气能拉车，也能被控制住）。同一台发动机，换一套车身和维修团队，比赛成绩可以差很多。</p>
+<p>参考书第 1 章给了两层公式（L11、L263 一节）：</p>
+<div class="arithmatex">\[\text{Agent} = \text{LLM} + \text{上下文} + \text{工具}\]</div>
+<div class="arithmatex">\[\text{Agent} = \text{Model} + \text{Harness},\quad \text{Harness} = \text{上下文管理} + \text{工具接口} + \text{约束} + \text{验证} + \text{纠正}\]</div>
+<ul>
+<li><strong>Model</strong>：只做一件事，看着当前上下文决定下一步。</li>
+<li><strong>Harness</strong>：Agent 边界之内、模型之外的全部代码、配置和服务。它不是"模型以外的一切"：被操作的文件、网页、数据库、用户属于 <strong>Environment（环境）</strong>。</li>
+</ul>
+<p>Harness 的五个功能：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>管什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文管理</td>
+<td>每一步给模型看什么</td>
+<td>系统提示词、历史、检索到的资料</td>
+</tr>
+<tr>
+<td>工具接口</td>
+<td>模型能做哪些动作、以什么格式</td>
+<td>搜索、读写文件、执行命令</td>
+</tr>
+<tr>
+<td>约束</td>
+<td>哪些动作不许做</td>
+<td>默认关闭，用户授权才开（像手机 App 权限）</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>做完对不对</td>
+<td>linter、测试、检查数据库状态</td>
+</tr>
+<tr>
+<td>纠正</td>
+<td>错了怎么办</td>
+<td>静默重试、回滚、连续失败就熔断、交给人</td>
+</tr>
+</tbody>
+</table>
+<p>前两个让 Agent "能做事"，后三个让它"不做错事"。参考书说，Claude Code 的 harness 里大部分代码是约束、验证和纠正，工具本身只占一小部分。</p>
+<p><strong>一句话</strong>：模型只管下一步；"看什么、能做什么、不许做什么、做得对不对、错了怎么办"都是 Harness。</p>
+<h3 id="react-2026-11-20">第三步：ReAct 循环：思考 → 行动 → 观察（2026-11-20）</h3>
+<p><strong>类比：在陌生城市找路。</strong> 想一想（"应该往北"）→ 走一段（行动）→ 看路牌（观察）→ 再想……每看一次路牌，下一步的判断就多一分依据。</p>
+<p>ReAct 论文（L211–L217）把动作空间扩成 <span class="arithmatex">\(\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(\mathcal{A}\)</span>（读 "calligraphic A"）：原来的动作集合，会改变环境（调工具）。</li>
+<li><span class="arithmatex">\(\mathcal{L}\)</span>：语言空间，"思考"属于这里，不改变环境、没有观察返回，只把有用的推理写进上下文：<span class="arithmatex">\(c_{t+1} = (c_t, \hat a_t)\)</span>。<span class="arithmatex">\(c_t\)</span> 是第 <span class="arithmatex">\(t\)</span> 步的上下文（c = context），<span class="arithmatex">\(\hat a_t\)</span> 是这一步选的动作或思考。</li>
+<li><span class="arithmatex">\(\cup\)</span>：并集，"两种都可以选"。</li>
+</ul>
+<p>最小循环（参考书 L170 附近的伪代码，改写）：</p>
+<pre><code class="language-text">轨迹 = [用户请求]
+重复：
+    决定 = Model(固定前缀 + 轨迹)      # 模型：下一步
+    轨迹.append(决定)
+    如果 决定 里没有工具调用：返回 决定.回答
+    对每个工具调用：
+        观察 = 环境.执行(Harness.校验(调用))
+        轨迹.append(观察)
+</code></pre>
+<p><strong>例子</strong>：把第一步的汇率题交给 Agent，代码对照里的假模型跑出这条轨迹：</p>
+<table>
+<thead>
+<tr>
+<th>轮</th>
+<th>思考</th>
+<th>行动</th>
+<th>观察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>三个汇率互不依赖，一起查</td>
+<td>get_rate(EUR)、get_rate(GBP)、get_rate(JPY)</td>
+<td>1.08、1.27、0.0067</td>
+</tr>
+<tr>
+<td>2</td>
+<td>汇率齐了，交给计算器</td>
+<td>calculate("2.5 + 2.1<em>1.08 + 1.8</em>1.27 + 380*0.0067")</td>
+<td>9.6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>除以 4 得平均</td>
+<td>（无工具调用 → 结束）</td>
+<td>回答：总 9.6、平均 2.4</td>
+</tr>
+</tbody>
+</table>
+<p>计数：模型调了 <strong>3</strong> 次，工具调了 <strong>4</strong> 次，轨迹共 <strong>8</strong> 条消息（1 条用户 + 3 条模型 + 4 条工具结果）。轨迹只增不减，每次调模型前的上下文都比上一次长（代码里按字符数是 52 → 538 → 757）。下一章会算这件事的账。</p>
+<p><strong>一句话</strong>：Agent 就是"模型出一步、Harness 执行、结果写回上下文"这个循环，模型不再出工具调用时停。</p>
+<p><img alt="ReAct 循环：模型出一步，Harness 执行，结果写回上下文" src="../figures/01-agent-and-harness-trajectory.png" />
+<em>图 1-1 · 汇率例子的三轮 ReAct：模型出动作，Harness 执行工具，观察写回上下文</em></p>
+<h3 id="agent-2026-11-20">第四步：观察空间和动作空间就是 Agent 的边界（2026-11-20）</h3>
+<p><strong>类比：远程指挥一个只能听电话的人。</strong> 你没告诉他的事，他不知道；他手边没有的工具，他再会用也用不上。</p>
+<p>参考书 L37 一节的要点：</p>
+<ul>
+<li>没有进上下文的信息，对模型来说<strong>不存在</strong>（观察空间）。</li>
+<li>工具接口没开放的操作，模型知道该怎么做也<strong>做不了</strong>（动作空间）。</li>
+<li>所以模型固定时，提升 Agent 最主要的工程手段，往往是<strong>扩展上下文和工具</strong>。很多看起来"模型不够聪明"的问题，其实是接口问题。</li>
+</ul>
+<p><strong>例子</strong>：代码对照里把 <code>get_rate</code> 从工具表拿掉，其他不变：</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td calculate get_rate_>工具表 =</td>
+<td>回答 9.6 / 2.4</td>
+</tr>
+<tr>
+<td calculate>工具表 =</td>
+<td>三次 get_rate 都返回 "tool 'get_rate' does not exist"，回答"无法完成"</td>
+</tr>
+</tbody>
+</table>
+<p>模型的"想法"一模一样，差别只在动作空间。（真实 API 里，工具表没列出的工具模型一般不会去调；这里故意让假模型照旧去调，好看清 Harness 怎么兜底。）</p>
+<p><strong>一句话</strong>：Agent 能看到什么、能做什么，由 Harness 划定；能力上不去，先查边界。</p>
+<h3 id="react">动画演示：一圈一圈跑 ReAct 循环</h3>
+<p><img alt="Agent 循环" src="../animations/01-agent-loop.gif" /></p>
+<p>可交互版：<a href="../animations/01-agent-loop.html">animations/01-agent-loop.html</a>（可以勾掉 get_rate 工具，看动作空间变小后轨迹怎么变）</p>
+<p><strong>怎么看</strong>：
+1. 上方三个框是 Model、Harness、Environment，高亮的那个是这一拍谁在干活（第二步）。
+2. 下方是轨迹，每一拍追加一条：思考 / 行动 / 观察（第三步）；右边的条是"下一次调模型时上下文有多长"，只增不减。
+3. 勾掉 get_rate 再播放：观察里出现"工具不存在"，模型只能如实说做不了（第四步）。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 工作流 vs Agent）：下面两个任务，各该用工作流还是 Agent？说出理由。（a）每天早上把昨天的销售表转成固定格式的周报邮件；（b）"我的网站昨晚变慢了，查一下原因"。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 Harness 五功能）：一个退款 Agent 有这几样东西，分别属于 Harness 五功能里的哪一个，还是属于 Environment？（a）退款政策写在系统提示词里；（b）单笔超过 500 元必须人工审批；（c）调完退款接口后查数据库确认状态变成"已退款"；（d）订单数据库本身；（e）接口超时后自动重试一次。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步 ReAct 循环）：如果第 1 轮里模型不是一次发 3 个 get_rate，而是一次只查一个汇率，模型一共要调几次？轨迹一共几条消息？</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>菜谱写死是工作流，看锅下手是 Agent；<br />
+模型只管下一步，其余统统是 Harness；<br />
+想一步、做一步、看一步，没有调用就收工；<br />
+看不到的不存在，没给的手做不成。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>H01、H02（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书《深入理解 AI Agent》第 1 章</td>
+<td><code>book/chapter1.md</code> L11–L60、L263–L320、L506 一节</td>
+<td>本章骨架：三件套、Model–Harness 边界、五功能</td>
+</tr>
+<tr>
+<td>★ Anthropic《Building effective agents》（2024-12）</td>
+<td><code>text/articles/anthropic-building-effective-agents.txt</code> L19–L25、L45（augmented LLM）、L183–L191（ACI）</td>
+<td>工作流 vs Agent 的定义、"先最简单"原则、五种工作流模式（第 8 章细讲）</td>
+</tr>
+<tr>
+<td>ReAct（Yao et al., ICLR 2023，arXiv 2210.03629）</td>
+<td>§2 L205–L228</td>
+<td>思考也是一种动作；轨迹 = 思考–行动–观察的序列</td>
+</tr>
+<tr>
+<td>Mitchell Hashimoto《My AI Adoption Journey》（2026-02）</td>
+<td><code>text/articles/hashimoto-ai-adoption-journey.txt</code>，"Engineer the Harness" 一节</td>
+<td>"harness engineering" 这个说法的来源之一：Agent 犯一次错，就改一次环境（第 12 章）</td>
+</tr>
+<tr>
+<td>综述 From QA to Task Completion（arXiv 2606.20683）</td>
+<td>引言与 model–harness 划分</td>
+<td>学术界怎么划 model 和 harness 的边界</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>并集</strong>：<span class="arithmatex">\(\mathcal{A} \cup \mathcal{L}\)</span> 是"属于 A 或属于 L"的元素全体；ReAct 用它说明"思考"和"行动"可以在同一个序列里交替出现。</li>
+<li><strong>策略</strong>：RL 里策略 <span class="arithmatex">\(\pi(a \mid c)\)</span> 是"看到上下文 c 时选动作 a 的规则"；LLM 在 Agent 里扮演的就是策略，Harness 决定 c 里有什么、a 能取哪些值。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent = LLM + 上下文 + 工具</td>
+<td>最小工程实现的三件套</td>
+</tr>
+<tr>
+<td>Agent = Model + Harness</td>
+<td>模型 + 模型之外、Agent 边界之内的运行与治理层</td>
+</tr>
+<tr>
+<td>Harness = 上下文管理 + 工具接口 + 约束 + 验证 + 纠正</td>
+<td>Harness 的五个功能</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}\)</span>，<span class="arithmatex">\(c_{t+1} = (c_t, \hat a_t)\)</span></td>
+<td>ReAct：思考扩进动作空间，并写回上下文</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python，不调真模型：<code>ScriptedModel</code> 按写死的剧本回复，每次跑出来都一样。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch01_agent_loop.py</code>，配套测试 <code>tests/test_ch01_03.py</code>。Mac 上直接能跑：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch01_agent_loop.py   # 一步一步打印  
+uv run pytest tests/test_ch01_03.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>工作流：代码写死步骤</td>
+<td><code>workflow_total()</code></td>
+<td>9.6</td>
+</tr>
+<tr>
+<td>第二、三步</td>
+<td>Model 出决定、Harness 执行</td>
+<td><code>run_agent(model, tools, ...)</code></td>
+<td>回答 9.6 / 2.4</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>计数</td>
+<td><code>count_steps(traj)</code></td>
+<td>模型 3 次、工具 4 次、8 条消息</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>上下文只增不减</td>
+<td><code>context_chars(traj)</code></td>
+<td>52 → 538 → 757 字符</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>拿掉动作</td>
+<td><code>run_without_rate_tool()</code></td>
+<td>"无法完成：tool 'get_rate' does not exist"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">for _ in range(max_iterations):
+    decision = model(trajectory)              # Model：只决定下一步
+    trajectory.append(decision)               # 决定写进轨迹
+    if &quot;answer&quot; in decision:                  # 没有工具调用 → 结束
+        return decision[&quot;answer&quot;], trajectory
+    for call in decision[&quot;tool_calls&quot;]:       # Harness：查表、执行
+        fn = tools.get(call[&quot;name&quot;])
+        obs = fn(**call[&quot;args&quot;]) if fn else {&quot;error&quot;: &quot;... does not exist&quot;}
+        trajectory.append({&quot;role&quot;: &quot;tool&quot;, &quot;content&quot;: obs})   # 观察写回
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li><code>max_iterations</code> 是 Harness 加的：模型自己不会停，循环必须有上限（第 2 章第四步）。</li>
+<li>工具不存在时 Harness 返回一条<strong>错误观察</strong>，而不是抛异常让程序崩：错误也是观察，模型才有机会改。</li>
+<li>假模型靠"轨迹里已经有几条工具结果"决定下一步：真模型也一样，<strong>它的全部记忆就是这段轨迹</strong>。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>RATES["JPY"]</code> 改成 0.007，重跑，看总收入变成多少、轨迹哪一步变了。</li>
+<li>把 <code>max_iterations</code> 改成 2，看循环在哪一步被截断，<code>answer</code> 返回什么。</li>
+</ul><nav class="pager"><span></span><a href="02-messages-loop-cost.html">第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

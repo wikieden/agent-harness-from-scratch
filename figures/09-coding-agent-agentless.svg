@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Agentless：流程写死——定位 → 修复（多采样）→ 让测试挑</text>
+<text x="16.0" y="310.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">定位到 billing.py，修复阶段采 3 个候选补丁，分别过了 1、1、3 个测试，选第 3 个（编号 2）。不需要 Agent 自己决定下一步。</text>
+<rect x="30.0" y="120.0" width="160.0" height="64.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="110.0" y="148.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">定位</text>
+<text x="110.0" y="166.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">→ billing.py</text>
+<rect x="270.0" y="60.0" width="200.0" height="54.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="370.0" y="83.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">候选补丁 0</text>
+<text x="370.0" y="100.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">过了 1 个测试</text>
+<line x1="190.0" y1="132.0" x2="270.0" y2="112.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="270.0,112.0 263.3,118.0 261.3,109.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="270.0" y="132.0" width="200.0" height="54.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="370.0" y="155.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">候选补丁 1</text>
+<text x="370.0" y="172.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">过了 1 个测试</text>
+<line x1="190.0" y1="154.2" x2="270.0" y2="156.3" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="270.0,156.3 261.9,160.3 262.2,151.9" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="270.0" y="204.0" width="200.0" height="54.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="370.0" y="227.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">候选补丁 2</text>
+<text x="370.0" y="244.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">过了 3 个测试</text>
+<line x1="190.0" y1="176.3" x2="281.1" y2="204.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="281.1,204.0 272.3,205.7 274.8,197.6" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="560.0" y="120.0" width="140.0" height="64.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="630.0" y="148.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">验证</text>
+<text x="630.0" y="166.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">跑测试挑最好</text>
+<line x1="470.0" y1="112.0" x2="560.0" y2="134.5" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="560.0,134.5 551.3,136.7 553.3,128.5" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="470.0" y1="156.3" x2="560.0" y2="153.9" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="560.0,153.9 552.2,158.3 551.9,149.9" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="458.9" y1="204.0" x2="560.0" y2="173.3" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="560.0,173.3 553.6,179.6 551.2,171.5" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="760.0" y="120.0" width="120.0" height="64.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="820.0" y="156.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">选候选 2</text>
+<line x1="700.0" y1="152.0" x2="760.0" y2="152.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="760.0,152.0 752.1,156.2 752.1,147.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

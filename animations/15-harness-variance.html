@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness 方差</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 15 章 · 三个模型 × 三个 harness：换 harness 的波动比换模型大</h1>
+<p class="sub">配套讲义：<a href="../lessons/15-harness-hidden-variable.html">第 15 章 · Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a> 第二步。数字照抄 Stop Comparing LLM Agents Without Disclosing the Harness（arXiv 2605.23950）表 2：SWE-bench Verified 100 题子集，两次运行平均 pass@1（%）。<br>缩写：HV = Harness-induced Variance（harness 引起的方差）；MV = Model-induced Variance（模型引起的方差）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 320"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已显示</div><div class="v" id="s0">–</div></div>
+<div class="stat"><div class="l">平均 HV / 平均 MV（pp²）</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">排名反转</div><div class="v" id="s2">–</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 横轴是三个 harness，每条折线是一个模型。② 每条线从左到右爬升 8.5–13 分（换 harness），同一竖列三个点只差 2.5–5 分（换模型）。③ 最后一步标出交叉：最简 harness 下 GPT-5.4 领先，完整 harness 下 GLM-5.1 领先；9 次"模型对 × harness 对"比较里 6 次颠倒。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const H=['H1 最简','H2 改进','H3 完整'];
+const G=[['GLM-5.1',[52.5,56.5,65.5],'var(--accent)'],['GPT-5.4',[55.0,58.5,63.5],'var(--amber)'],['Kimi K2.6',[52.0,59.0,60.5],'var(--purple)']];
+const pvar=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return a.reduce((s,x)=>s+(x-m)**2,0)/a.length};
+let k;
+function reset(){k=0;draw()}
+function next(){if(k>=G.length+1)return false;k++;draw();return true}
+function draw(){clear(sv);const X0=90,Y0=280,W=440,lo=50,hi=67,sy=240/(hi-lo),sx=W/2;
+  el('line',{x1:X0-20,y1:Y0,x2:X0+W+20,y2:Y0,stroke:'var(--line)'},sv);
+  [50,55,60,65].forEach(v=>{const y=Y0-(v-lo)*sy;el('line',{x1:X0-20,y1:y,x2:X0+W+20,y2:y,stroke:'var(--line)',opacity:0.4},sv);txt(v+'%',{x:X0-26,y:y+4,'text-anchor':'end',class:'m'},sv)});
+  H.forEach((h,i)=>txt(h,{x:X0+i*sx,y:Y0+18,'text-anchor':'middle',class:'m'},sv));
+  G.slice(0,Math.min(k,G.length)).forEach(([name,v,c])=>{let d='';v.forEach((s,i)=>{const x=X0+i*sx,y=Y0-(s-lo)*sy;d+=(i?'L':'M')+x+' '+y;
+      el('circle',{cx:x,cy:y,r:5,fill:c},sv);txt(s,{x:x+8,y:y-6,class:'m',fill:c},sv)});
+    el('path',{d,fill:'none',stroke:c,'stroke-width':2.5},sv);
+    txt(name+'  HV '+pvar(v).toFixed(2),{x:X0+W+30,y:Y0-(v[2]-lo)*sy+4,class:'m',fill:c},sv)});
+  if(k>G.length){[0,1,2].forEach(i=>{const col=G.map(g=>g[1][i]);const x=X0+i*sx;
+      el('rect',{x:x-14,y:Y0-(Math.max(...col)-lo)*sy-8,width:28,height:(Math.max(...col)-Math.min(...col))*sy+16,fill:'none',stroke:'var(--muted)','stroke-dasharray':'3 3'},sv);
+      txt('MV '+pvar(col).toFixed(2),{x:x+18,y:Y0-(Math.min(...col)-lo)*sy+22,class:'m'},sv)})}
+  const hv=G.map(g=>pvar(g[1])),mv=[0,1,2].map(i=>pvar(G.map(g=>g[1][i])));
+  const ah=hv.reduce((a,b)=>a+b)/3,am=mv.reduce((a,b)=>a+b)/3;
+  $('s0').textContent=k>G.length?'全部 + 方差框':(k?G.slice(0,k).map(g=>g[0]).join('、'):'–');
+  $('s1').textContent=k>G.length?ah.toFixed(2)+' / '+am.toFixed(2)+'（'+(ah/am).toFixed(2)+' 倍）':'–';
+  $('s2').textContent=k>G.length?'6 / 9':'–'}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

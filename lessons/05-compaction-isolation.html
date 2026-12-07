@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包 · 从零造 Agent Harness</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">从零造 Agent Harness</div><a href="index.html">讲义目录</a><a href="01-agent-and-harness.html"><span class="n">1</span>Agent = Model + Harness：模型只管下一步，其余都是 Harness</a><a href="02-messages-loop-cost.html"><span class="n">2</span>消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a><a href="03-tool-design.html"><span class="n">3</span>工具设计：给模型用的接口，要像给人用的接口一样下功夫</a><a href="04-context-engineering.html"><span class="n">4</span>上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="05-compaction-isolation.html" class="cur"><span class="n">5</span>压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</a><a href="06-memory-retrieval.html"><span class="n">6</span>记忆与知识：存在哪、怎么存、怎么找回来</a><a href="07-skills-mcp-code.html"><span class="n">7</span>Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的</a><a href="08-orchestration.html"><span class="n">8</span>编排：工作流还是自主，能简单就别复杂</a><a href="09-coding-agent.html"><span class="n">9</span>Coding Agent 的 harness：找得到、改得准、测得出、退得回</a><a href="10-constrain-verify-correct.html"><span class="n">10</span>约束、验证、纠正：出错是常态，出事不是</a><a href="11-long-running.html"><span class="n">11</span>长程任务：每个新窗口都失忆，进度要写在环境里</a><a href="12-harness-engineering.html"><span class="n">12</span>Harness 工程：Agent 每犯一次错，就改一次环境</a><a href="13-multi-agent.html"><span class="n">13</span>多 Agent：多花 token 换并行，前提是新信息和少依赖</a><a href="14-evaluation.html"><span class="n">14</span>评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分</a><a href="15-harness-hidden-variable.html"><span class="n">15</span>Harness 是隐藏变量：分数是模型和 harness 一起打出来的</a><a href="16-self-evolution.html"><span class="n">16</span>自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</a><a href="17-post-training.html"><span class="n">17</span>后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a><a href="18-wrap-up.html"><span class="n">18</span>总复盘：拆一个真 harness，再搭一个自己的</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="5">第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包</h1><div class="run"><a class="btn" href="../animations/05-compaction-cache.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/agent-harness-from-scratch/blob/main/code/notebooks/ch05_compaction_isolation.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch05_compaction_isolation.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/agent-harness-from-scratch
+cd agent-harness-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch05_compaction_isolation.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：窗口还没满，为什么也要压缩？压缩分几层、先做哪层？压缩要改历史，会不会把第 4 章辛苦保住的缓存打碎？有没有办法让大块中间信息根本不进主上下文？<br />
+讲解日期：2026-11-20 · 上一章：<a href="../lessons/04-context-engineering.html">第 4 章 上下文工程</a> · 下一章：<a href="../lessons/06-memory-retrieval.html">第 6 章 记忆与知识</a><br />
+对应原文：参考书第 2 章「上下文压缩策略」（<code>materials/ai-agent-book/book/chapter2.md</code> L991–L1096）；Anthropic《Effective context engineering for AI agents》（<code>materials/text/articles/anthropic-context-engineering.txt</code> L42–L79）；Manus《Context Engineering for AI Agents》（<code>materials/text/articles/manus-context-engineering.txt</code> L69–L85）；论文 Empirical harness design（arXiv 2609.20804，<code>materials/text/papers/harness-design-empirical-2609.20804.txt</code> L224–L262、L382–L399、L455–L521）。<br />
+本章缩写：KV = Key–Value（键 / 值，第 2 章）；LLM = Large Language Model（大 / 语言 / 模型）；pp = percentage points（百分 / 点：两个百分比之差）；T0–T4 = Tier 0–4（档位 0–4，论文里五种上下文管理档）；M1–M3 = Mechanism 1–3（机制 1–3：省略 / 召回 / 摘要）；JIT = Just-In-Time（刚好 / 及时：用到时才取）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-20">第一步：为什么要压缩：不只是"装不下"（2026-11-20）</h3>
+<p><strong>类比：考前整理笔记。</strong> 课本、讲义、草稿纸都摊在桌上，什么都在，可真要答题时翻半天找不到。考前把它们整理成一页"已知结论"，答题时一眼就查到。</p>
+<p>参考书 L995–L1005 给了压缩的<strong>三个动机</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>动机</th>
+<th>说的是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 长度和成本</td>
+<td>窗口有限（例如 128K token），一次搜索结果就上万字，几轮就撑满；token 越多越贵、越慢</td>
+</tr>
+<tr>
+<td>2. 思考质量</td>
+<td>就算装得下，原始材料散在各处，模型每次决策都要在几万 token 里重新找；先总结成"目前已知 A、B，还缺 C"，后面直接用</td>
+</tr>
+<tr>
+<td>3. 上下文焦虑（context anxiety）</td>
+<td>模型觉得窗口快用完了，会在任务没做完时提前收尾；提前压缩能缓解</td>
+</tr>
+</tbody>
+</table>
+<p>第二个动机最容易被忽视，背后的道理是参考书 L1007–L1022 说的"<strong>上下文学习更像检索而非推理</strong>"：注意力擅长"查"（某处写了什么），不擅长"数"（一共有多少）。</p>
+<p><strong>例子</strong>（参考书 L1011–L1016）：上下文里有 100 条宠物店巡查记录，"笼子 1：黑猫。笼子 2：白猫。……"，其中 90 只黑猫、10 只白猫。</p>
+<ul>
+<li>问"笼子 37 是什么猫"：查找，注意力的强项。</li>
+<li>问"黑猫一共几只"：要遍历 100 条并计数，是思考不是检索。不开思维链很难答对；开了也是每问一次从头数一次。</li>
+<li>提前写进一行"当前统计：黑猫 90 只，白猫 10 只"：以后每次都只是查。</li>
+</ul>
+<p>这和第 4 章的状态栏是一回事：状态栏是把算好的结论<strong>加</strong>进上下文，压缩是把臃肿的原文<strong>换</strong>成算好的结论（L1009）。</p>
+<p>还要分清两种失败（L1018–L1020）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>溢出</th>
+<th>腐化（context rot，第 4 章）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>症状</td>
+<td>装不下了，请求直接报错</td>
+<td>装得下但找不到了，决策质量悄悄下降</td>
+</tr>
+<tr>
+<td>好不好发现</td>
+<td>一眼看出</td>
+<td>隐蔽，Agent 表面上还在正常工作</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：压缩不只为省空间，更是把"要数的"变成"能查的"。</p>
+<h3 id="2026-11-20_1">第二步：怎么压：分层，先便宜的、再贵的（2026-11-20）</h3>
+<p><strong>类比：搬家前收拾房间。</strong> 先把明显的垃圾扔掉（不用想），再把不常用的东西装箱贴标签放进储藏室（要用还能找回来），最后才坐下来把一堆旧文件读一遍写个摘要（最费工夫）。</p>
+<p><strong>三种基本手法</strong>（论文 L251–L262 把它们叫 M1–M3）：</p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>做什么</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 省略（elision）</td>
+<td>把陈旧的工具结果正文换成一行存根</td>
+<td>几乎免费，但细节丢了</td>
+</tr>
+<tr>
+<td>M2 召回（recall）</td>
+<td>省略前先把原文存进文件，给模型一个工具读回来</td>
+<td>无损，但多一套机制，还要模型想起来用</td>
+</tr>
+<tr>
+<td>M3 摘要（summarization）</td>
+<td>额外调一次 LLM，把较早的历史折成一段摘要</td>
+<td>要花一次模型调用；有损</td>
+</tr>
+</tbody>
+</table>
+<p><strong>生产系统怎么叠</strong>：参考书 L1066–L1074 以 Claude Code 为参照列了五层，从轻到重：</p>
+<ol>
+<li>工具结果预算：大输出存盘，模型只看预览（第 3 章的返回值预算）；</li>
+<li>噪声直接删：低价值内容不摘要，直接移除；</li>
+<li>API 层微压缩：让服务端从前缀里移除指定的工具结果；</li>
+<li>归档式摘要：逐轮做结构化摘要，像 git log 保留每轮记录，而不是 git squash 合成一条；</li>
+<li>全量压缩：LLM 把整段历史压掉，最后手段，还配了"连续失败几次就停"的熔断器。</li>
+</ol>
+<p>Anthropic（L57–L61）补了两条操作经验：</p>
+<ul>
+<li>Claude Code 的全量压缩会保留<strong>架构决策、没解决的 bug、实现细节</strong>，丢掉重复的工具输出，再带上<strong>最近访问的 5 个文件</strong>接着干。</li>
+<li>调压缩提示词时<strong>先求召回、再求精确</strong>：先确保该留的一条不漏，再去掉多余的。最轻、最安全的一种压缩就是清掉深处的旧工具结果（tool result clearing）。</li>
+</ul>
+<p><strong>有人做了对照实验</strong>：论文 2609.20804（L224–L262）在 SWE-Bench Verified 和 Terminal-Bench 2.1 上，用四个模型、四种窗口（32K / 64K / 96K / 128K）比较五档上下文管理：</p>
+<table>
+<thead>
+<tr>
+<th>档</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T0</td>
+<td>不管理</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>只省略</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>省略 + 召回</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>只摘要</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>分阶段：过软阈值 <span class="arithmatex">\(B_1\)</span> 先省略中间的旧结果，还超过硬阈值 <span class="arithmatex">\(B_2\)</span> 才摘要；系统提示词、任务描述和最近至少 2 轮原样保留</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span class="arithmatex">\(B_1\)</span>、<span class="arithmatex">\(B_2\)</span>（读 "B 一"、"B 二"）：两个 token 数门槛，<span class="arithmatex">\(B_1 &lt; B_2\)</span>。</li>
+</ul>
+<p>结果（L382–L399、L455–L521）：</p>
+<ol>
+<li><strong>窗口越紧，管理越值钱</strong>。管理档比 T0 平均高出的成功率，在 SWE-Bench 上从 32K 时的 35.7 个百分点降到 128K 时的 2.7。因为 T0 的溢出失败率从 78.7% 降到 8.7%，而管理档始终零溢出。好处主要来自"别让任务因为装不下而中断"。</li>
+<li><strong>T4（先省略、后摘要）性价比最好</strong>：成功率和 T1–T3 差不多，8 个"模型 × 评测"组合里 7 个最便宜。</li>
+<li><strong>召回几乎没人用</strong>：64 个带召回的设置里 36 个一次都没调过 <code>recall_event</code>，越强的模型越不调，所以召回没带来额外的准确率。</li>
+</ol>
+<p><strong>一句话</strong>：先删噪声、再省略、最后才摘要；压缩的头号收益是"不溢出"。</p>
+<h3 id="2026-11-20_2">第三步：压缩会打碎缓存吗：会，所以要批量压（2026-11-20）</h3>
+<p><strong>类比：改书稿。</strong> 改第 3 章的一个字，第 3 章往后的页码全要重排，前两章不受影响。所以编辑不会每天改一个字，而是攒够一批一起改。</p>
+<p>第 4 章说缓存要求前缀不变，压缩却要改历史中间，看上去矛盾。参考书 L1028–L1038 的解释是看<strong>时机和位置</strong>：</p>
+<ol>
+<li>压缩发生在<strong>两次 API 调用之间</strong>，由 harness 改消息列表，不是在一次调用中间改；</li>
+<li><strong>系统提示词和工具定义永远不动</strong>，这段静态前缀一直命中；</li>
+<li>被替换的位置<strong>之后</strong>缓存失效，之前的照样有效；</li>
+<li>所以这是一笔交易：不压就溢出、任务失败；压了要付一次缓存重建。<strong>别每轮都压，接近阈值时批量压。</strong></li>
+</ol>
+<p>还有一个坑（L1038）：模型的 thinking 是在当时的前缀上产生的。常见的"摘要旧轮、原样留最近几轮"会让留下来那几轮的 thinking 前缀变了、全部失效。Anthropic 推荐的是：要么整段压成一条摘要、不再回传旧 thinking，要么交给服务端压缩。</p>
+<p><strong>例子</strong>（代码对照，数字是编的）：静态前缀 3700（系统 1500 + 工具 2000 + 任务 200），每轮新增动作 100 + 工具结果 3000，窗口 32000，跑 20 轮；存根 50，最近 2 轮原样保留。</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>结果</th>
+<th>峰值长度</th>
+<th>压缩次数</th>
+<th>20 轮费用（USD）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不管理</td>
+<td>第 11 轮溢出，任务失败</td>
+<td>31600</td>
+<td>0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>每轮都省略</td>
+<td>完成</td>
+<td>12450</td>
+<td>17（第 4–20 轮每轮一次）</td>
+<td>0.377</td>
+</tr>
+<tr>
+<td>到 80% 才批量省略</td>
+<td>完成</td>
+<td>25400</td>
+<td>3（第 9、14、19 轮）</td>
+<td><strong>0.295</strong></td>
+</tr>
+</tbody>
+</table>
+<p>为什么上下文更短的"每轮都省略"反而更贵？每轮都把倒数第 3 轮的结果换成存根，那个位置之后全部没命中，每轮固定有 6250 token 按原价算。批量做法平时每轮只有新增的 3100 没命中，只在压缩那三轮付一次大账（第 9 轮没命中 7000）。</p>
+<p><strong>一句话</strong>：前缀永远不动；中间可以换，但攒着一起换。</p>
+<h3 id="2026-11-20_3">第四步：隔离与外部记忆：让大块信息根本不进主上下文（2026-11-20）</h3>
+<p><strong>类比：项目经理和调研员。</strong> 经理不亲自去翻 50 份档案，而是派一个调研员去，回来只交一页结论；档案原件放在档案室，编号记在结论里，要核对时随时调。</p>
+<p>压缩是信息进来<strong>以后</strong>做减法；更彻底的是让它<strong>根本不进来</strong>。</p>
+<p><strong>子 Agent 隔离</strong>（参考书 L1089–L1095；Anthropic L70–L77）：主 Agent 把"在代码库里大范围搜索"这类会产生大量中间内容的任务交给子 Agent。子 Agent 在自己干净的上下文里折腾几万 token，只回传一段结论，Anthropic 说通常 1000–2000 token。</p>
+<p><strong>例子</strong>（参考书 L1093 的"找处理支付回调的函数"，数字按代码对照）：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>主上下文增加</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主 Agent 亲自读 10 个文件</td>
+<td>10 × (100 + 3000) = <strong>31000</strong></td>
+</tr>
+<tr>
+<td>交给子 Agent</td>
+<td>任务描述 200 + 结论 1500 = <strong>1700</strong></td>
+</tr>
+</tbody>
+</table>
+<p>结论像"函数在 src/payment/callbacks.py 的 handle_callback，另有两处调用点"。中间那几万 token 随子 Agent 一起丢掉，主 Agent 的缓存前缀也完全不受影响。代价是子 Agent 看不到主 Agent 的上下文，<strong>任务描述必须自包含</strong>。</p>
+<p><strong>文件系统当外部记忆</strong>（Manus L69–L85）：Manus 的理由是，Agent 要根据之前所有状态预测下一步，而你没法预知哪条观察十步之后会变关键，所以<strong>任何不可逆的压缩都有风险</strong>。他们的压缩一律设计成<strong>可恢复</strong>的：网页正文可以拿掉，只要 URL 留着；文档内容可以省略，只要沙箱里的路径还在。</p>
+<p>Anthropic 把同一思路叫 <strong>JIT（just-in-time）检索</strong>（L45–L46）：不预先把数据全塞进来，只留轻量的"指针"（文件路径、查询语句、链接），用到时再用工具（<code>grep</code>、<code>head</code>、<code>tail</code>）读需要的那一小块。Claude Code 就是混合式：CLAUDE.md 开头直接放进上下文，其余文件用 glob 和 grep 按需取（L50）。</p>
+<p><strong>结构化笔记</strong>（Anthropic L63–L68）：Agent 自己定期把进度写进上下文外的文件（todo 清单、NOTES.md），以后再读回来。例子是 Claude 玩宝可梦：几千步里记着"在 1 号道路练级 1234 步，皮卡丘升了 8 级，目标 10 级"，上下文重置后读自己的笔记接着练。参考书 L1087 也说：压缩最容易丢的是早期的架构决策、约束的理由和失败过的路径，所以要让 Agent 养成写文档的习惯。</p>
+<p><strong>三种怎么选</strong>（Anthropic L73–L79）：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>压缩（compaction）</td>
+<td>需要大量来回对话、保持对话连续的任务</td>
+</tr>
+<tr>
+<td>结构化笔记</td>
+<td>有清楚里程碑的迭代开发</td>
+</tr>
+<tr>
+<td>多 Agent</td>
+<td>能并行探索的复杂调研与分析</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一个要留意的分歧</strong>：Manus 强调压缩"可恢复"，但第二步那篇论文发现模型几乎不调召回工具，召回没带来准确率。两边并不矛盾：可恢复是<strong>保险</strong>，不一定天天用上；而且论文的召回是一个专门工具，Manus 的恢复靠的是模型本来就会用的读文件工具。设计时把恢复做成"顺手的通用动作"，比单独加一个工具更可能被用上（这是我的推断，原文没有直接比较）。</p>
+<p><strong>一句话</strong>：大活外包给子 Agent，原文存进文件只留指针，进度写成笔记。</p>
+<p><img alt="隔离：大块信息交给子 Agent，主上下文只收结论" src="../figures/05-compaction-isolation-subagent.png" />
+<em>图 5-1 · 调研 5 个网页：自己读 vs 交给子 Agent，主上下文涨多少</em></p>
+<h3 id="_2">动画演示：三种上下文管理下，每轮请求有多长、哪里没命中</h3>
+<p><img alt="压缩与缓存" src="../animations/05-compaction-cache.gif" /></p>
+<p>可交互版：<a href="../animations/05-compaction-cache.html">animations/05-compaction-cache.html</a>（下拉选三种做法：不管理、每轮都省略、到 80% 批量省略；GIF 录的是"到 80% 批量省略"）</p>
+<p><strong>怎么看</strong>：
+1. 每一行是一轮请求：带黑框的是静态前缀，宽块是原样的工具结果，细条是存根；红色竖线是窗口上限 32000，虚线是 80% 软阈值。
+2. 蓝色是命中缓存的部分，橙色是没命中的部分；右边是累计费用。
+3. "不管理"到第 11 行越过红线、停住（第三步表格第一行）；"每轮都省略"行都很短，但每行尾巴上都有一段固定的橙色；"批量省略"行一直变长，碰到虚线那一轮整段变橙，然后缩回去（第三步）。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 三个动机）：一个 Agent 用的是 100 万 token 窗口的模型，任务只用到 20 万 token。有人说"离满还远，不用压缩"。用本章第一步的三个动机，至少说两个反驳理由。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 批量压缩）：沿用代码对照的设定，把软阈值从 80% 调到 50%（16000），你觉得压缩次数和总费用会怎么变？先凭直觉说方向和理由，再去改 <code>SOFT</code> 跑一下核对。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 隔离与可恢复）：让一个 coding agent 修 bug，它要先读 30 个测试日志（每个约 5000 token）找出哪个测试挂了。从本章学的手法里选一种或几种，说说你会怎么设计，主上下文里最后留下什么。</p>
+<blockquote>
+<p>作答：待作答</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>装得下也要压，要数的变能查；<br />
+先删噪声再省略，摘要最后才出马；<br />
+前缀不动中间换，攒到阈值一起压；<br />
+大活交给子 Agent，原文进盘留指针。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>H09、H10（练习做完后，按答错、卡住的地方补上。）</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 参考书第 2 章「上下文压缩策略」</td>
+<td><code>book/chapter2.md</code> L991–L1096；实验 2-10 六种压缩策略 L1042–L1064</td>
+<td>三个动机、检索而非推理、压缩与缓存、分层压缩、隔离</td>
+</tr>
+<tr>
+<td>★ Anthropic《Effective context engineering for AI agents》</td>
+<td><code>text/articles/anthropic-context-engineering.txt</code> L42–L52（JIT 检索）、L57–L61（compaction）、L63–L68（笔记）、L70–L77（子 Agent）</td>
+<td>第二、四步的出处</td>
+</tr>
+<tr>
+<td>★ Empirical harness design（arXiv 2609.20804）</td>
+<td><code>text/papers/harness-design-empirical-2609.20804.txt</code> L224–L262（M1–M3 与 Algorithm 1）、L349–L394（表 3 与主结果）、L455–L521（召回使用率）</td>
+<td>五档上下文管理的对照实验</td>
+</tr>
+<tr>
+<td>Manus《Context Engineering for AI Agents》</td>
+<td><code>text/articles/manus-context-engineering.txt</code> L69–L85</td>
+<td>文件系统当上下文、可恢复压缩</td>
+</tr>
+<tr>
+<td>参考书配套实验 <code>chapter2/context-compression</code></td>
+<td><code>materials/ai-agent-book/chapter2/context-compression/README.md</code></td>
+<td>实验 2-10 的代码</td>
+</tr>
+<tr>
+<td>MemGPT（arXiv 2310.08560）</td>
+<td><code>text/papers/memgpt-2310.08560.txt</code></td>
+<td>把上下文当内存、外部存储当磁盘的分页思路；第 6 章 记忆细讲</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>阈值与批量</strong>：设每轮新增 <span class="arithmatex">\(a\)</span> token、软阈值留出的空间可容纳 <span class="arithmatex">\(m\)</span> 轮，那么大约每 <span class="arithmatex">\(m\)</span> 轮压一次。每次压缩付一次"替换点之后全部重算"的账，平时只付新增的账。阈值越低，压得越勤；阈值越高，峰值越接近窗口上限、越可能来不及压。</li>
+<li><strong>百分点 vs 百分比</strong>：成功率从 10% 到 45%，提高了 35 个百分点（pp），不是 35%。论文里的 35.7、2.7 都是百分点。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命中 = 和上一轮请求的最长公共前缀</td>
+<td>前缀缓存的规则（第 2、4 章）</td>
+</tr>
+<tr>
+<td>压缩触发：当前长度 <span class="arithmatex">\(\ge B_1\)</span> 先省略；<span class="arithmatex">\(\ge B_2\)</span> 再摘要</td>
+<td>论文 Algorithm 1 的两级阈值</td>
+</tr>
+<tr>
+<td>主上下文增量：亲自做 <span class="arithmatex">\(= n(a+o)\)</span>，交给子 Agent <span class="arithmatex">\(=\)</span> 任务描述 <span class="arithmatex">\(+\)</span> 结论</td>
+<td>隔离省下的空间</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python。代码在仓库本地 <code>ai-agent-harness/solutions/chapter-code/ch05_compaction_isolation.py</code>，配套测试 <code>tests/test_ch04_06.py</code>：</p>
+<p><code>bash  
+cd ai-agent-harness/solutions/chapter-code  
+uv run python ch05_compaction_isolation.py  
+uv run pytest tests/test_ch04_06.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 概念</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>统计交给代码，结论写进上下文</td>
+<td><code>tally(cage_records())</code></td>
+<td>当前统计：黑猫 90 只，白猫 10 只</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>不管理</td>
+<td><code>run("none")</code></td>
+<td>第 11 轮溢出</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>每轮都省略</td>
+<td><code>run("every_turn")</code></td>
+<td>0.3771 USD，峰值 12450，压缩 17 次</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>到 80% 批量省略</td>
+<td><code>run("threshold")</code></td>
+<td>0.29516 USD，峰值 25400，第 9、14、19 轮压缩</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>子 Agent 隔离</td>
+<td><code>main_context_growth()</code></td>
+<td>31000 vs 1700</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>可恢复压缩</td>
+<td><code>FileStore.elide()</code> / <code>recall()</code></td>
+<td>存根只留路径，读回来和原文一样</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">todo = [i for i in middle if i not in elided]       # 中间还没省略的工具结果
+if todo and (strategy == &quot;every_turn&quot; or (strategy == &quot;threshold&quot; and size &gt;= SOFT)):
+    elided |= set(todo)                             # 一次性全换成存根：缓存只断这一次
+    compactions.append(k)
+cur = PREFIX + [b for i in history for b in turn_blocks(i, i in elided)]
+h = lcp_tokens(prev, cur)                           # 命中仍是&quot;和上一轮的最长公共前缀&quot;
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ol>
+<li>存根的名字和原文不同（<code>obs3:stub</code> vs <code>obs3</code>），所以换掉的那一块和它之后的全部不命中；前面的 <code>PREFIX</code> 和更早的存根照样命中。</li>
+<li>"每轮都省略"每轮被换的都是倒数第 3 轮，断点离末尾很近，单次损失不大，但每轮都有；"批量"断点在很前面（第 1 轮的结果），单次损失大，但 20 轮只发生 3 次。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>KEEP_RECENT</code> 从 2 改成 5，看批量做法的峰值和压缩轮次怎么变。</li>
+<li>把 <code>OBS</code> 改成 1000（工具结果很小），看"不管理"还会不会溢出、三种做法的费用排序变不变。</li>
+</ul><nav class="pager"><a href="04-context-engineering.html">← 第 4 章 · 上下文工程：注意力是有限预算，静的放前面，动的放末尾</a><a href="06-memory-retrieval.html">第 6 章 · 记忆与知识：存在哪、怎么存、怎么找回来 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/agent-harness-from-scratch">github.com/wikieden/agent-harness-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

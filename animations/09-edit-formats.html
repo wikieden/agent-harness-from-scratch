@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行号编辑错位</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 9 章 · 改文件：行号编辑为什么会错位，唯一匹配为什么不会</h1>
+<p class="sub">配套讲义：<a href="../lessons/09-coding-agent.html">第 9 章 · Coding Agent 的 harness：找得到、改得准、测得出、退得回</a> 第二步。8 行文件，两处编辑都按"原文件"给出：第 2 行换成 3 行、第 6 行换成 1 行。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 330"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">已应用</div><div class="v" id="s0">0 / 2</div></div>
+<div class="stat"><div class="l">本步</div><div class="v" id="s1">–</div></div>
+<div class="stat"><div class="l">结果</div><div class="v" id="s2">–</div></div>
+</div>
+<div class="row"><label>应用方式</label><select id="mode">
+<option value="top">行号，从上往下</option>
+<option value="bottom">行号，从下往上</option>
+<option value="str">旧字符串唯一匹配</option>
+</select></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<p class="note">看点：① 左边是原文件，右边是当前文件；蓝色是第一处编辑的新内容，橙色是第二处。② "从上往下"：第一处让文件变长 2 行，第二处仍去改"第 6 行"，换掉的其实是原来的 L4（红框），L6 原封不动。③ "从下往上"先改后面，行号不受前面影响；"旧字符串唯一匹配"按内容（"L6"）找，和行号无关。两种都改对。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');const ORIG=['L1','L2','L3','L4','L5','L6','L7','L8'];
+const E=[{start:2,end:2,neu:['new2a','new2b','new2c'],old:'L2',c:'var(--accent)'},{start:6,end:6,neu:['new6'],old:'L6',c:'var(--amber)'}];
+let cur,tags,i,order,mode,removed,last;
+$('mode').onchange=()=>{ANIM.stop();ANIM.reset(0)};
+function reset(){mode=$('mode').value;cur=ORIG.slice();tags=ORIG.map(()=>null);i=0;removed=[];last=null;
+  order=mode==='bottom'?[1,0]:[0,1];draw()}
+function next(){if(i>=2){if(CAPTURE&&mode==='top'){$('mode').value='bottom';reset();return true}return false}
+  const e=E[order[i]];let s,n;
+  if(mode==='str'){s=cur.indexOf(e.old);n=1}else{s=e.start-1;n=e.end-e.start+1}
+  removed.push(...cur.slice(s,s+n).map(x=>({x,want:x===e.old})));
+  cur.splice(s,n,...e.neu);tags.splice(s,n,...e.neu.map(()=>e.c));
+  last=`把第 ${s+1} 行（${removed[removed.length-1].x}）换掉`;i++;draw();return true}
+function draw(){clear(sv);
+  txt('原文件',{x:30,y:20,class:'m'},sv);
+  ORIG.forEach((l,j)=>{const y=30+j*34;el('rect',{x:30,y,width:120,height:28,rx:4,fill:'var(--card)',stroke:'var(--line)'},sv);
+    txt((j+1)+'  '+l,{x:40,y:y+19,class:'m'},sv)});
+  txt('编辑（按原文件行号）',{x:180,y:20,class:'m'},sv);
+  E.forEach((e,j)=>{const y=40+j*70;el('rect',{x:180,y,width:200,height:56,rx:5,fill:'none',stroke:e.c,'stroke-width':2},sv);
+    txt(`第 ${e.start} 行 → ${e.neu.length} 行`,{x:190,y:y+22,class:'m'},sv);txt(mode==='str'?`按内容找 "${e.old}"`:`替换 ${e.neu.join(', ')}`,{x:190,y:y+42,class:'m',fill:'var(--muted)'},sv)});
+  txt('当前文件',{x:420,y:20,class:'m'},sv);
+  cur.forEach((l,j)=>{const y=30+j*28;el('rect',{x:420,y,width:150,height:24,rx:4,fill:tags[j]||'var(--card)',opacity:tags[j]?0.8:1,stroke:'var(--line)'},sv);
+    txt((j+1)+'  '+l,{x:430,y:y+17,class:'m',fill:tags[j]?'#fff':'var(--text)'},sv)});
+  const wrong=removed.filter(r=>!r.want);
+  removed.forEach((r,j)=>{const y=200+j*30;el('rect',{x:180,y,width:200,height:24,rx:4,fill:'none',stroke:r.want?'var(--good)':'var(--bad)','stroke-width':2},sv);
+    txt('被换掉的：'+r.x+(r.want?' ✓':' ✗ 本该是 '+E[order[j]].old),{x:190,y:y+17,class:'m',fill:r.want?'var(--good)':'var(--bad)'},sv)});
+  $('s0').textContent=i+' / 2';$('s1').textContent=last||'–';
+  $('s2').textContent=i<2?'–':(wrong.length?'改错了：'+wrong.map(r=>r.x).join('、')+' 被换掉':'两处都对')}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">5 个独立方向的调研：单 Agent vs 主 Agent + 5 个子 Agent</text>
+<text x="16.0" y="310.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">方向互不依赖时并行：耗时从 30 分钟降到 8 分钟，主上下文从 10 万降到 7500；但 token 总量 107500 并没有省，要任务值这个钱。</text>
+<text x="250.0" y="94.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="bold">耗时（分钟）</text>
+<rect x="260.0" y="62.0" width="125.5" height="26.0" rx="3" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="391.5" y="80.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">单 Agent 30</text>
+<rect x="260.0" y="92.0" width="33.5" height="26.0" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="299.5" y="110.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">多 Agent 8</text>
+<text x="250.0" y="170.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="bold">主 Agent 上下文（千 token）</text>
+<rect x="260.0" y="138.0" width="418.2" height="26.0" rx="3" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="684.2" y="156.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">单 Agent 100</text>
+<rect x="260.0" y="168.0" width="31.4" height="26.0" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="297.4" y="186.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">多 Agent 7.5</text>
+<text x="250.0" y="246.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="bold">token 总量（千）</text>
+<rect x="260.0" y="214.0" width="418.2" height="26.0" rx="3" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="684.2" y="232.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">单 Agent 100</text>
+<rect x="260.0" y="244.0" width="449.5" height="26.0" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="715.5" y="262.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">多 Agent 107.5</text>
+</svg>
