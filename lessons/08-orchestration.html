@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 8 章 · 编排：工作流还是自主，能简单就别复杂 · 从零造 Agent Harness</title>
+<meta name="description" content="一个 LLM 应用什么时候根本不需要 Agent？五种工作流模式各解决什么问题？链越长为什么越容易出错，怎么补？什么时候才该交给自主 Agent？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/08-orchestration.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 8 章 · 编排：工作流还是自主，能简单就别复杂 · 从零造 Agent Harness">
+<meta property="og:description" content="一个 LLM 应用什么时候根本不需要 Agent？五种工作流模式各解决什么问题？链越长为什么越容易出错，怎么补？什么时候才该交给自主 Agent？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/08-orchestration.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 8 章 · 编排：工作流还是自主，能简单就别复杂 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 8 章 · 编排：工作流还是自主，能简单就别复杂 · 从零造 Agent Harness">
+<meta name="twitter:description" content="一个 LLM 应用什么时候根本不需要 Agent？五种工作流模式各解决什么问题？链越长为什么越容易出错，怎么补？什么时候才该交给自主 Agent？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

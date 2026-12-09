@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness</title>
+<meta name="description" content="Agent 做不好一件事，什么时候该改 harness，什么时候该训练模型？Mid-training、SFT、RL 各补什么缺口？SFT 和 RL 本质差在哪？GRPO 怎么从 16 次尝试里学到东西，为什么有时一点也学不到？前面几章攒下的评估集，怎么变成训练数据？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/17-post-training.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness">
+<meta property="og:description" content="Agent 做不好一件事，什么时候该改 harness，什么时候该训练模型？Mid-training、SFT、RL 各补什么缺口？SFT 和 RL 本质差在哪？GRPO 怎么从 16 次尝试里学到东西，为什么有时一点也学不到？前面几章攒下的评估集，怎么变成训练数据？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/17-post-training.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness">
+<meta name="twitter:description" content="Agent 做不好一件事，什么时候该改 harness，什么时候该训练模型？Mid-training、SFT、RL 各补什么缺口？SFT 和 RL 本质差在哪？GRPO 怎么从 16 次尝试里学到东西，为什么有时一点也学不到？前面几章攒下的评估集，怎么变成训练数据？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

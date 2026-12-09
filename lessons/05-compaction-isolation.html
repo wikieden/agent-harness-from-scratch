@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包 · 从零造 Agent Harness</title>
+<meta name="description" content="窗口还没满，为什么也要压缩？压缩分几层、先做哪层？压缩要改历史，会不会把第 4 章辛苦保住的缓存打碎？有没有办法让大块中间信息根本不进主上下文？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/05-compaction-isolation.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包 · 从零造 Agent Harness">
+<meta property="og:description" content="窗口还没满，为什么也要压缩？压缩分几层、先做哪层？压缩要改历史，会不会把第 4 章辛苦保住的缓存打碎？有没有办法让大块中间信息根本不进主上下文？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/05-compaction-isolation.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 5 章 · 压缩与隔离：给上下文做减法，前缀不动，中间可换，大活外包 · 从零造 Agent Harness">
+<meta name="twitter:description" content="窗口还没满，为什么也要压缩？压缩分几层、先做哪层？压缩要改历史，会不会把第 4 章辛苦保住的缓存打碎？有没有办法让大块中间信息根本不进主上下文？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

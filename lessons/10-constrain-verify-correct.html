@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 10 章 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness</title>
+<meta name="description" content="护栏分几层，为什么越靠下越可靠？提示注入为什么在 Agent 里比在聊天机器人里危险得多？为什么命令安全不能靠关键字黑名单？一次工具调用失败了，什么时候重试、什么时候交给模型、什么时候交给人、什么时候彻底停？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/10-constrain-verify-correct.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 10 章 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness">
+<meta property="og:description" content="护栏分几层，为什么越靠下越可靠？提示注入为什么在 Agent 里比在聊天机器人里危险得多？为什么命令安全不能靠关键字黑名单？一次工具调用失败了，什么时候重试、什么时候交给模型、什么时候交给人、什么时候彻底停？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/10-constrain-verify-correct.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 10 章 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 10 章 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness">
+<meta name="twitter:description" content="护栏分几层，为什么越靠下越可靠？提示注入为什么在 Agent 里比在聊天机器人里危险得多？为什么命令安全不能靠关键字黑名单？一次工具调用失败了，什么时候重试、什么时候交给模型、什么时候交给人、什么时候彻底停？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

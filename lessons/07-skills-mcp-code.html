@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 7 章 · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的 · 从零造 Agent Harness</title>
+<meta name="description" content="一项能力该做成专用工具还是写成 Skill？工具接到几百个时，上下文怎么不被工具定义撑爆？MCP 统一了什么、又带来什么风险？为什么&quot;让模型写代码去调工具&quot;能省下大部分 token？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/07-skills-mcp-code.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 7 章 · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的 · 从零造 Agent Harness">
+<meta property="og:description" content="一项能力该做成专用工具还是写成 Skill？工具接到几百个时，上下文怎么不被工具定义撑爆？MCP 统一了什么、又带来什么风险？为什么&quot;让模型写代码去调工具&quot;能省下大部分 token？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/07-skills-mcp-code.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 7 章 · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 7 章 · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的 · 从零造 Agent Harness">
+<meta name="twitter:description" content="一项能力该做成专用工具还是写成 Skill？工具接到几百个时，上下文怎么不被工具定义撑爆？MCP 统一了什么、又带来什么风险？为什么&quot;让模型写代码去调工具&quot;能省下大部分 token？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

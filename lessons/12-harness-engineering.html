@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境 · 从零造 Agent Harness</title>
+<meta name="description" content="&quot;harness 工程&quot;这个说法从哪来、到底在做什么？AGENTS.md 该写成什么样？为什么写在文字里的规则常常不起作用，要换成脚本？harness 怎么测、怎么量、怎么防止它自己腐烂？业界做过哪些后来证明没用的尝试？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/12-harness-engineering.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境 · 从零造 Agent Harness">
+<meta property="og:description" content="&quot;harness 工程&quot;这个说法从哪来、到底在做什么？AGENTS.md 该写成什么样？为什么写在文字里的规则常常不起作用，要换成脚本？harness 怎么测、怎么量、怎么防止它自己腐烂？业界做过哪些后来证明没用的尝试？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/12-harness-engineering.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 12 章 · Harness 工程：Agent 每犯一次错，就改一次环境 · 从零造 Agent Harness">
+<meta name="twitter:description" content="&quot;harness 工程&quot;这个说法从哪来、到底在做什么？AGENTS.md 该写成什么样？为什么写在文字里的规则常常不起作用，要换成脚本？harness 怎么测、怎么量、怎么防止它自己腐烂？业界做过哪些后来证明没用的尝试？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

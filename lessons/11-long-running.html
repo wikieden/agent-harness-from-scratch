@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里 · 从零造 Agent Harness</title>
+<meta name="description" content="一个任务要跑几小时、跨很多个上下文窗口时，Agent 会怎样失败？initializer + 进度文件 + 特性清单这套交接为什么管用？为什么要&quot;一次只做一个特性&quot;？planner / generator / evaluator 三角色解决的又是什么，什么时候可以拆掉？">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/lessons/11-long-running.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里 · 从零造 Agent Harness">
+<meta property="og:description" content="一个任务要跑几小时、跨很多个上下文窗口时，Agent 会怎样失败？initializer + 进度文件 + 特性清单这套交接为什么管用？为什么要&quot;一次只做一个特性&quot;？planner / generator / evaluator 三角色解决的又是什么，什么时候可以拆掉？">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/lessons/11-long-running.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="第 11 章 · 长程任务：每个新窗口都失忆，进度要写在环境里 · 从零造 Agent Harness">
+<meta name="twitter:description" content="一个任务要跑几小时、跨很多个上下文窗口时，Agent 会怎样失败？initializer + 进度文件 + 特性清单这套交接为什么管用？为什么要&quot;一次只做一个特性&quot;？planner / generator / evaluator 三角色解决的又是什么，什么时候可以拆掉？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
