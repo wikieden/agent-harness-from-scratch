@@ -117,7 +117,7 @@ details{border-radius:4px}
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head><body>
-<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/#sites">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">从零造 Agent Harness</a><span class="sep">/</span><span>第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</span></span><span class="wk-gh"><a href="https://github.com/wikieden/agent-harness-from-scratch" title="在 GitHub 上给 agent-harness-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/agent-harness-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">从零造 Agent Harness</a><span class="sep">/</span><span>第 16 章 · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness</span></span><span class="wk-gh"><a href="https://github.com/wikieden/agent-harness-from-scratch" title="在 GitHub 上给 agent-harness-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/agent-harness-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
 <header class="top"><div class="in">
 <button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">从零造 Agent Harness</a>
 <a href="../lessons/index.html">讲义目录</a>
@@ -278,7 +278,7 @@ jupyter lab ch16_self_evolution.ipynb</code></pre><p>也可以下载后直接用
 </ol>
 <p><strong>例子</strong>（代码对照）：改了 <code>skills/refund.md</code>、留出集从 0.62 升到 0.66 → 进入灰度；改了 <code>tests/test_refund.py</code>，分数涨到 0.90 也拒绝；留出集没变好也拒绝。</p>
 <p><strong>睡眠学习</strong>（L352–L365）：在线 Agent 只负责做事、追加证据；后台进程空闲时整合：触发 → 读已有能力和边界 → 从近期已评价轨迹找新信号、合并重复、标记冲突 → 在留出集和安全集上验证、高风险的等人批准 → 修剪过期能力、保留回滚版本。Claude Code 的自动记忆（每个项目一个 <code>MEMORY.md</code> 索引 + 按主题的文件）就是这一思路的轻量版。</p>
-<p>想看"自我改进"在机器人上怎么做，见本仓库讲义 <a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html">自我进化 · 第 1 章</a>。</p>
+<p>想看"自我改进"在机器人上怎么做，见本仓库讲义 自我进化 · 第 1 章。</p>
 <p><strong>一句话</strong>：能自动验证的地方才放手让它进化；改动先进待验证区，验证器和测试永远不归它改。</p>
 <h3 id="vs-harness">动画演示：只看分数 vs 读完整轨迹，搜 harness</h3>
 <p><img alt="搜 harness" src="../animations/16-harness-search.gif" /></p>
@@ -350,7 +350,7 @@ jupyter lab ch16_self_evolution.ipynb</code></pre><p>也可以下载后直接用
 </tr>
 <tr>
 <td>本仓库讲义《RSI 与 WAM/VLA》</td>
-<td><a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html">第 1 章</a></td>
+<td>第 1 章</td>
 <td>机器人里的自我改进闭环</td>
 </tr>
 </tbody>
