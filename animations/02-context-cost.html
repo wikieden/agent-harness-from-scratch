@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/02-context-cost.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>上下文账单与前缀缓存</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史：《从零造 Agent Harness》第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/02-context-cost.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史 · 从零造 Agent Harness">
+<meta property="og:description" content="上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史：《从零造 Agent Harness》第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/animations/02-context-cost.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史 · 从零造 Agent Harness">
+<meta name="twitter:description" content="上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史：《从零造 Agent Harness》第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史","url":"https://wikieden.github.io/agent-harness-from-scratch/animations/02-context-cost.html","description":"上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史：《从零造 Agent Harness》第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/agent-harness-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"从零造 Agent Harness","item":"https://wikieden.github.io/agent-harness-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/agent-harness-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上下文账单与前缀缓存 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史 · 从零造 Agent Harness</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 2 章 · 每轮重发整段历史：输入按轮数平方涨，前缀缓存把它打下来</h1>
 <p class="sub">配套讲义：<a href="../lessons/02-messages-loop-cost.html">第 2 章 · 消息、循环与账单：模型没有记忆，每一轮都重发整段历史</a> 第三步。单价按 Manus 博客的例子：没命中 3 USD / MTok，命中 0.30 USD / MTok；忽略缓存写入加价。<br>缩写：KV = Key–Value（键 / 值）；MTok = Million Tokens（百万 token）；USD = 美元。</p>

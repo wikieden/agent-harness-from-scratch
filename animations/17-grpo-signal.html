@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/17-grpo-signal.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GRPO 组内信号</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL：《从零造 Agent Harness》第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/17-grpo-signal.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness">
+<meta property="og:description" content="GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL：《从零造 Agent Harness》第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/animations/17-grpo-signal.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness">
+<meta name="twitter:description" content="GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL：《从零造 Agent Harness》第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL","url":"https://wikieden.github.io/agent-harness-from-scratch/animations/17-grpo-signal.html","description":"GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL：《从零造 Agent Harness》第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/agent-harness-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"从零造 Agent Harness","item":"https://wikieden.github.io/agent-harness-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/agent-harness-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRPO 组内信号 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL · 从零造 Agent Harness</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 17 章 · GRPO：一组 16 次里有好有坏，才学得到东西</h1>
 <p class="sub">配套讲义：<a href="../lessons/17-post-training.html">第 17 章 · 后训练与 harness 的边界：先排除不改权重的办法，再决定 SFT 还是 RL</a> 第三步。每一步按单次成功率 p 重新抽一组 16 条 rollout，算组内相对优势 (r − 平均) / 标准差。<br>缩写：GRPO = Group Relative Policy Optimization（组 / 相对 / 策略 / 优化）。</p>

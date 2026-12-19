@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/10-recovery-ladder.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>故障恢复阶梯</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是：《从零造 Agent Harness》第 10 章 · 约束、验证、纠正：出错是常态，出事不是的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/10-recovery-ladder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness">
+<meta property="og:description" content="故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是：《从零造 Agent Harness》第 10 章 · 约束、验证、纠正：出错是常态，出事不是的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/animations/10-recovery-ladder.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness">
+<meta name="twitter:description" content="故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是：《从零造 Agent Harness》第 10 章 · 约束、验证、纠正：出错是常态，出事不是的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是","url":"https://wikieden.github.io/agent-harness-from-scratch/animations/10-recovery-ladder.html","description":"故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是：《从零造 Agent Harness》第 10 章 · 约束、验证、纠正：出错是常态，出事不是的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/agent-harness-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"从零造 Agent Harness","item":"https://wikieden.github.io/agent-harness-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/agent-harness-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障恢复阶梯 · 约束、验证、纠正：出错是常态，出事不是 · 从零造 Agent Harness</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 10 章 · 一次调用失败之后：分类、退避重试、交给模型或交给人</h1>
 <p class="sub">配套讲义：<a href="../lessons/10-constrain-verify-correct.html">第 10 章 · 约束、验证、纠正：出错是常态，出事不是</a> 第四步。最多重试 3 次，退避 1·2^k 秒（不加抖动），错误序列是编的。<br>缩写：HTTP 429 = Too Many Requests（请求太多，限流）；503 = Service Unavailable（服务不可用）。</p>

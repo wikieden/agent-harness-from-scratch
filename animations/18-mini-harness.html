@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/18-mini-harness.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiniHarness</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的：《从零造 Agent Harness》第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/18-mini-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的 · 从零造 Agent Harness">
+<meta property="og:description" content="MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的：《从零造 Agent Harness》第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/animations/18-mini-harness.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的 · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的 · 从零造 Agent Harness">
+<meta name="twitter:description" content="MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的：《从零造 Agent Harness》第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的","url":"https://wikieden.github.io/agent-harness-from-scratch/animations/18-mini-harness.html","description":"MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的：《从零造 Agent Harness》第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/agent-harness-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"从零造 Agent Harness","item":"https://wikieden.github.io/agent-harness-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/agent-harness-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniHarness · 总复盘：拆一个真 harness，再搭一个自己的 · 从零造 Agent Harness</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 18 章 · MiniHarness 跑剧本：每道闸什么时候起作用</h1>
 <p class="sub">配套讲义：<a href="../lessons/18-wrap-up.html">第 18 章 · 总复盘：拆一个真 harness，再搭一个自己的</a> 第三步。剧本写死了模型每一步发出的工具调用；token 数是编的（系统提示词 500、读文件 1500、跑测试 200），窗口 4000，到 80% 批量省略。</p>

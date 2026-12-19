@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/01-agent-loop.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ReAct 循环与轨迹</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness：《从零造 Agent Harness》第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/agent-harness-from-scratch/animations/01-agent-loop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness · 从零造 Agent Harness">
+<meta property="og:description" content="ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness：《从零造 Agent Harness》第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/agent-harness-from-scratch/animations/01-agent-loop.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness · 从零造 Agent Harness">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/agent-harness-from-scratch/og.png">
+<meta name="twitter:title" content="ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness · 从零造 Agent Harness">
+<meta name="twitter:description" content="ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness：《从零造 Agent Harness》第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness","url":"https://wikieden.github.io/agent-harness-from-scratch/animations/01-agent-loop.html","description":"ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness：《从零造 Agent Harness》第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/agent-harness-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"从零造 Agent Harness","item":"https://wikieden.github.io/agent-harness-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/agent-harness-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReAct 循环与轨迹 · Agent = Model + Harness：模型只管下一步，其余都是 Harness · 从零造 Agent Harness</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 1 章 · Agent 循环：模型出一步，Harness 执行，结果写回轨迹</h1>
 <p class="sub">配套讲义：<a href="../lessons/01-agent-and-harness.html">第 1 章 · Agent = Model + Harness：模型只管下一步，其余都是 Harness</a> 第二至四步。多币种汇总题，汇率是编的（EUR 1.08、GBP 1.27、JPY 0.0067）。<br>缩写：LLM = Large Language Model（大语言模型）；ReAct = Reasoning + Acting（推理 + 行动）。</p>
